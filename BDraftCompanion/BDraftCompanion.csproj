@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- 10.0.19041 = Windows.Media.Ocr(맵 이름 읽기)를 쓰는 최소 대상 -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>HerosSearchCompanion</AssemblyName>
+    <Product>HerosSearch Companion</Product>
+    <AssemblyTitle>HerosSearch Companion</AssemblyTitle>
+    <RootNamespace>BDraftCompanion</RootNamespace>
+    <Version>1.0.2</Version>
+    <!-- 재생성 = python tools/b_draft_companion/make_icon.py -->
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <!-- 캡처 좌표가 실제 화면 픽셀이어야 칸 위치가 맞는다 -->
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <!-- WebView2 패키지가 쓰지 않는 WPF 참조를 함께 넣어 나는 WindowsBase 버전 경고 -->
+    <NoWarn>$(NoWarn);MSB3277</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BDraftCompanion.Tests" />
+  </ItemGroup>
+
+  <!-- 첫 자료(서명된 묶음 zip, publish.py seed가 만듦 — git 밖). 있으면 exe에 넣어 첫 실행에 서버가 안 돼도 추천이 돌게 -->
+  <ItemGroup Condition="Exists('..\seed\seed.zip')">
+    <EmbeddedResource Include="..\seed\seed.zip" LogicalName="seed.zip" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4258.31" />
+  </ItemGroup>
+
+</Project>

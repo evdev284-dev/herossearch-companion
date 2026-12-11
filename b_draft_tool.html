@@ -1,0 +1,2894 @@
+<title>히어로즈 밴픽 도우미</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* 배치: 넓은 화면은 왼쪽(판 · 조합 과부족) · 오른쪽(지금 상황 + 추천 한 명 · 역할별 표(접힘) · 메모) 두 단, 직접 고치기는 오른쪽에서 여는 메뉴, 휴대폰은 지금 상황 → 판 → 표 → 고치기 → 메모 한 단. 픽 10칸이 차면 조합 판정 화면 */
+:root{
+  --bg:#0b0b1a;--panel:#12122a;--card:#191934;--line:#2c2c54;--ink:#e7e7f3;--muted:#a3a3bf;--faint:#727292;
+  --accent:#c9a0ff;--us:#8ab4e8;--them:#f08484;--pos:#6fe39a;--neg:#ff8f8f;--chip:#24244a;--hi:#262150;
+  --us-tint:#1f3a66;--them-tint:#5a2230;--us-glow:rgba(138,180,232,.5);--them-glow:rgba(240,132,132,.5);
+  --c-us:#4f94ee;--c-them:#e8615f;--grid:#3a3a66;
+  --sans:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"Space Mono",ui-monospace,Consolas,"Courier New",monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --bg:#f4f4fa;--panel:#ffffff;--card:#f0eff8;--line:#d7d6e8;--ink:#1c1c34;--muted:#525276;--faint:#7c7c98;
+  --accent:#6f43cf;--us:#2a62ad;--them:#bf3636;--pos:#16804a;--neg:#c23636;--chip:#e6e4f4;--hi:#ebe5ff;
+  --us-tint:#d9e7fb;--them-tint:#fbdddd;--us-glow:rgba(42,98,173,.38);--them-glow:rgba(191,54,54,.38);
+  --c-us:#2a62ad;--c-them:#bf3636;--grid:#cfcee2;color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#f4f4fa;--panel:#ffffff;--card:#f0eff8;--line:#d7d6e8;--ink:#1c1c34;--muted:#525276;--faint:#7c7c98;
+  --accent:#6f43cf;--us:#2a62ad;--them:#bf3636;--pos:#16804a;--neg:#c23636;--chip:#e6e4f4;--hi:#ebe5ff;
+  --us-tint:#d9e7fb;--them-tint:#fbdddd;--us-glow:rgba(42,98,173,.38);--them-glow:rgba(191,54,54,.38);
+  --c-us:#2a62ad;--c-them:#bf3636;--grid:#cfcee2;color-scheme:light}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+.app{max-width:1240px;margin:0 auto;padding-inline:16px;padding-block:12px 24px;display:grid;gap:12px}
+.controls{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.field{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted)}
+select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink);min-width:0;max-width:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;padding:6px 12px;font-size:.85rem;color:var(--muted);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--hi);color:var(--ink);font-weight:700}
+.toggle{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);cursor:pointer}
+.toggle input{accent-color:var(--accent);width:16px;height:16px}
+
+.main{display:flex;flex-direction:column;gap:12px}
+.col{display:contents}
+.chat{order:0}.now{order:1}.board{order:2}.recs{order:3}.acct{order:4}.picker{order:4}.memo{order:5}.fb{order:5}
+@media (min-width:960px){
+  .main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}
+  .col{display:grid;gap:12px;min-width:0}
+  .col .chat{order:3}  /* 넓은 화면: 왼쪽 열에서 판 아래 · 조합 과부족 위 */
+}
+/* 접는 카드 */
+details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::before{content:"▸";color:var(--faint);font-size:.8rem}
+details.card[open]>summary::before{content:"▾"}
+details.card>summary small{font-weight:400;color:var(--muted);font-size:.78rem}
+details.card:not([open]){gap:0}
+
+/* 지금 상황 · 추천 한 명 */
+.now-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.turn{font-weight:700;font-size:1.1rem}
+.turn.us{color:var(--us)}.turn.them{color:var(--them)}
+.ctx{color:var(--muted);font-size:.85rem}
+.now-head .pnow{margin-left:auto;display:flex;align-items:baseline;gap:6px;font-size:.8rem;color:var(--muted)}
+.now-head .pnow b{font-family:var(--mono);font-size:1.35rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.sum{margin:0;font-size:.88rem;display:grid;gap:2px}
+.sum .us{color:var(--us);font-weight:700}.sum .them{color:var(--them);font-weight:700}
+.sum .gap{color:var(--accent)}
+.rec{display:grid;gap:10px;border:1px solid var(--accent);border-radius:10px;padding:10px 12px;background:var(--card)}
+.rec.them{border-color:var(--them)}
+.rec-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.rec-top .pt{width:56px;height:56px;border-radius:10px}
+.rec-who{display:grid;gap:1px;min-width:0;flex:1 1 200px}
+.rec-kind{font-size:.75rem;color:var(--accent);font-weight:700;letter-spacing:.02em}
+.rec.them .rec-kind{color:var(--them)}
+.rec-name{font-size:1.3rem;font-weight:700;line-height:1.25}
+.rec-name small{font-size:.78rem;font-weight:400;color:var(--muted);margin-left:6px}
+.rec-p{font-size:.85rem;color:var(--muted)}
+.rec-p b{font-family:var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.why{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.84rem}
+.why li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;min-width:0}
+.why .k{min-width:0}
+.why .v{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.why small{grid-column:1/-1;color:var(--muted);overflow-wrap:anywhere}
+.why li.warn .k{color:var(--neg)}
+.why li.rest .k,.why li.rest .v{color:var(--muted)}
+.close-call{margin:0;font-size:.8rem;color:var(--accent)}
+.hover-eval{margin:0;font-size:.82rem;color:var(--muted)}
+.hover-eval b{color:var(--us)}
+.alts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.alts .lbl{font-size:.75rem;color:var(--faint)}
+.alt{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px 2px 3px;font-size:.8rem}
+.alt .pt{width:26px;height:26px;border-radius:999px}
+.alt .num{font-size:.72rem;color:var(--muted)}
+.alt .rl{font-size:.68rem;color:var(--faint)}
+.alt[aria-pressed="true"]{border-color:var(--accent);background:var(--hi)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:12px;min-width:0}
+.card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+h2{font-size:1.05rem;margin:0;text-wrap:balance}
+h3{margin:0;font-size:.8rem;color:var(--muted);font-weight:700;letter-spacing:.02em}
+.note{margin:0;font-size:.8rem;color:var(--muted)}
+.badge{font-size:.75rem;padding:2px 9px;border-radius:999px;background:var(--hi);color:var(--accent);font-weight:700}
+
+/* 판 */
+.teams{display:grid;gap:12px}
+@media (min-width:520px){.teams{grid-template-columns:1fr 1fr}.slots.picks .slot{width:42px;height:42px}}
+.team{display:grid;gap:6px;min-width:0}
+.team-label{font-size:.85rem;font-weight:700;display:flex;gap:8px;align-items:baseline}
+.team.us .team-label{color:var(--us)}.team.them .team-label{color:var(--them)}
+.team-label small{font-weight:400;color:var(--muted)}
+.slots{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.slots.bans::before{content:"밴";font-size:.7rem;color:var(--faint);margin-right:2px}
+.slot{width:48px;height:48px;border-radius:9px;border:2px dashed var(--line);background:var(--card);padding:0;display:grid;place-items:center;color:var(--faint);font-size:.7rem;position:relative}
+.slots.bans .slot{width:36px;height:36px;border-radius:7px}
+.slot.filled{border-style:solid}
+.team.us .slot.filled{border-color:var(--us)}.team.them .slot.filled{border-color:var(--them)}
+.slots.bans .slot.filled{border-color:var(--faint)}
+.slots.bans .slot.filled .pt{filter:grayscale(1) brightness(.7)}
+.slot.active{border-style:solid;border-width:3px;font-weight:700}
+.team.us .slot.active{border-color:var(--us);background:var(--us-tint);color:var(--us);box-shadow:0 0 0 4px var(--us-glow)}
+.team.them .slot.active{border-color:var(--them);background:var(--them-tint);color:var(--them);box-shadow:0 0 0 4px var(--them-glow)}
+@media (prefers-reduced-motion:no-preference){
+  .team.us .slot.active{animation:glow-us 1.6s ease-in-out infinite}
+  .team.them .slot.active{animation:glow-them 1.6s ease-in-out infinite}
+  @keyframes glow-us{50%{box-shadow:0 0 0 7px var(--us-glow)}}
+  @keyframes glow-them{50%{box-shadow:0 0 0 7px var(--them-glow)}}
+}
+.slot .pt{width:100%;height:100%;border-radius:6px}
+.slot.hover{border-style:dashed;border-color:var(--us)}
+.slot.hover .pt{opacity:.5}
+.slot.hover[aria-pressed="true"]{box-shadow:0 0 0 3px var(--us-glow)}
+.slot .x{position:absolute;inset:auto 0 -1px 0;font-size:.6rem;line-height:1.3;background:rgba(0,0,0,.55);color:#fff;border-radius:0 0 6px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px;font-weight:400}
+.slots.bans .slot .x{display:none}
+.gauge{display:grid;gap:4px}
+.gauge-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.gauge-row b{font-family:var(--mono);font-size:1.6rem;font-variant-numeric:tabular-nums}
+.gbar{height:8px;background:var(--them-tint);border-radius:4px;overflow:hidden}
+.gbar i{display:block;height:100%;background:var(--c-us)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;font-size:.85rem;white-space:nowrap}
+.btn.warn{border-color:var(--them);color:var(--them)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}
+
+/* 초상 */
+.pt{display:inline-block;flex:none;width:34px;height:34px;border-radius:7px;background-color:var(--chip);background-size:cover;background-position:center;background-repeat:no-repeat}
+
+/* 추천 표 */
+.callout{margin:0;border-left:3px solid var(--accent);background:var(--card);padding:7px 10px;border-radius:0 8px 8px 0;font-size:.82rem;color:var(--muted)}
+.callout b{color:var(--ink)}
+.callout.them{border-left-color:var(--them)}.callout.us{border-left-color:var(--us)}
+.tablewrap{overflow-x:auto;margin-inline:-4px;padding-inline:4px;scrollbar-width:thin}
+.rtable{border-collapse:separate;border-spacing:4px;min-width:600px;width:100%;table-layout:fixed}
+.rtable th{font-size:.74rem;color:var(--muted);font-weight:700;text-align:left;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtable th.rk{width:18px;text-align:center;color:var(--faint);font-family:var(--mono);padding:0}
+.rtable td{padding:0;vertical-align:top}
+.cell{position:relative;border:1px solid var(--line);border-radius:9px;background:var(--card);min-width:0}
+.cbtn{display:grid;gap:3px;width:100%;min-width:0;border:0;background:transparent;padding:5px 5px 4px;text-align:left;border-radius:9px;
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.ctop{display:flex;gap:5px;align-items:center;min-width:0}
+.cbtn .pt{width:26px;height:26px;border-radius:6px}
+.cn{font-size:.72rem;font-weight:700;line-height:1.2;min-width:0;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cv{font-family:var(--mono);font-size:.7rem;font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:18px}
+.cv i{font-style:normal;font-size:.62rem}
+.info{position:absolute;bottom:3px;right:3px;width:18px;height:18px;border:0;background:transparent;color:var(--faint);padding:0;font-size:.75rem;line-height:1;border-radius:4px}
+.cell.mine{border-color:var(--accent)}
+.cell.open{background:var(--hi);border-color:var(--accent)}
+.empty{font-size:.7rem;color:var(--faint);padding:8px 4px;display:block}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.detail{border:1px solid var(--accent);border-radius:10px;background:var(--card);padding:10px;display:grid;gap:10px;min-width:0}
+.dhead{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.dhead .who{display:flex;gap:8px;align-items:center;min-width:0}
+.dhead .pt{width:40px;height:40px}
+.dhead small{display:block;font-size:.74rem;color:var(--muted)}
+.tag{display:inline-block;font-size:.7rem;padding:0 7px;border-radius:999px;background:var(--chip);color:var(--muted);margin:1px 2px 0 0;white-space:nowrap}
+.tag.warn{color:var(--them)}
+.bar{display:grid;grid-template-columns:1fr 1fr;height:6px;background:var(--chip);border-radius:3px;overflow:hidden}
+.bar .l{display:flex;justify-content:flex-end}.bar i{display:block;height:100%}
+.bar .l i{background:var(--neg)}.bar .r i{background:var(--pos)}
+.trow{display:grid;grid-template-columns:76px 80px 58px minmax(0,1fr);gap:8px;align-items:center;font-size:.8rem}
+.trow .v{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.trow .d{color:var(--muted);min-width:0}
+@media (max-width:520px){.trow{grid-template-columns:70px 64px 54px}.trow .d{grid-column:1/-1;margin-top:-4px}}
+.reasons{display:grid;gap:5px;font-size:.8rem}
+.reasons .s{color:var(--us)}.reasons .c{color:var(--them)}
+.reasons small{display:block;color:var(--muted);padding-left:14px}
+
+/* 고르기 */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip-btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 11px;font-size:.8rem;color:var(--muted)}
+.chip-btn[aria-pressed="true"]{background:var(--hi);color:var(--ink);border-color:var(--accent)}
+.hero-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;max-height:min(56vh,560px);overflow-y:auto;padding:2px}
+.hbtn{border:1px solid transparent;background:var(--card);border-radius:9px;padding:5px 3px 4px;display:grid;justify-items:center;gap:3px;position:relative;min-width:0}
+.hbtn .pt{width:44px;height:44px}
+.hbtn span.n{font-size:.68rem;line-height:1.2;color:var(--muted);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbtn.used{opacity:.3}
+.hbtn.star::after{content:"★";position:absolute;top:2px;right:5px;font-size:.7rem;color:var(--accent)}
+.picker.editing .hbtn{border-color:var(--line);border-style:dashed}
+.picker.drawer{border-radius:0;width:min(560px,100vw)}
+
+/* 메모 */
+textarea{width:100%;min-height:72px;resize:vertical;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;box-sizing:border-box}
+.memo-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.memo-list li{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:3px;min-width:0;background:var(--card)}
+.memo-list .when{font-size:.72rem;color:var(--faint);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.memo-list .txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem}
+.memo-list .ctx{font-size:.74rem;color:var(--muted);overflow-wrap:anywhere}
+.linkbtn{border:0;background:transparent;color:var(--faint);font-size:.72rem;padding:0 2px;text-decoration:underline}
+
+/* 조합 판정 */
+.verdict{display:grid;gap:16px}
+/* 조합 판정 위쪽 — 판 요약 · 게임 계획 · 지도 · 내 영웅(사용 메모 11-09) */
+.pgt th{font-weight:400;color:var(--muted);text-align:left;padding:3px 4px;font-size:.76rem}
+.pgt td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.pg{border-color:var(--accent)}
+.pg h3 .pt{width:24px;height:24px;display:inline-block;vertical-align:middle;border-radius:5px;margin-right:4px}
+.pgt th:nth-child(2),.pgt th:nth-child(3){text-align:right}
+.vsub{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.vsub h2{font-size:.95rem}
+.vhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.vhead .big{font-family:var(--mono);font-size:1.9rem;font-variant-numeric:tabular-nums}
+.vhead .tag{font-weight:700;font-size:1.05rem}
+.vhead .tag.up{color:var(--c-us)}.vhead .tag.down{color:var(--c-them)}
+.why2{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:.88rem}
+.why2 li{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;min-width:0}
+.why2 .k{color:var(--muted);font-size:.8rem}
+.why2 b{font-family:var(--mono);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+.why2 b.pos{color:var(--pos)}.why2 b.neg{color:var(--neg)}
+.vlead{margin:8px 0 10px;font-size:.95rem;line-height:1.5}
+.why3{display:grid;gap:9px;margin:0;padding:0;list-style:none;font-size:.88rem}
+.why3 li{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:2px 10px;align-items:center;min-width:0}
+.why3 .k{color:var(--muted);font-size:.8rem}
+.why3 .duo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
+.why3 .duo .pt{width:26px;height:26px;border-radius:6px}
+.why3 .duo i{font-style:normal;color:var(--faint);font-size:.75rem;margin:0 4px}
+.why3 b{font-family:var(--mono);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+.why3 b.pos{color:var(--pos)}.why3 b.neg{color:var(--neg)}
+.why3 small{grid-column:2/-1;color:var(--muted);overflow-wrap:anywhere}
+.v-sumcard .vs{margin:4px 0 14px}
+.vplan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.vplan{grid-template-columns:minmax(0,1fr)}}
+.steps{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:.86rem}
+.steps li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:8px;align-items:baseline}
+.steps .t{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);text-align:right}
+.steps .w{font-weight:700}.steps .w.up{color:var(--c-us)}.steps .w.down{color:var(--c-them)}
+.steps small{display:block;color:var(--muted);font-size:.76rem}
+.mapbox{position:relative;width:100%;border-radius:10px;overflow:hidden;background:var(--card)}
+.mapbox svg{display:block;width:100%;height:auto}
+.maprules{margin:0;padding-left:1.1em;font-size:.78rem;color:var(--muted);display:grid;gap:2px}
+.mepick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mehead{display:flex;align-items:center;gap:10px}
+.mehead .pt{width:48px;height:48px;border-radius:8px}
+.mehead h2{margin:0}
+.acct-pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0}
+.acct-pool div{display:flex;align-items:center;gap:6px;font-size:.8rem;min-width:0}
+.acct-pool .pt{width:30px;height:30px;border-radius:6px;flex:none}
+.acct-pool small{color:var(--muted);display:block}
+.acct-pool b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.mepick button{padding:2px;border:2px solid transparent;border-radius:8px;background:transparent;cursor:pointer}
+.mepick button[aria-pressed="true"]{border-color:var(--accent)}
+.mepick .pt{width:40px;height:40px;display:block;border-radius:6px}
+.megrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.megrid{grid-template-columns:minmax(0,1fr)}}
+.tal{width:100%;border-collapse:collapse;font-size:.8rem}
+.tal td{padding:3px 4px;border-top:1px solid var(--line);vertical-align:top}
+.tal td.lv{font-family:var(--mono);color:var(--muted);width:2.6em}
+.tal td.tal2{color:var(--muted);white-space:nowrap}
+.tal small{display:block;color:var(--faint);font-size:.72rem}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.vt{display:grid;gap:10px;align-content:start;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card)}
+.vt.us{border-top:4px solid var(--us)}.vt.them{border-top:4px solid var(--them)}
+.vt-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.vt-name{font-weight:700}.vt.us .vt-name{color:var(--us)}.vt.them .vt-name{color:var(--them)}
+.vt-p{font-family:var(--mono);font-size:1.7rem;font-variant-numeric:tabular-nums}
+.vt-heroes{display:flex;flex-wrap:wrap;gap:4px}
+.vt-heroes .pt{width:36px;height:36px}
+.rolechips{display:flex;flex-wrap:wrap;gap:4px}
+.rchip{font-size:.72rem;padding:1px 7px;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.rchip.over,.rchip.under{color:var(--ink);font-weight:700;outline:1px solid var(--accent)}
+.vlines{display:grid;gap:4px;font-size:.8rem;margin:0;padding:0;list-style:none}
+.vlines li{display:flex;justify-content:space-between;gap:8px;min-width:0}
+.vlines li span{min-width:0}
+.vlines b{font-family:var(--mono);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+.plist{display:grid;gap:7px;margin:0;padding:0;list-style:none;font-size:.8rem}
+.plist li{display:grid;gap:2px;min-width:0}
+.plist .ph{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.plist .ph .pt{width:24px;height:24px;border-radius:5px}
+.plist .ph b{font-family:var(--mono);font-weight:400;margin-left:auto;font-variant-numeric:tabular-nums}
+.plist small{color:var(--muted);overflow-wrap:anywhere}
+@media (max-width:600px){.vs.stack{grid-template-columns:minmax(0,1fr)}}
+.dur{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end}
+.dcol{display:grid;gap:3px;justify-items:center;min-width:0}
+.dbox{position:relative;width:100%;height:96px}
+.dbox .mid{position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--grid)}
+.dbar{position:absolute;left:50%;transform:translateX(-50%);width:22px}
+.dbar.up{bottom:50%;background:var(--c-us);border-radius:4px 4px 0 0}
+.dbar.down{top:50%;background:var(--c-them);border-radius:0 0 4px 4px}
+.dlab{font-size:.7rem;color:var(--muted);white-space:nowrap}
+.dval{font-family:var(--mono);font-size:.76rem;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.74rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.htable-wrap{overflow-x:auto}
+.htable{border-collapse:collapse;width:100%;min-width:420px;font-size:.8rem}
+.htable th{font-size:.72rem;color:var(--muted);font-weight:700;text-align:right;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.htable th:first-child,.htable td:first-child{text-align:left}
+.htable td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.htable td:first-child{font-family:var(--sans)}
+.htable .hn{display:flex;align-items:center;gap:6px}
+.htable .hn .pt{width:24px;height:24px;border-radius:5px}
+.htable td.sum{font-weight:700}
+
+.foot{display:grid;gap:4px;font-size:.78rem;color:var(--muted)}
+.foot p{margin:0;max-width:80ch}
+
+/* 검색(직접 고치기 안) */
+.ib{display:grid;gap:6px}
+.ib-top{display:flex;gap:8px;align-items:center;min-width:0}
+.ib-target{flex:none;font-size:.78rem;font-weight:700;padding:5px 9px;border-radius:7px;background:var(--card);border:2px solid var(--line);color:var(--muted);white-space:nowrap}
+.ib-target.us{border-color:var(--us);color:var(--us);background:var(--us-tint)}.ib-target.them{border-color:var(--them);color:var(--them);background:var(--them-tint)}
+#q{flex:1 1 auto;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.ib-matches{display:flex;gap:6px;overflow-x:auto;min-height:36px;align-items:center;scrollbar-width:thin}
+.ib-matches .hint{font-size:.72rem;color:var(--faint);white-space:nowrap}
+.mchip{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px 2px 3px;font-size:.8rem}
+.mchip .pt{width:28px;height:28px;border-radius:999px}
+.mchip:first-of-type{border-color:var(--accent)}
+/* 밴픽 화면 읽기 */
+.reader{display:grid;gap:6px;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}
+.board.dragging .reader{border-color:var(--accent);background:var(--hi)}
+.reader-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.thumb{width:96px;height:54px;border-radius:6px;object-fit:cover;background:var(--chip);flex:none}
+.reader .hint{font-size:.78rem;color:var(--muted);min-width:0;flex:1 1 180px}
+.reader-ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.reader-ctl .seg button{padding:4px 10px;font-size:.78rem}
+.reader-ctl .btn{padding:4px 10px;font-size:.78rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#read-status{overflow-wrap:anywhere}
+.slot.unsure{border-style:dashed}
+.slot.noban{border-style:solid;color:var(--muted);font-size:.62rem;line-height:1.15;text-align:center}
+.hbtn.noban{border-color:var(--line);align-content:center;min-height:64px}
+.hbtn.noban span.n,.mchip.noban{font-weight:700}
+.badge.live{background:var(--card);color:var(--muted);border:1px solid var(--line);font-weight:400}
+.slot .q{position:absolute;top:-7px;right:-7px;width:17px;height:17px;border-radius:999px;background:var(--accent);color:var(--bg);font-size:.68rem;font-weight:700;display:grid;place-items:center;line-height:1}
+.slot .me{position:absolute;top:-7px;left:-7px;width:17px;height:17px;border-radius:999px;background:var(--us);color:#fff;font-size:.62rem;font-weight:700;display:grid;place-items:center;line-height:1;opacity:1}
+.chat{gap:6px;padding-block:10px}
+.chat h2{font-size:.9rem;margin:0}
+.chat h2 small{font-weight:400;color:var(--faint);margin-left:6px}
+.chat-list{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.chat-list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;min-width:0}
+.chat-list .who{font-size:.74rem;color:var(--faint);white-space:nowrap}
+.chat-list .ko{font-size:.95rem;font-weight:600;overflow-wrap:anywhere}
+.chat-list .src{grid-column:2;font-size:.74rem;color:var(--muted);overflow-wrap:anywhere}
+.chat-list li.old .ko{font-weight:400;color:var(--muted)}
+.ko2zh{display:flex;gap:6px;align-items:center;min-width:0}
+.ko2zh input{flex:1 1 auto;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.zh-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.zh-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;min-width:0}
+.zh-list .zh{font-size:1rem;font-weight:600;overflow-wrap:anywhere}
+.zh-list .sub{grid-column:1/-1;font-size:.74rem;color:var(--muted);overflow-wrap:anywhere}
+.zh-list li.err .zh{font-size:.82rem;font-weight:400;color:var(--neg)}
+.zh-list li.old .zh{font-weight:400;color:var(--muted)}
+.zh-list .btn{padding:2px 10px;font-size:.76rem}
+.hcheck{display:grid;gap:8px;border:1px dashed var(--us);border-radius:10px;padding:10px 12px;background:var(--card)}
+.hcheck-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hcheck-head .pt{width:40px;height:40px;opacity:.75}
+.hcheck-head .who{display:grid;gap:1px;flex:1 1 200px;min-width:0}
+.hcheck-head .who b{font-size:1.05rem}
+.hcheck-head .who small{color:var(--muted);font-size:.8rem}
+.hcheck .verdict-line{margin:0;font-size:.86rem}
+.hcheck .verdict-line.ok{color:var(--pos)}
+.swap{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.84rem}
+.swap li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1px 8px;align-items:center;min-width:0}
+.swap .pt{width:30px;height:30px;border-radius:7px;grid-row:span 2}
+.swap .v{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--pos)}
+.swap small{grid-column:2/-1;color:var(--muted);overflow-wrap:anywhere}
+.hover-eval .linkbtn{font-size:inherit;color:var(--us);font-weight:700;padding:0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:6px 14px;border-radius:8px;font-size:.82rem;z-index:20}
+@media (prefers-reduced-motion:no-preference){.cell,.slot,.hbtn{transition:border-color .12s,opacity .12s}}
+.acct-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.acct-row{width:100%;text-align:left}.acct-me{margin:0 0 6px;overflow-wrap:anywhere}.fb textarea{width:100%;min-height:70px}.fb-preview{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.74rem;color:var(--muted);margin:4px 0}
+.rank-line{margin:0 0 10px;padding:8px 12px;font-size:.86rem;overflow-wrap:anywhere}
+.content-notice{margin:0 0 10px;padding:8px 12px;border-color:var(--neg);font-size:.86rem}
+/* 윗줄 — 차례 · 지금 승률 · 건의함 · 내 계정 · ⓘ(2026-11-24 화면 정리: 읽을 것만 크게, 나머지는 단추 뒤로) */
+.topbar{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.topbar .turn{font-weight:700;font-size:1.05rem}
+.topbar .turn.us{color:var(--us)}.topbar .turn.them{color:var(--them)}
+.topbar .ctx{font-size:.85rem;color:var(--muted)}
+.topbar .tb-grow{flex:1}
+.topbar .pnow{display:flex;align-items:baseline;gap:6px;font-size:.8rem;color:var(--muted)}
+.topbar .pnow b{font-family:var(--mono);font-size:1.35rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.topbar .tb-bar{width:160px}
+.verdict-mode .topbar .pnow,.verdict-mode .topbar .tb-bar{display:none}
+.topbar .tb-btns{display:flex;gap:6px}
+.btn.fb-btn{border-color:var(--accent);color:var(--accent);font-weight:700}
+.btn.fb-btn.glow{box-shadow:0 0 0 3px var(--hi),0 0 12px var(--accent)}
+.fb-tip{position:absolute;right:12px;top:calc(100% + 10px);z-index:30;width:300px;background:var(--panel);border:2px solid var(--accent);border-radius:12px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.fb-tip::before{content:"";position:absolute;top:-9px;right:var(--tip-x,120px);width:14px;height:14px;background:var(--panel);border-left:2px solid var(--accent);border-top:2px solid var(--accent);transform:rotate(45deg)}
+.fb-tip p{margin:0;font-weight:700}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:40;width:min(440px,100vw);overflow:auto;background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.25);padding:14px;display:grid;gap:12px;align-content:start}
+.drawer>[data-for]{display:none}
+.drawer[data-panel="fb"]>[data-for="fb"],.drawer[data-panel="acct"]>[data-for="acct"],.drawer[data-panel="info"]>[data-for="info"]{display:grid}
+.drawer .drawer-x{justify-self:end}
+.rec .why li small{display:none}
+/* 판정 — 머리(승률 · 한 줄 · 양 팀 · 로딩 화면 랭크) + 세 칸(게임 계획 · 맞대결과 지도 · 내 영웅) */
+.vh-top{display:flex;align-items:center;gap:10px}
+.vh-top h2{margin:0;font-size:.95rem;color:var(--muted)}
+.vh-top .btn{margin-left:auto}
+.vh{display:grid;grid-template-columns:auto 1fr auto;gap:6px 22px;align-items:center}
+.vh .pct{font-family:var(--mono);font-size:2.4rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.vh .pct.up{color:var(--c-us)}.vh .pct.down{color:var(--c-them)}
+.vh .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:.9rem;font-weight:700;margin-left:8px;background:var(--chip)}
+.vh .tag.up{background:var(--us-tint);color:var(--us)}.vh .tag.down{background:var(--them-tint);color:var(--them)}
+.vh .say{margin:0;font-size:1rem}
+.vh .teams{display:grid;grid-template-columns:none;gap:6px;justify-items:end}
+.vh .teams div{display:flex;gap:4px;align-items:center}
+.vh .teams .lab{font-size:.8rem;font-weight:700;margin-right:4px}
+.vh .teams .pt{width:32px;height:32px;border-radius:6px}
+.vh .rank{grid-column:2/4;font-size:.85rem;color:var(--muted);margin:0}
+.vh .rank-ask{grid-column:2/4;font-size:.85rem;margin:0;padding:6px 10px;border-radius:6px;background:var(--chip);display:flex;gap:10px;align-items:center;justify-content:space-between}
+.vgrid{display:grid;gap:12px;align-items:start}
+@media (min-width:960px){.vgrid{grid-template-columns:1.1fr 1fr .95fr}}
+.vmid{display:grid;gap:12px}
+.vgrid h2{font-size:.95rem;margin:0}
+.dshape{display:flex;gap:3px}
+.dshape div{flex:1;text-align:center;font-size:.72rem;color:var(--muted)}
+.dshape b{display:block;height:22px;border-radius:4px;margin-bottom:2px}
+.duel{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:.86rem;margin:0}
+.duel .r{color:var(--muted);font-size:.8rem}
+.duel .vs{display:flex;gap:4px;align-items:center}
+.duel .vs .pt{width:30px;height:30px;border-radius:6px}
+.duel .vs i{font-style:normal;color:var(--faint);font-size:.75rem;margin:0 2px}
+.duel b{font-family:var(--mono);font-weight:400;text-align:right}
+.tal7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:.74rem;line-height:1.3}
+.tal7 div{background:var(--card);border-radius:6px;padding:4px 2px;overflow-wrap:anywhere}
+.tal7 b{display:block;font-family:var(--mono);color:var(--muted);font-size:.7rem;font-weight:400}
+.tal-ic{display:block;width:34px;height:34px;margin:2px auto 3px;border-radius:6px;border:1px solid var(--line);background:url(talent-icons.webp) 0 0/1088px auto no-repeat}
+.mepairs{display:grid;gap:3px;font-size:.86rem;margin:0}
+.verdict .mapbox svg{max-height:220px}
+/*__PORTRAITS__*/
+/* 조합 과부족 — 육각형 + 축별 상태 + 채울 영웅 */
+.comp{order:3}
+.cmp{--cw:#f0c36a;--cband:rgba(111,227,154,.13);--cbl:rgba(111,227,154,.45);display:grid;gap:10px}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .cmp{--cw:#9a6a00;--cband:rgba(22,128,74,.10);--cbl:rgba(22,128,74,.45)}}
+:root[data-theme="light"] .cmp{--cw:#9a6a00;--cband:rgba(22,128,74,.10);--cbl:rgba(22,128,74,.45)}
+.cmp-top{display:grid;gap:10px}
+/* 카드 폭 기준(왼쪽 열에서는 좁다): 넓으면 육각형 옆에 칸들, 좁으면 육각형 아래 두 줄 */
+.cmp{container-type:inline-size}
+.cmp-top>svg,.cmp-top>.cmp-hex{max-width:300px;justify-self:center;width:100%}
+@container (min-width:420px){.cmp-rows{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (min-width:620px){.cmp-top{grid-template-columns:minmax(220px,300px) minmax(0,1fr);align-items:center}.cmp-rows{grid-template-columns:none}}
+.cmp svg{width:100%;height:auto;display:block;overflow:visible}
+.cmp .g{fill:none;stroke:var(--grid);stroke-width:.6}
+.cmp .band{fill:var(--cband);stroke:var(--cbl);stroke-width:.8;stroke-dasharray:3 3}
+.cmp .us{fill:var(--c-us);fill-opacity:.28;stroke:var(--c-us);stroke-width:2.2}
+.cmp .them{fill:var(--c-them);fill-opacity:.09;stroke:var(--c-them);stroke-width:1.3;stroke-opacity:.5}
+.cmp .axl{font-size:13.5px;font-weight:700;fill:var(--ink)}
+.cmp .axv{font-size:11.5px;font-weight:700;fill:var(--cc)}
+.cmp .ok{--cc:var(--pos)}.cmp .need{--cc:var(--cw)}.cmp .bad{--cc:var(--neg)}.cmp .ref{--cc:var(--faint)}
+.cmp circle{fill:var(--cc);stroke:var(--panel);stroke-width:1.5}
+.cmp-p{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:.8rem;color:var(--muted)}
+.cmp-p b{font-family:var(--mono);font-size:1.3rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.cmp-p .gbar{width:130px;align-self:center}
+.cmp-rows{display:grid;gap:5px}
+.cmp-row{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;padding:6px 9px;border-radius:9px;background:var(--card);border:1px solid var(--line)}
+.cmp-row.bad{border-color:var(--neg)}.cmp-row.need{border-color:var(--cw)}
+.cmp-row .nm{font-weight:700;font-size:.86rem;display:flex;gap:6px;align-items:center}
+.cmp-row .val{justify-self:end;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.cmp-row .why{grid-column:1/-1;font-size:.76rem;color:var(--muted)}
+.cmp-chip{font-size:.68rem;font-weight:700;border-radius:999px;padding:0 7px;border:1px solid var(--cc);color:var(--cc);white-space:nowrap}
+.cmp-fill{display:grid;gap:6px}
+.cmp-legend{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.72rem;color:var(--faint)}
+.cmp-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+</style>
+
+<div class="app" id="app">
+  <header class="topbar" id="topbar">
+    <span class="turn" id="now-turn"></span><span class="ctx" id="now-ctx"></span>
+    <span class="tb-grow"></span>
+    <span class="pnow">지금 우리 예상 승률 <b id="p-now">50.0%</b></span><span class="gbar tb-bar"><i id="p-bar" style="width:50%"></i></span>
+    <span class="tb-btns">
+      <button type="button" class="btn fb-btn" id="open-fb">건의함</button>
+      <button type="button" class="btn" id="open-acct" hidden>내 계정</button>
+      <button type="button" class="btn" id="theme-btn" title="화면 모드" aria-label="화면 모드">◐</button>
+      <button type="button" class="btn" id="open-info" title="이 숫자는 무엇인가" aria-label="이 숫자는 무엇인가">ⓘ</button>
+    </span>
+    <div class="fb-tip" id="fb-tip" role="dialog" aria-label="건의함 안내" hidden>
+      <p>불편한 점이 있으면 알려 주십시오.</p>
+      <label class="toggle" for="fb-tip-never"><input type="checkbox" id="fb-tip-never"> 다시 알리지 않기</label>
+      <div class="tools"><button type="button" class="btn primary" id="fb-tip-open">건의함 열기</button><button type="button" class="btn" id="fb-tip-close">닫기</button></div>
+    </div>
+  </header>
+  <p class="card content-notice" id="content-notice" role="status" hidden></p>
+  <section class="card pg" id="pg-box" hidden aria-label="지난 판 평가" aria-live="polite"></section>
+  <main class="main" id="draft-view">
+    <div class="col" id="col-left">
+      <section class="card board" aria-label="밴픽 판">
+        <div class="card-head">
+          <div class="controls">
+            <select id="map" aria-label="맵"></select>
+            <div class="seg" role="group" aria-label="선픽" id="first-wrap">
+              <button type="button" id="first-us" aria-pressed="true">우리 선픽</button>
+              <button type="button" id="first-them" aria-pressed="false">상대 선픽</button>
+            </div>
+          </div>
+          <span class="badge" id="example-badge" hidden>예시 판 — 초기화하고 실제 밴픽을 넣으십시오</span><span class="badge live" id="host-badge" role="status" hidden></span></div>
+        <div class="reader" id="reader" hidden>
+          <div class="reader-row">
+            <img class="thumb" id="read-thumb" alt="붙여넣은 밴픽 화면" hidden>
+            <span class="hint">밴픽 화면 스크린샷을 Ctrl+V로 붙여넣거나 이 판에 끌어다 놓으면 칸을 읽어 채웁니다.</span>
+            <div class="reader-ctl">
+              <label class="btn" for="read-file">이미지 고르기</label><input type="file" id="read-file" class="sr" accept="image/png,image/jpeg,image/webp,image/gif">
+              <div class="seg" role="group" aria-label="읽기 방식"><button type="button" id="tier-quick" aria-pressed="false">빠르게</button><button type="button" id="tier-default" aria-pressed="true">정확하게</button></div>
+              <button type="button" class="btn" id="read-stop" hidden>멈춤</button>
+              <button type="button" class="btn" id="read-again" hidden>다시 읽기</button>
+            </div>
+          </div>
+          <p class="note" id="read-status" role="status" aria-live="polite"></p>
+        </div>
+        <p class="note" id="reader-off" hidden></p>
+        <div class="teams">
+          <div class="team us"><div class="team-label">우리 <small id="us-sub"></small></div>
+            <div class="slots picks" id="row-usPick"></div><div class="slots bans" id="row-usBan"></div></div>
+          <div class="team them" id="team-them"><div class="team-label">상대 <small id="them-sub"></small></div>
+            <div class="slots picks" id="row-themPick"></div><div class="slots bans" id="row-themBan"></div></div>
+        </div>
+        <div class="tools">
+          <button type="button" class="btn" id="open-picker" aria-expanded="false" aria-controls="picker-box">직접 고치기</button>
+          <button type="button" class="btn" id="undo">되돌리기</button>
+          <button type="button" class="btn" id="example">예시 판</button>
+          <button type="button" class="btn warn" id="reset">초기화</button>
+          <button type="button" class="btn primary" id="to-verdict" hidden>조합 판정 보기</button>
+        </div>
+      </section>
+
+    <section class="card chat" id="chat-box" hidden aria-label="채팅 번역" aria-live="polite">
+      <div class="card-head"><h2>채팅 번역 <small id="chat-status"></small></h2></div>
+      <ol class="chat-list" id="chat-list"></ol>
+      <div class="ko2zh"><input id="ko-in" type="text" maxlength="200" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="한국어로 적고 Enter — 중국어로 옮겨 복사합니다" aria-label="중국어로 옮길 한국어"><button type="button" class="btn" id="ko-send">중국어로</button></div>
+      <ol class="zh-list" id="zh-list" aria-live="polite"></ol>
+    </section>
+      <details class="card comp" id="comp-box" open hidden>
+        <summary>조합 과부족 <small id="comp-sub"></small></summary>
+        <div id="comp-body"></div>
+      </details>
+
+      <section class="card picker drawer" id="picker-box" hidden role="dialog" aria-label="직접 고치기">
+        <div class="card-head"><h2>직접 고치기 <small>영웅 검색 · 고르기 · 내 풀</small></h2><button type="button" class="btn" id="picker-close">닫기</button></div>
+        <div class="ib" role="search">
+          <div class="ib-top">
+            <span class="ib-target" id="ib-target">지금 칸</span>
+            <input id="q" type="search" placeholder="영웅 검색 — 이름 · 초성(ㄹㄱㄹ) · 영문" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="영웅 검색">
+          </div>
+          <div class="ib-matches" id="matches"></div>
+        </div>
+        <div class="card-head"><label class="toggle" for="pool-edit"><input type="checkbox" id="pool-edit"> 내 풀 고치기</label></div>
+        <div class="chips" id="picker-role" role="group" aria-label="역할로 거르기"></div>
+        <div class="hero-grid" id="hero-grid"></div>
+        <p class="note" id="picker-note"></p>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card now" aria-label="지금 상황과 추천" aria-live="polite">
+        <div class="sum" id="now-sum"></div>
+        <div class="hcheck" id="hcheck" hidden></div>
+        <div class="rec" id="rec" hidden></div>
+        <div class="tools">
+          <div class="seg" role="group" aria-label="추천 대상" id="side-wrap">
+            <button type="button" id="side-auto" aria-pressed="true">칸 따라</button>
+            <button type="button" id="side-us" aria-pressed="false">우리 픽</button>
+            <button type="button" id="side-them" aria-pressed="false">상대에게 좋은</button>
+          </div>
+          <label class="toggle" for="pool-only" id="pool-only-wrap"><input type="checkbox" id="pool-only"> 내 풀만</label>
+        </div>
+      </section>
+
+      <details class="card recs" id="table-box">
+        <summary>역할별 전체 표 <small>역할마다 상위 5명</small></summary>
+        <p class="callout" id="rec-callout"></p>
+        <div class="tablewrap"><table class="rtable" id="rtable"></table></div>
+        <div class="detail" id="detail" hidden></div>
+        <p class="note" id="rec-foot"></p>
+      </details>
+
+    </div>
+  </main>
+
+  <section class="verdict" id="verdict-view" hidden aria-labelledby="verdict-h">
+    <div class="card">
+      <div class="vh-top"><h2 id="verdict-h">조합 판정</h2><button type="button" class="btn" id="back">밴픽으로 돌아가기</button></div>
+      <div class="vh" id="v-head"></div>
+    </div>
+    <div class="vgrid">
+      <div class="card" id="v-plan"></div>
+      <div class="vmid"><div class="card" id="v-duel"></div><div class="card" id="v-map"></div></div>
+      <div class="card" id="v-me"></div>
+    </div>
+    <div class="card" id="v-comp" hidden></div>
+  </section>
+
+  <aside class="drawer" id="drawer" data-panel="" hidden>
+    <button type="button" class="btn drawer-x" id="drawer-x">닫기</button>
+      <section class="card acct" id="acct-box" data-for="acct" aria-labelledby="acct-h" hidden>
+        <div class="card-head"><h2 id="acct-h">내 계정</h2></div>
+        <div id="acct-pick">
+          <p class="note">게임 닉네임으로 사이트에 올라온 내 전적을 찾습니다. 고르면 내 영웅과 성적이 추천에 쓰입니다.</p>
+          <div class="tools"><input id="acct-q" type="search" maxlength="32" autocomplete="off" spellcheck="false" placeholder="게임 닉네임" aria-label="게임 닉네임"><button type="button" class="btn" id="acct-search">찾기</button></div>
+          <ol class="acct-list" id="acct-results" aria-live="polite"></ol>
+        </div>
+        <div id="acct-on" hidden>
+          <p class="acct-me"><b id="acct-name"></b> <span class="note" id="acct-sum"></span></p>
+          <h3 class="note" id="acct-pool-h"></h3>
+          <div class="acct-pool" id="acct-pool"></div>
+          <div class="tools"><button type="button" class="btn" id="pool-edit-acct">내 풀 고치기</button></div>
+          <div class="tools"><button type="button" class="btn" id="acct-reload">다시 불러오기</button><button type="button" class="btn" id="acct-change">다른 계정</button><a class="linkbtn" id="acct-site" target="_blank" rel="noopener">사이트에서 내 플레이 열기</a></div>
+        </div>
+        <p class="note" id="acct-status" role="status"></p>
+        <p class="note acct-rank" id="acct-rank" hidden><span id="acct-rank-text"></span> <button type="button" class="linkbtn" id="rank-consent-acct">설정…</button></p>
+        <p class="note acct-up" id="acct-up" hidden><span id="acct-up-text"></span> <a class="linkbtn" id="acct-up-dl" href="https://hots.herossearch.com/uploader/download" target="_blank" rel="noopener">업로더 받기</a></p>
+      </section>
+      <section class="card fb" id="fb-box" data-for="fb" aria-labelledby="fb-h" hidden>
+        <div class="card-head"><h2 id="fb-h">건의함</h2><button type="button" class="linkbtn" id="fb-inbox-btn">답변 확인</button></div>
+        <p class="note">불편한 점이나 이상한 추천을 보내 주십시오. 운영자가 읽고 답변합니다(사이트 건의함과 같은 곳으로 갑니다).</p>
+        <label for="fb-text" class="note">내용</label>
+        <textarea id="fb-text" maxlength="1500" placeholder="예: 3픽 차례에 치유사를 추천하지 않았습니다"></textarea>
+        <label class="toggle" for="fb-attach"><input type="checkbox" id="fb-attach"> 지금 판 상태(맵 · 밴 · 픽 · 추천 위쪽)를 함께 보내기</label>
+        <pre class="fb-preview" id="fb-preview" hidden></pre>
+        <div class="tools"><button type="button" class="btn primary" id="fb-send">보내기</button><span class="note" id="fb-status" role="status"></span></div>
+        <ol class="memo-list" id="fb-inbox" hidden></ol>
+      </section>
+      <section class="card memo" data-for="fb" aria-labelledby="memo-h">
+        <div class="card-head"><h2 id="memo-h">사용 메모</h2></div>
+        <p class="note">쓰면서 불편했던 점이나 이상한 추천을 적어 주십시오. 지금 판 상태(맵 · 모드 · 밴 · 픽 · 추천 표 위쪽)를 함께 저장해 다음 개선에 씁니다.</p>
+        <div id="memo-on" hidden>
+          <label for="memo-text" class="note">메모</label>
+          <textarea id="memo-text" placeholder="예: 3픽 차례에 치유사 열을 보려고 표를 옆으로 밀어야 했다"></textarea>
+          <div class="tools"><button type="button" class="btn primary" id="memo-save">판 상태와 함께 저장</button><span class="note" id="memo-status" role="status"></span></div>
+          <ol class="memo-list" id="memo-list"></ol>
+        </div>
+        <p class="note" id="memo-off">메모 저장은 claude.ai에서 연 화면에서만 됩니다.</p>
+      </section>
+    <footer class="card foot" data-for="info">
+      <p>예상 승률은 지난 판들로 배운 모형의 추정입니다. 추천대로 골라도 실제로 오르는 폭은 작습니다.</p>
+      <p id="foot-data"></p>
+    </footer>
+  </aside>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script id="bdt-data" type="application/json">/*__DATA__*/</script>
+<script>
+/* SCORE:BEGIN */
+function makeScorer(D) {
+  "use strict";
+  const nH = D.heroes.length, nR = D.roles.length, TOP = D.ri.top;
+  const role = D.heroes.map(function (h) { return h.role; });
+  function sigmoid(x) { return 1 / (1 + Math.exp(-x)); }
+  function levelsOf(base) { return [0, 1, 2, 3].filter(function (v) { return v !== base; }); }
+  function rcntCols(cnt, nKnown) {
+    const out = [];
+    for (let r = 0; r < nR; r++) {
+      const lv = Math.min(cnt[r], 3), base = D.roleBase[r];
+      if (lv === base || (nKnown < 5 && lv < base)) continue;
+      out.push(r * 3 + levelsOf(base).indexOf(lv));
+    }
+    return out;
+  }
+  function compTerms(A, B) {
+    let L = 0;
+    const teams = [[A, 1], [B, -1]];
+    for (let t = 0; t < 2; t++) {
+      const T = teams[t][0], sg = teams[t][1];
+      const cnt = new Array(nR).fill(0);
+      for (const x of T) cnt[role[x]] += 1;
+      let rs = 0;
+      for (const c of rcntCols(cnt, T.length)) rs += D.rc[c];
+      L += sg * rs;
+      for (let i = 0; i < T.length; i++) for (let j = 0; j < T.length; j++) if (i !== j) L += sg * D.hr[T[i]][role[T[j]]];
+    }
+    for (const x of A) for (const e of B) L += D.he[x][role[e]] - D.he[e][role[x]];
+    return L;
+  }
+  function pairC(x, own, opp) {
+    let c = 0;
+    for (const a of own) if (a !== x) c += D.rra[role[x]][role[a]] + D.ap[x][a];
+    for (const e of opp) c += D.rre[role[x]][role[e]] + D.ep[x][e];
+    return c;
+  }
+  function logit(A, B, mp, mode) {
+    const th = D.th[mp][mode];
+    let LA = 0, LB = 0;
+    for (const h of A) LA += th[h];
+    for (const h of B) LB += th[h];
+    let S = 0;
+    for (const x of A) S += pairC(x, A, B);
+    for (const x of B) S -= pairC(x, B, A);
+    return (LA - LB) + S + compTerms(A, B);
+  }
+  function items(kind, h, o) {
+    const R = D.ri[kind], out = [];
+    for (let j = 0; j < TOP; j++) {
+      const idx = (h * nH + o) * TOP + j, code = R.c[idx];
+      if (code < 0) continue;
+      const who = Math.floor(code / 10) % 2;
+      out.push({ who: who ? "other" : "candidate", hero: who ? o : h, outcome: code % 10, pct: R.p[idx], trusted: code >= 20 });
+    }
+    return out;
+  }
+  function decompose(h, A, B, mp, mode) {
+    const rh = role[h];
+    const out = { base: D.th[mp][mode][h], detail: {} };
+    const spec = [["synergy", A, D.rra, D.ap, "ap", 1], ["counter", B, D.rre, D.ep, "ep", -1]];
+    for (const s of spec) {
+      const term = s[0], others = s[1], rb = s[2], hb = s[3], kind = s[4], sg = s[5];
+      let rolePart = 0;
+      const partners = [];
+      for (const o of others) {
+        const ro = role[o];
+        rolePart += rb[rh][ro] + sg * rb[ro][rh];
+        partners.push({ with: o, logit: hb[h][o] + sg * hb[o][h], items: items(kind, h, o) });
+      }
+      partners.sort(function (a, b) { return Math.abs(b.logit) - Math.abs(a.logit); });
+      let sum = 0;
+      for (const p of partners) sum += p.logit;
+      out[term] = rolePart + sum;
+      out[term + "_role"] = rolePart;
+      out.detail[term] = partners;
+    }
+    out.comp = compTerms(A.concat([h]), B) - compTerms(A, B);
+    return out;
+  }
+  function pick(A, B, mp, mode, cands) {
+    const taken = new Set(A.concat(B));
+    const list = (cands || Array.from({ length: nH }, function (_, i) { return i; })).filter(function (h) { return !taken.has(h); });
+    const L0 = logit(A, B, mp, mode), p0 = sigmoid(L0);
+    const pp = function (t) { return 100 * (sigmoid(L0 + t) - p0); };
+    const out = list.map(function (h) {
+      const d = decompose(h, A, B, mp, mode);
+      const tot = d.base + d.synergy + d.counter + d.comp;
+      const terms = {};
+      for (const t of ["base", "synergy", "counter", "synergy_role", "counter_role", "comp"]) terms[t] = { logit: d[t], pp: pp(d[t]) };
+      const detail = {};
+      for (const t of ["synergy", "counter"]) detail[t] = d.detail[t].map(function (x) { return Object.assign({}, x, { pp: pp(x.logit) }); });
+      return { hero: h, p: sigmoid(L0 + tot), dlogit: tot, pp: pp(tot), terms: terms, detail: detail };
+    });
+    out.sort(function (a, b) { return b.p - a.p; });
+    return { pWithout: p0, L0: L0, candidates: out };
+  }
+  function explain(h, allies) {
+    const out = {};
+    const tank = D.roles.indexOf("전사");
+    const otherTank = allies.some(function (a) { return role[a] === tank; });
+    const r = D.laner[h][otherTank ? 0 : 1];
+    if (r !== null && r !== undefined) out.laner = r;
+    if (D.elp[h] !== null && D.elp[h] !== undefined) { out.elp = D.elp[h]; out.tag = D.elpTag[h]; }
+    return out;
+  }
+  function teamParts(T, O) {
+    const cnt = new Array(nR).fill(0);
+    for (const x of T) cnt[role[x]] += 1;
+    const rc = rcntCols(cnt, T.length).map(function (c) {
+      const r = Math.floor(c / 3), base = D.roleBase[r];
+      return { col: c, role: r, level: levelsOf(base)[c % 3], base: base, logit: D.rc[c] };
+    });
+    let rcSum = 0;
+    for (const t of rc) rcSum += t.logit;
+    let hr = 0;
+    for (let i = 0; i < T.length; i++) for (let j = 0; j < T.length; j++) if (i !== j) hr += D.hr[T[i]][role[T[j]]];
+    let he = 0;
+    for (const x of T) for (const e of O) he += D.he[x][role[e]];
+    return { cnt: cnt, rc: rc, rcSum: rcSum, hr: hr, he: he, comp: rcSum + hr + he };
+  }
+  function verdict(A, B, mp, mode) {
+    const L = logit(A, B, mp, mode), p = sigmoid(L), slope = p * (1 - p) * 100;
+    const sides = [[A, B], [B, A]].map(function (s) {
+      const T = s[0], O = s[1];
+      const heroes = T.map(function (x) {
+        const c = pick(T.filter(function (y) { return y !== x; }), O, mp, mode, [x]).candidates[0];
+        return { hero: x, pp: c.pp, base: c.terms.base.pp, synergy: c.terms.synergy.pp, counter: c.terms.counter.pp, comp: c.terms.comp.pp };
+      });
+      const pairs = [];
+      for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
+        const x = T[i], a = T[j];
+        pairs.push({ x: x, a: a, logit: D.ap[x][a] + D.ap[a][x], items: items("ap", x, a) });
+      }
+      pairs.sort(function (u, v) { return v.logit - u.logit; });
+      const laners = [];
+      for (const x of T) {
+        const e = explain(x, T.filter(function (y) { return y !== x; }));
+        if (e.laner !== undefined) laners.push({ hero: x, laner: e.laner });
+      }
+      laners.sort(function (u, v) { return v.laner - u.laner; });
+      return { parts: teamParts(T, O), heroes: heroes, pairs: pairs.slice(0, 3), laners: laners };
+    });
+    const cnt = [];
+    for (const x of A) for (const y of B) cnt.push({ x: x, y: y, logit: D.ep[x][y] - D.ep[y][x], items: items("ep", x, y) });
+    cnt.sort(function (u, v) { return v.logit - u.logit; });
+    const dur = (D.tau && D.tau.length) ? D.tau[0].map(function (_, b) {
+      let s = 0;
+      for (const x of A) s += D.tau[x][b];
+      for (const y of B) s -= D.tau[y][b];
+      return sigmoid(L + s);
+    }) : [];
+    return { L: L, p: p, slope: slope, sides: sides, good: cnt.slice(0, 3), bad: cnt.slice(-3).reverse(), dur: dur };
+  }
+  return { nH: nH, nR: nR, role: role, sigmoid: sigmoid, rcntCols: rcntCols, compTerms: compTerms, pairC: pairC,
+           logit: logit, items: items, decompose: decompose, pick: pick, explain: explain, teamParts: teamParts, verdict: verdict };
+}
+/* SCORE:END */
+
+/* COMP:BEGIN */
+/* 조합 과부족(건의 #25 · #26) — 우리 팀 영웅 값(리플레이 실측)을 여섯 축으로 묶어 문턱과 견준다. 값 · 문턱 = tools/comp_export.py.
+   라인 클리어 = 센 3명의 합 · 탱킹 = 센 2명의 합 · 지속 피해 · CC · 치유 = 팀 합 · 혼자 서기 = 혼자 몫이 문턱 이상인 영웅. */
+function makeComp(D) {
+  "use strict";
+  const C = D.comp;
+  if (!C) return null;
+  const TH = C.th, FRONT = C.front, SOLO = TH.soloMin;
+  const AXES = [
+    { k: "wc", name: "라인 클리어", lo: TH.wc3[0], hi: TH.wc3[1], warnLo: true, warnHi: false },
+    { k: "sus", name: "지속 피해", lo: TH.sus[0], hi: TH.sus[1], warnLo: true, warnHi: true },
+    { k: "tank", name: "탱킹", lo: TH.tank2[0], hi: TH.tank2[1], warnLo: true, warnHi: true },
+    { k: "solo", name: "혼자 서기", lo: SOLO, hi: TH.soloHi, warnLo: true, warnHi: true },
+    { k: "cc", name: "CC", lo: TH.cc[0], hi: TH.cc[1], warnLo: false, warnHi: false },
+    { k: "heal", name: "치유", lo: TH.heal[0], hi: TH.heal[1], warnLo: false, warnHi: false }
+  ];
+  const COL = { wc: 0, sus: 1, tank: 2, cc: 3, heal: 4, alone: 5, risk: 6 };
+  function hv(h, k) { const v = C.hv[h]; return v ? v[COL[k]] : 0; }
+  function isFront(h) { return FRONT.indexOf(D.heroes[h].role) >= 0; }
+  function top(T, k, n) { return T.map(function (h) { return hv(h, k); }).sort(function (a, b) { return b - a; }).slice(0, n); }
+  function sum(a) { let s = 0; for (const v of a) s += v; return s; }
+  function measure(T) {
+    const byTank = T.slice().sort(function (a, b) { return hv(b, "tank") - hv(a, "tank"); });
+    const solos = T.filter(function (h) { return hv(h, "alone") >= SOLO; });
+    const alone = T.map(function (h) { return hv(h, "alone"); });
+    return { n: T.length, rem: Math.max(0, 5 - T.length),
+      wc: sum(top(T, "wc", 3)), sus: sum(top(T, "sus", 5)), tank: sum(top(T, "tank", 2)),
+      tankSecond: byTank.length > 1 ? hv(byTank[1], "tank") : 0, tankTop: byTank.slice(0, 2), tankRest: sum(top(T, "tank", 5).slice(2)),
+      front: T.filter(isFront).length,
+      solo: solos.length ? sum(solos.map(function (h) { return hv(h, "alone"); })) : (alone.length ? Math.max.apply(null, alone) : 0),
+      solos: solos, cc: sum(top(T, "cc", 5)), heal: sum(top(T, "heal", 5)) };
+  }
+  /* 육각형 반지름(0~1): 부족 문턱 = 0.5 · 과다 문턱(표시 상한) = 0.85 — 축마다 단위가 달라도 적정 구간이 같은 띠가 된다 */
+  function radius(ax, v) {
+    if (v <= ax.lo) return 0.5 * v / ax.lo;
+    if (v <= ax.hi) return 0.5 + 0.35 * (v - ax.lo) / (ax.hi - ax.lo);
+    return Math.min(1, 0.85 + 0.15 * (v - ax.hi) / (ax.hi - ax.lo));
+  }
+  /* 맵의 혼자 몫 수준: 위 다섯 맵 big · 아래 다섯 맵 small */
+  function mapGroup(mp) {
+    const lv = C.mapSolo;
+    if (!lv || lv[mp] === null || lv[mp] === undefined) return "mid";
+    let above = 0, n = 0;
+    for (const x of lv) if (x !== null && x !== undefined) { n += 1; if (x > lv[mp]) above += 1; }
+    return above < 5 ? "big" : above >= n - 5 ? "small" : "mid";
+  }
+  /* 축 상태: ok · need(남은 픽에서 채울 것) · tight(남은 픽으로 빠듯함) · short(부족) · over(과다) · none(혼자 서는 영웅 없음)
+     · nofront(전사 · 투사 없음) · ref(승률 차이가 확인되지 않은 참고 축) */
+  function judge(m) {
+    const out = {};
+    for (const ax of AXES) {
+      const v = m[ax.k];
+      let code = "ok", need = 0;
+      if (!ax.warnLo && !ax.warnHi) code = "ref";
+      else if (ax.k === "tank") {
+        if (m.front >= 3 || m.tankRest > TH.tankRest) code = "over";
+        else if (m.tankSecond < TH.tankSecond) code = m.rem ? "need" : "short";
+        else if (m.front === 0) code = m.rem ? "need" : "nofront";
+      } else if (ax.k === "solo") {
+        if (m.solos.length >= 2) code = "over";
+        else if (!m.solos.length) code = m.rem ? "need" : "none";
+      } else if (ax.warnHi && v > ax.hi) code = "over";
+      else if (v < ax.lo) { need = ax.lo - v; code = !m.rem ? "short" : need / m.rem > C.q3[ax.k] ? "tight" : "need"; }
+      out[ax.k] = { code: code, v: v, need: need };
+    }
+    return out;
+  }
+  /* 후보 h가 축 k의 모자람을 메우는가 — 다른 축을 새로 과다로 만들지 않으면서, 그 축을 채우거나 남은 픽 한 자리 몫 이상을 보탤 때 */
+  function fills(k, T, h, m0, j0) {
+    m0 = m0 || measure(T);
+    j0 = j0 || judge(m0);
+    const m1 = measure(T.concat([h])), j1 = judge(m1);
+    for (const ax of AXES) if (j1[ax.k].code === "over" && j0[ax.k].code !== "over") return false;
+    if (k === "solo") return hv(h, "alone") >= SOLO;
+    if (k === "tank") return hv(h, "tank") >= TH.tankSecond && (m0.front > 0 || isFront(h));
+    const need = j0[k].need;
+    return need > 0 && m1[k] - m0[k] >= Math.min(need, need / Math.max(m0.rem, 1)) - 1e-9;
+  }
+  return { axes: AXES, th: TH, hv: hv, isFront: isFront, measure: measure, radius: radius, mapGroup: mapGroup, judge: judge, fills: fills };
+}
+/* COMP:END */
+
+/* READ:BEGIN */
+function makeReader(D) {
+  "use strict";
+  const ROWS = [["our", "bans", "usBan", 3], ["our", "picks", "usPick", 5], ["their", "bans", "themBan", 3], ["their", "picks", "themPick", 5]];
+  function norm(s) { return String(s == null ? "" : s).normalize("NFC").toLowerCase().replace(/[\s·・･‧∙.'’`´"\-:_,()]/g, ""); }
+  const heroKey = new Map(), mapKey = new Map();
+  D.heroes.forEach(function (h, i) { heroKey.set(norm(h.en), i); heroKey.set(norm(h.ko), i); });
+  D.maps.forEach(function (m, i) { mapKey.set(norm(m.en), i); mapKey.set(norm(m.ko), i); });
+  function lookupHero(name) { const k = norm(name); return k && heroKey.has(k) ? heroKey.get(k) : null; }
+  function lookupMap(name) { const k = norm(name); return k && mapKey.has(k) ? mapKey.get(k) : null; }
+  function nameOf(x) { if (typeof x === "string") return x.trim(); if (x && typeof x === "object" && typeof x.name === "string") return x.name.trim(); return x == null ? "" : String(x).trim(); }
+  function prompt() {
+    const heroes = D.heroes.map(function (h) { return h.ko + " · " + h.en + " · " + D.roles[h.role]; }).join("\n");
+    return [
+      "이 이미지는 히어로즈 오브 더 스톰(Heroes of the Storm) 한국어 클라이언트의 밴픽(영웅 선택) 화면을 통째로 찍은 스크린샷이다. 화면의 밴픽 상태를 읽어 JSON 하나로 답한다.",
+      "",
+      "규칙",
+      "- 보는 사람(스크린샷을 찍은 선수)의 팀은 보통 화면 왼쪽이다. our = 보는 사람의 팀, their = 상대 팀이다. 보는 사람의 팀이 왼쪽이 아니라고 보이면 ourSide를 \"right\"로 적고, our · their는 그래도 보는 사람 기준으로 나눈다.",
+      "- 확정(잠금)된 밴과 픽만 넣는다. 아직 고르는 중이라 반투명하거나 흐린 영웅은 bans · picks에 넣지 말고 hovering에 따로 적는다.",
+      "- bans · picks는 화면 위에서 아래, 왼쪽에서 오른쪽 순서로 적는다. 빈 칸은 건너뛴다.",
+      "- 영웅 이름은 아래 영웅 목록의 한글 이름을 글자 그대로 쓴다. 이름 글자가 안 보이면 초상으로 알아본다.",
+      "- 확실하지 않은 칸은 가장 그럴듯한 영웅을 넣고, unsure에 그 칸을 {\"team\": \"our\" 또는 \"their\", \"kind\": \"bans\" 또는 \"picks\", \"index\": 0부터 센 순서}로 단다.",
+      "- map은 화면에 보이는 맵 이름을 아래 맵 목록의 이름 그대로 쓰고, 보이지 않으면 null로 둔다.",
+      "- 밴픽 화면이 아니거나 가려진 곳이 있으면 note에 한 문장으로 적는다. 그 밖에는 note를 빈 문자열로 둔다.",
+      "",
+      "답은 아래 모양의 JSON 하나만 쓰고 다른 글은 쓰지 않는다. 예:",
+      "{\"map\": \"저주받은 골짜기\", \"ourSide\": \"left\", \"our\": {\"bans\": [\"마이에브\", \"알렉스트라자\"], \"picks\": [\"우서\"]}, \"their\": {\"bans\": [\"말티엘\"], \"picks\": [\"제이나\", \"아눕아락\"]}, \"unsure\": [{\"team\": \"their\", \"kind\": \"picks\", \"index\": 1}], \"hovering\": [\"발라\"], \"note\": \"\"}",
+      "",
+      "맵 목록: " + D.maps.map(function (m) { return m.ko; }).join(", "),
+      "",
+      "영웅 목록(한글 이름 · 영문 · 역할):",
+      heroes
+    ].join("\n");
+  }
+  function validate(raw) {
+    const out = { ok: false, map: null, mapRaw: null, ourSide: null, rows: {}, unknown: [], dups: [], extra: [], hovering: [], note: "", found: 0, unsureCount: 0 };
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+    out.ok = true;
+    if (typeof raw.map === "string" && raw.map.trim()) { out.mapRaw = raw.map.trim(); out.map = lookupMap(out.mapRaw); }
+    out.ourSide = raw.ourSide === "right" ? "right" : (raw.ourSide === "left" ? "left" : null);
+    const unsure = new Set();
+    (Array.isArray(raw.unsure) ? raw.unsure : []).forEach(function (u) {
+      if (u && typeof u === "object" && (u.team === "our" || u.team === "their") && (u.kind === "bans" || u.kind === "picks") && Number.isInteger(u.index)) unsure.add(u.team + "." + u.kind + "." + u.index);
+    });
+    const seen = new Set();
+    for (const r of ROWS) {
+      const team = r[0], kind = r[1], row = r[2], cap = r[3];
+      const src = raw[team] && typeof raw[team] === "object" && Array.isArray(raw[team][kind]) ? raw[team][kind] : [];
+      out.rows[row] = src.map(function (x, index) {
+        const name = nameOf(x), idx = lookupHero(name);
+        const it = { raw: name, idx: idx, unsure: unsure.has(team + "." + kind + "." + index), status: "ok" };
+        if (index >= cap) { it.status = "extra"; out.extra.push(name); }
+        else if (idx === null) { it.status = "unknown"; out.unknown.push(name || "(빈 이름)"); }
+        else if (seen.has(idx)) { it.status = "dup"; out.dups.push(name); }
+        else { seen.add(idx); out.found++; if (it.unsure) out.unsureCount++; }
+        return it;
+      });
+    }
+    out.hovering = (Array.isArray(raw.hovering) ? raw.hovering : []).map(function (x) { const n = nameOf(x); return { raw: n, idx: lookupHero(n) }; }).filter(function (h) { return h.raw; });
+    out.note = typeof raw.note === "string" ? raw.note.trim().slice(0, 300) : "";
+    return out;
+  }
+  function apply(slots, v) {
+    const next = {}, changes = [], unsureKeys = [], placed = new Set();
+    let placedCount = 0;
+    for (const r of ROWS) next[r[2]] = slots[r[2]].slice();
+    for (const r of ROWS) {
+      const row = r[2], cap = r[3], list = v.rows[row] || [];
+      for (let i = 0; i < cap; i++) {
+        const it = list[i];
+        if (it && it.status !== "ok") continue;
+        const val = it ? D.heroes[it.idx].en : null;
+        if (it) { placed.add(val); placedCount++; if (it.unsure) unsureKeys.push(row + ":" + i); }
+        if (next[row][i] !== val) { changes.push({ row: row, i: i, prev: next[row][i], next: val }); next[row][i] = val; }
+      }
+    }
+    for (const r of ROWS) {
+      const row = r[2], cap = r[3], list = v.rows[row] || [];
+      for (let i = 0; i < cap; i++) {
+        const it = list[i];
+        if (!(it && it.status !== "ok")) continue;
+        const cur = next[row][i];
+        if (cur && placed.has(cur)) { changes.push({ row: row, i: i, prev: cur, next: null }); next[row][i] = null; }
+      }
+    }
+    return { slots: next, changes: changes, unsure: unsureKeys, placed: placedCount };
+  }
+  function counts(v) {
+    const n = function (row) { return (v.rows[row] || []).filter(function (it) { return it.status === "ok"; }).length; };
+    return { usBan: n("usBan"), usPick: n("usPick"), themBan: n("themBan"), themPick: n("themPick"), unsure: v.unsureCount };
+  }
+  return { prompt: prompt, norm: norm, lookupHero: lookupHero, lookupMap: lookupMap, validate: validate, apply: apply, counts: counts };
+}
+/* READ:END */
+
+(function () {
+  "use strict";
+  const D = JSON.parse(document.getElementById("bdt-data").textContent);
+  const S = makeScorer(D);
+  const CP = makeComp(D);
+  const H = D.heroes, nH = H.length;
+  const idxOf = {};
+  H.forEach(function (h, i) { idxOf[h.en] = i; });
+  const ROLES6 = ["전사", "투사", "근접 암살자", "원거리 암살자", "치유사", "지원가"].filter(function (r) { return D.roles.indexOf(r) >= 0; });
+  const HEAL = D.roles.indexOf("치유사");
+  const TERM_KO = { base: "기본 세기", synergy: "시너지", counter: "카운터", comp: "조합 구성" };
+
+  /* 추천 표의 열 = 역할. 열은 여기 한 곳에서만 정한다 — label = 머리글, test = 그 열에 드는 영웅인가, score = 열 안 순위(큰 값이 위) */
+  const COLUMNS = ROLES6.map(function (r) { return { label: r, test: function (i) { return roleKo(i) === r; }, score: function (c) { return c.p; } }; });
+  const TABLE_ROWS = 5;
+
+  const ROW_LEN = { usBan: 3, themBan: 3, usPick: 5, themPick: 5 };
+  const ROW_KO = { usBan: "우리 밴", themBan: "상대 밴", usPick: "우리 픽", themPick: "상대 픽" };
+  const LS_STATE = "bdt.state.v2", LS_POOL = "bdt.pool.v1", LS_PG = "bdt.postgame.v1";
+  const $ = function (id) { return document.getElementById(id); };
+  const finePointer = !!(window.matchMedia && window.matchMedia("(pointer: fine)").matches);
+  function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* 저장 못 해도 화면은 그대로 */ } }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function josa(w, a, b) { const c = w.charCodeAt(w.length - 1); if (c >= 0xAC00 && c <= 0xD7A3) return w + (((c - 0xAC00) % 28) ? a : b); return w + b; }
+  function ko(i) { return H[i].ko; }
+  function roleKo(i) { return D.roles[H[i].role]; }
+  function signed(x, d) { const v = Number(x.toFixed(d)); if (v === 0) return (0).toFixed(d); return (v > 0 ? "+" : "−") + Math.abs(v).toFixed(d); }
+  function pct(p) { return (p * 100).toFixed(1) + "%"; }
+  function pt(i, extra) { return '<span class="pt p' + i + (extra ? " " + extra : "") + '" aria-hidden="true"></span>'; }
+  function bar(v, vmax) {
+    const w = vmax > 0 ? Math.min(Math.abs(v) / vmax, 1) * 100 : 0;
+    return '<span class="bar" aria-hidden="true"><span class="l">' + (v < 0 ? '<i style="width:' + w.toFixed(0) + '%"></i>' : "") +
+      '</span><span class="r">' + (v > 0 ? '<i style="width:' + w.toFixed(0) + '%"></i>' : "") + "</span></span>";
+  }
+
+  /* ── 상태 ── */
+  const MAP_DEFAULT = Math.max(0, D.maps.findIndex(function (m) { return m.en === "Cursed Hollow"; }));
+  const NOBAN = "-";
+  /* 밴픽 도우미 프로그램(BDraftCompanion) 창 안이면 그 프로그램이 화면을 읽어 판을 보낸다 */
+  const HOST = (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") ? window.chrome.webview : null;
+  function slotValue(row, v) { return (v === NOBAN && row.endsWith("Ban")) || (typeof v === "string" && idxOf[v] !== undefined) ? v : null; }
+  function emptySlots() { return { usBan: [null, null, null], themBan: [null, null, null], usPick: [null, null, null, null, null], themPick: [null, null, null, null, null] }; }
+  function fresh() { return { map: MAP_DEFAULT, mode: 1, first: "us", slots: emptySlots(), sel: null, hist: [], side: "auto", poolOnly: false, example: false, pickerRole: "", poolEdit: false, view: "draft", detail: null, unsure: [],
+    hovers: [], own: {}, hostDraft: null, mapOwn: false, firstOwn: false, hoverFocus: null, seats: [], meSeat: null, meOwn: false }; }
+  const EXAMPLE = { map: "Cursed Hollow", first: "us",
+    usBan: ["Maiev", "Alexstrasza", "Blaze"], themBan: ["Malthael", "Abathur", "Hogger"],
+    usPick: ["Uther", "Muradin", "Valla", null, null], themPick: ["Jaina", "Anub'arak", "Rehgar", "Thrall", null] };
+  function loadExample(s) {
+    s.map = Math.max(0, D.maps.findIndex(function (m) { return m.en === EXAMPLE.map; }));
+    s.mode = 1; s.first = EXAMPLE.first; s.sel = null; s.hist = []; s.detail = null; s.example = true; s.view = "draft"; s.unsure = [];
+    s.slots = emptySlots();
+    for (const row of Object.keys(ROW_LEN)) EXAMPLE[row].forEach(function (en, i) { if (en && idxOf[en] !== undefined) s.slots[row][i] = en; });
+    return s;
+  }
+  let st = fresh();
+  function restore(saved) {
+    if (!saved || typeof saved !== "object") return false;
+    const s = fresh();
+    for (const k of ["map", "mode", "first", "side", "poolOnly", "example", "pickerRole", "view", "me"]) if (k in saved) s[k] = saved[k];
+    if (!(s.map >= 0 && s.map < D.maps.length)) s.map = MAP_DEFAULT;
+    if (saved.slots) for (const row of Object.keys(ROW_LEN)) {
+      const arr = saved.slots[row] || [];
+      for (let i = 0; i < ROW_LEN[row]; i++) s.slots[row][i] = slotValue(row, arr[i]);
+    }
+    if (Array.isArray(saved.unsure)) s.unsure = saved.unsure.filter(function (k) { return typeof k === "string" && /^(us|them)(Ban|Pick):\d$/.test(k); });
+    if (Array.isArray(saved.hovers)) s.hovers = saved.hovers.filter(function (en) { return idxOf[en] !== undefined; });
+    if (saved.own && typeof saved.own === "object") for (const k of Object.keys(saved.own)) if (/^(us|them)(Ban|Pick):\d$/.test(k)) s.own[k] = true;
+    if (typeof saved.hostDraft === "string") s.hostDraft = saved.hostDraft;
+    s.mapOwn = !!saved.mapOwn; s.firstOwn = !!saved.firstOwn;
+    s.mode = 1;  // 빠른 대전 전환은 없앴다 — 예전 저장 상태도 등급전으로
+    st = s;
+    if (st.view === "verdict" && !picksFull()) st.view = "draft";
+    return true;
+  }
+  function persist() {
+    lsSet(LS_STATE, JSON.stringify({ map: st.map, mode: st.mode, first: st.first, slots: st.slots, side: st.side,
+      poolOnly: st.poolOnly, example: st.example, pickerRole: st.pickerRole, view: st.view, unsure: st.unsure,
+      hovers: st.hovers, own: st.own, hostDraft: st.hostDraft, mapOwn: st.mapOwn, firstOwn: st.firstOwn, me: st.me || null }));
+  }
+  /* 자동 읽기 중 사용자가 직접 고친 칸 · 맵 · 선픽은 자동 읽기가 덮어쓰지 않는다 */
+  function markOwn(row, i) { if (HOST) st.own[row + ":" + i] = true; }
+  function dropUnsure(row, i) { const k = row + ":" + i; st.unsure = st.unsure.filter(function (x) { return x !== k; }); }
+  /* 내 기록 = 만들 때의 기록(D.mine — D.mineThrough까지의 판) + 그 뒤 판 뒤 평가로 들어온 판(LS_PG).
+     내 영웅(풀) = 직접 고친 목록이 있으면 그것, 없으면 내 기록 D.poolMin판 이상인 영웅 — 판이 쌓이면 스스로 늘어난다. */
+
+  /* ── 공개판: 내 계정(사이트 전적) · 건의함 — 사이트 API만 부른다(앱 허용 목록 · CSP · 서버 CORS가 이 주소만 연다).
+     서버에서 온 글자(닉네임 · 답변)는 textContent로만 넣는다(선수 이름은 리플레이에서 오므로 누구나 정할 수 있다). ── */
+  const SITE = "https://hots.herossearch.com";
+  const LS_ME = "bdt.me.v1", LS_FBKEY = "bdt.fbkey.v1";
+  const ME_STALE_MS = 6 * 3600 * 1000;
+  const HANDLE_RE = /^[0-9a-f]{16}$/;
+  function loadMe() {
+    try { const v = JSON.parse(lsGet(LS_ME) || "null"); return v && HANDLE_RE.test(v.handle || "") ? v : null; } catch (e) { return null; }
+  }
+  let ME = D.public ? loadMe() : null;
+  let ENV = null, SITE30 = null, site30Busy = null;   /* 이 PC 환경(앱의 env) · 사이트 반영 최근 30일 판 수 */
+  let MINE = {};
+  let LAST_RANKS = null;  // 앱이 보낸 로딩 화면 랭크(이번 판)
+  let pool = null, poolSaved = false;
+  function loadMine() {
+    MINE = {};
+    const base = D.public ? ((ME && ME.mine) || {}) : (D.mine || {});   /* 공개판 = 사이트에서 받은 내 전적 */
+    for (const en of Object.keys(base)) MINE[en] = [base[en][0], base[en][1]];
+    const through = D.mineThrough || "";
+    if (through) for (const g of pgHistory()) {
+      if (!g || typeof g.me !== "string" || idxOf[g.me] === undefined || !(String(g.start || "") > through)) continue;
+      if (g.gt && g.gt !== "등급전" && g.gt !== "빠른 대전") continue;
+      const m = MINE[g.me] || (MINE[g.me] = [0, 0]);
+      m[0] += 1; if (g.won) m[1] += 1;
+    }
+    if (!poolSaved) pool = new Set(Object.keys(MINE).filter(function (en) { return MINE[en][0] >= D.poolMin && idxOf[en] !== undefined; }));
+    let n = 0, w = 0;
+    for (const en of Object.keys(MINE)) { n += MINE[en][0]; w += MINE[en][1]; }
+    MINE_AVG = n ? w / n : 0.5;
+  }
+  /* 내 성적 = 판 수로 누른 내 승률 (승 + K·내 평균) / (판 + K). K = 25판 — 등급전 15판 이상인 내 영웅 7명의 승률 흩어짐(~12%p)에서
+     표본 흔들림(~7%p)을 뺀 참 차이가 ~10%p라서(0.25 / 0.1² = 25). 판 수가 적으면 내 평균에 가깝게 눌린다. */
+  const MINE_K = 25;
+  let MINE_AVG = 0.5;
+  function mineRate(en) { const m = MINE[en] || [0, 0]; return (m[1] + MINE_K * MINE_AVG) / (m[0] + MINE_K); }
+  /* 내 영웅 순서(사용자 11-14 "지금 제시한 조건이 맞음"): 내 성적은 같은 역할 안의 순서에만 쓴다.
+     역할마다 내 영웅을 (모형 승률 + 내 성적) 순으로 세워 맨 앞을 그 역할의 대표로 하고, 역할끼리는 대표의 모형 승률로만 견준다
+     — 내 레가르 승률은 '팀의 유일한 치유사로 고른 판'의 성적이라 역할을 넘겨 더하면 치유사가 이미 있어도 레가르를 올리게 된다. */
+  function orderMine(cands) {
+    const groups = {};
+    for (const c of cands) { c.mineS = mineRate(H[c.hero].en); (groups[H[c.hero].role] || (groups[H[c.hero].role] = [])).push(c); }
+    const gl = Object.keys(groups).map(function (k) { return groups[k].sort(function (a, b) { return (b.p + b.mineS) - (a.p + a.mineS); }); });
+    gl.sort(function (a, b) { return b[0].p - a[0].p; });
+    return [].concat.apply([], gl);
+  }
+  (function () {
+    const raw = lsGet(LS_POOL);
+    try { const arr = raw ? JSON.parse(raw) : null; if (Array.isArray(arr)) { pool = new Set(arr.filter(function (en) { return idxOf[en] !== undefined; })); poolSaved = true; } } catch (e) { pool = null; }
+    loadMine();
+  })();
+  function savePool() { poolSaved = true; lsSet(LS_POOL, JSON.stringify(Array.from(pool))); if (D.public && ME) renderAcctPool(); }
+
+  /* ── 활성 칸 ── */
+  function ranked() { return st.mode === 1; }
+  function usable(row) { return ranked() || row === "usPick"; }
+  function teamOf(step) { return (step[0] === "A") === (st.first === "us") ? "us" : "them"; }
+  function stepSlot(n) {
+    const step = D.order[n];
+    const row = teamOf(step) + (step[1] === "ban" ? "Ban" : "Pick");
+    let i = 0;
+    for (let k = 0; k < n; k++) { const s2 = D.order[k]; if (teamOf(s2) + (s2[1] === "ban" ? "Ban" : "Pick") === row) i++; }
+    return { row: row, i: i };
+  }
+  function activeSlot() {
+    if (st.sel && usable(st.sel.row) && !st.slots[st.sel.row][st.sel.i]) return st.sel;
+    if (ranked()) {
+      for (let n = 0; n < D.order.length; n++) { const s = stepSlot(n); if (!st.slots[s.row][s.i]) return s; }
+      return null;
+    }
+    const i = st.slots.usPick.indexOf(null);
+    return i >= 0 ? { row: "usPick", i: i } : null;
+  }
+  function picksFull() { return ranked() && st.slots.usPick.every(Boolean) && st.slots.themPick.every(Boolean); }
+  function used() {
+    const u = new Set();
+    for (const row of Object.keys(ROW_LEN)) {
+      if (!usable(row)) continue;
+      for (const en of st.slots[row]) if (en) u.add(en);
+    }
+    return u;
+  }
+  function team(row) { const out = []; for (const en of st.slots[row]) if (en && idxOf[en] !== undefined) out.push(idxOf[en]); return out; }
+  function sideFor(t) {
+    if (!ranked()) return "us";
+    if (st.side === "us" || st.side === "them") return st.side;
+    return t && t.row !== "usPick" ? "them" : "us";
+  }
+
+  /* ── 동작 ── */
+  let toastTimer = null;
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 1800); }
+  function commit() { persist(); render(); }
+  function place(en) {
+    if (st.poolEdit) { if (pool.has(en)) pool.delete(en); else pool.add(en); savePool(); render(); return; }
+    const t = activeSlot();
+    if (!t) { toast("빈 칸이 없습니다"); return; }
+    if (en === NOBAN) { if (!t.row.endsWith("Ban")) { toast("밴 칸에서만 고를 수 있습니다"); return; } }
+    else if (used().has(en)) { toast(ko(idxOf[en]) + " — 이미 판에 있습니다"); return; }
+    const wasFull = picksFull();
+    st.hist.push({ row: t.row, i: t.i, prev: null });
+    st.slots[t.row][t.i] = en;
+    dropUnsure(t.row, t.i);
+    markOwn(t.row, t.i);
+    st.sel = null; st.example = false; st.detail = null;
+    $("q").value = "";
+    if (!wasFull && picksFull()) { st.view = "verdict"; window.scrollTo(0, 0); }
+    commit();
+  }
+  function tapSlot(row, i) {
+    const en = st.slots[row][i];
+    if (en) { st.hist.push({ row: row, i: i, prev: en }); st.slots[row][i] = null; st.example = false; markOwn(row, i); }
+    dropUnsure(row, i);
+    st.sel = { row: row, i: i }; st.detail = null;
+    commit();
+    setPicker(true);
+  }
+  /* 직접 고치기 = 오른쪽에서 여는 메뉴 — 칸을 누르거나 판 아래 버튼으로 연다(판은 가리지 않음) */
+  function setPicker(on) {
+    $("picker-box").hidden = !on;
+    $("open-picker").setAttribute("aria-expanded", String(on));
+    if (on && finePointer) $("q").focus({ preventScroll: true });
+  }
+  function undo() {
+    const h = st.hist.pop();
+    if (!h) { toast("되돌릴 것이 없습니다"); return; }
+    if (h.batch) {
+      for (let k = h.batch.length - 1; k >= 0; k--) { const b = h.batch[k]; st.slots[b.row][b.i] = b.prev; }
+      st.map = h.map; st.mode = h.mode; st.unsure = h.unsure;
+      toast("읽은 칸을 되돌렸습니다");
+    } else { st.slots[h.row][h.i] = h.prev; dropUnsure(h.row, h.i); markOwn(h.row, h.i); }
+    st.sel = null; st.detail = null;
+    if (st.view === "verdict" && !picksFull()) st.view = "draft";
+    commit();
+  }
+  let resetArmed = null;
+  function reset() {
+    const b = $("reset");
+    if (!resetArmed) { b.textContent = "한 번 더 누르면 초기화"; resetArmed = setTimeout(function () { resetArmed = null; b.textContent = "초기화"; }, 3000); return; }
+    clearTimeout(resetArmed); resetArmed = null; b.textContent = "초기화";
+    st.slots = emptySlots(); st.hist = []; st.sel = null; st.detail = null; st.example = false; st.view = "draft"; st.unsure = [];
+    st.hovers = []; st.own = {}; st.mapOwn = false; st.firstOwn = false; st.hoverFocus = null; st.seats = []; st.meSeat = null; st.meOwn = false;
+    commit();
+    hostPost({ type: "ready" });
+  }
+
+  /* ── 검색 ── */
+  const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+  function chosung(s) { let o = ""; for (const ch of s) { const c = ch.charCodeAt(0); if (c >= 0xAC00 && c <= 0xD7A3) o += CHO[Math.floor((c - 0xAC00) / 588)]; else if (ch !== " ") o += ch; } return o; }
+  function norm(s) { return s.toLowerCase().replace(/[\s'’.\-:]/g, ""); }
+  const KEYS = H.map(function (h) { return { ko: norm(h.ko), en: norm(h.en), cho: chosung(h.ko) }; });
+  function search(q) {
+    const n = norm(q);
+    if (!n) return [];
+    const cho = /^[ㄱ-ㅎ]+$/.test(n);
+    const scored = [];
+    for (let i = 0; i < nH; i++) {
+      const k = KEYS[i];
+      let s = -1;
+      if (cho) { if (k.cho.startsWith(n)) s = 2; else if (k.cho.indexOf(n) >= 0) s = 1; }
+      else if (k.ko.startsWith(n) || k.en.startsWith(n)) s = 3;
+      else if (k.ko.indexOf(n) >= 0 || k.en.indexOf(n) >= 0) s = 1;
+      if (s >= 0) scored.push([s, i]);
+    }
+    scored.sort(function (a, b) { return (b[0] - a[0]) || ko(a[1]).localeCompare(ko(b[1]), "ko"); });
+    const u = used();
+    return scored.map(function (x) { return x[1]; }).filter(function (i) { return !u.has(H[i].en); });
+  }
+
+  /* ── 계산 ── */
+  function liveHovers() { const u = used(); return (st.hovers || []).filter(function (en) { return idxOf[en] !== undefined && !u.has(en); }); }
+  /* 팀 가픽(사용 메모 11-09 "팀 가픽에 티란데가 있는데 레가르를 추천함" · 11-11 "픽할 때 나를 위주로"):
+     내 가픽을 뺀 아군 가픽은 '곧 들어올 픽'으로 놓고 우리 추천을 계산한다 — 추천은 남은 내 자리에 무엇이 좋은가다.
+     내 가픽 = 누른 가픽(가픽 점검). 누른 게 없으면 내 자리의 가픽 — 내 자리는 밴픽 도우미 프로그램이 내 희망 역할 아이콘으로 알아본다
+     (사용자 11-14 "진행하자": 리플레이로 확인한 19판 중 18판 맞음 · 1판은 같은 희망의 아군이 있어 정하지 않음).
+     내 자리를 모르고 가픽이 남은 칸을 다 채웠으면 그중 내가 가장 많이 한 영웅으로 본다(추정). */
+  function mySeat() { return st.meSeat !== null && st.meSeat !== undefined && st.seats && st.seats[st.meSeat] ? st.seats[st.meSeat] : null; }
+  function hoverSplit(A) {
+    const hv = liveHovers(), seats = 5 - A.length, ms = mySeat();
+    let mine = hv.indexOf(st.hoverFocus) >= 0 ? st.hoverFocus : null, guessed = false, seat = false;
+    if (!mine && ms) {
+      /* 내 자리를 안다 — 내 가픽이 없으면(아직 안 걸었거나 이미 확정) 보이는 가픽은 모두 팀원 것 */
+      if (!ms.locked && ms.hero && hv.indexOf(ms.hero) >= 0) mine = ms.hero;
+      seat = true;
+    }
+    /* 내 자리를 모를 때: 가픽이 남은 칸을 다 채웠거나, 가픽 중 내 영웅(내 풀)이 있으면 그중 내가 가장 많이 한 영웅을 내 가픽으로 본다(추정).
+       건의 #23(11-28): 내 자리를 모르면 내 가픽 레가르까지 '들어올 팀 픽'으로 넣어 다른 영웅을 권했다 — 내 풀 영웅 가픽은 내 것일 가능성이 가장 크다 */
+    if (!mine && !seat && hv.length) {
+      const games = function (en) { return (MINE[en] || [0])[0]; };
+      const top = hv.slice().sort(function (a, b) { return games(b) - games(a); })[0];
+      if (hv.length >= seats || (pool && pool.has(top))) { mine = top; guessed = true; }
+    }
+    const mates = hv.filter(function (en) { return en !== mine; }).slice(0, Math.max(0, seats - 1)).map(function (en) { return idxOf[en]; });
+    return { mine: mine, guessed: guessed, seat: seat && !!mine && mine !== st.hoverFocus, mates: mates };
+  }
+  function calc() {
+    const A = team("usPick"), B = ranked() ? team("themPick") : [];
+    const banned = new Set();
+    if (ranked()) for (const row of ["usBan", "themBan"]) for (const i of team(row)) banned.add(i);
+    const avail = [];
+    for (let i = 0; i < nH; i++) if (!banned.has(i) && A.indexOf(i) < 0 && B.indexOf(i) < 0) avail.push(i);
+    /* 내 픽이 남아 있는 동안 우리 추천은 내 영웅(풀)에서만 고른다(사용자 11-14 "계속 아우리엘을 추천하는데 … 한번도 안해봤거든").
+       내 픽이 남았는가 = 밴픽 도우미 프로그램 창에서, 내 자리가 확정된 것을 보기 전까지(내 자리를 못 알아본 판도 남은 것으로 본다).
+       내 자리가 확정된 뒤의 추천은 팀원 자리 것이라 모든 영웅에서 고른다. '내 풀만'을 켜면 늘 내 영웅에서만. */
+    const ms = mySeat();
+    const myTurn = !!HOST && !(ms && ms.locked);
+    const mineCand = avail.filter(function (i) { return pool.has(H[i].en); });
+    const mineOnly = (st.poolOnly || myTurn) && mineCand.length > 0;
+    const mp = st.map, mode = st.mode;
+    const hov = hoverSplit(A), A2 = A.concat(hov.mates);
+    const all = S.pick(A2, B, mp, mode, avail);
+    let us = all;
+    if (mineOnly) { us = S.pick(A2, B, mp, mode, mineCand); us.candidates = orderMine(us.candidates); }
+    return { A: A, B: B, A2: A2, hov: hov, mp: mp, mode: mode, avail: avail, mineOnly: mineOnly, myTurn: myTurn,
+      us: us, usAll: all, them: S.pick(B, A, mp, mode, avail),
+      pNow: S.sigmoid(S.logit(A, B, mp, mode)) };
+  }
+  /* 추천 표 · 근거 칸이 보여 줄 우리 후보 — '내 풀만'을 켰을 때만 내 영웅으로 좁히고, 아니면 모든 영웅(내 영웅은 표시) */
+  function usTable(r) { return st.poolOnly ? r.us : r.usAll; }
+  function reasonsOf(c, maxPer) {
+    const out = [];
+    for (const term of ["synergy", "counter"]) {
+      let n = 0;
+      for (const d of c.detail[term]) {
+        if (Math.abs(d.pp) < 0.1 || !d.items.length) continue;
+        out.push({ term: term, with: d.with, pp: d.pp, items: d.items });
+        if (++n >= maxPer) break;
+      }
+    }
+    return out;
+  }
+  function itemText(it, cand, withH, term, foe) {
+    const o = D.outcomes[it.outcome];
+    const enemy = term === "counter" ? (foe || "적") + " " : "";
+    const v = it.pct.replace(/^-/, "−") + "%";
+    if (it.who === "candidate") return (term === "counter" ? enemy + ko(withH) + " 상대로" : josa(ko(withH), "과", "와") + " 함께면") + " " + ko(cand) + "의 " + o + " " + v;
+    return josa(ko(cand), "이", "가") + " 오면 " + enemy + ko(withH) + "의 " + o + " " + v;
+  }
+  function nonZero(it) { return it && it.pct !== "+0" && it.pct !== "-0"; }
+  function lead(items) { const i = items.findIndex(nonZero); return i < 0 ? [items[0], null] : [items[i], items.find(function (x, j) { return j !== i && nonZero(x); }) || null]; }
+  function reasonBody(it, cand, withH, term, foe) {
+    if (nonZero(it)) return itemText(it, cand, withH, term, foe);
+    if (D.hpw) {  /* 쌍 값이 Heroes Profile 맞대결 표일 때 — 그 표의 승률을 그대로 보인다 */
+      const w = (term === "counter" ? D.hpw.v : D.hpw.a)[cand][withH];
+      if (!w) return "Heroes Profile에 이 쌍의 기록이 없음";
+      return term === "counter" ? ko(cand) + "의 " + (foe ? foe + " " : "") + ko(withH) + " 상대 승률 " + (w / 10).toFixed(1) + "%(Heroes Profile)"
+        : josa(ko(withH), "과", "와") + " 같은 팀일 때 승률 " + (w / 10).toFixed(1) + "%(Heroes Profile)";
+    }
+    return (term === "counter" ? (foe || "적") + " " : "") + josa(ko(withH), "과", "와") + "의 짝 — 분당 기록으로는 차가 작음";
+  }
+  function mark(it) { return D.hpw ? "" : it && it.trusted ? "● " : "○ "; }
+  function secondHealer(c, allies) {
+    return H[c.hero].role === HEAL && allies.some(function (a) { return H[a].role === HEAL; }) && c.terms.comp.pp <= -1;
+  }
+
+  /* ── 그리기: 위 · 판 ── */
+  function renderControls() {
+    const sel = $("map");
+    if (!sel.options.length) {
+      const order = D.maps.map(function (m, i) { return i; }).sort(function (a, b) { return D.maps[a].ko.localeCompare(D.maps[b].ko, "ko"); });
+      sel.innerHTML = order.map(function (i) { return '<option value="' + i + '">' + esc(D.maps[i].ko) + "</option>"; }).join("");
+    }
+    sel.value = String(st.map);
+    $("first-us").setAttribute("aria-pressed", String(st.first === "us"));
+    $("first-them").setAttribute("aria-pressed", String(st.first === "them"));
+    $("first-wrap").hidden = !ranked();
+  }
+  function renderBoard(t) {
+    $("example-badge").hidden = !st.example;
+    $("team-them").hidden = !ranked();
+    const hv = (st.hovers || []).filter(function (en) { return idxOf[en] !== undefined && !used().has(en); });
+    const ms = mySeat();
+    for (const row of Object.keys(ROW_LEN)) {
+      const el = $("row-" + row);
+      el.hidden = !usable(row);
+      if (el.hidden) continue;
+      let html = "", hk = 0;
+      for (let i = 0; i < ROW_LEN[row]; i++) {
+        const en = st.slots[row][i];
+        /* 우리 가픽은 우리 픽 빈칸에 앞에서부터 흐리게(게임 화면처럼) — 칸을 누르면 가픽 점검(조합에서 바꾸면 좋은 영웅)을 연다 */
+        const hov = !en && row === "usPick" && hk < hv.length ? hv[hk++] : null;
+        const nb = en === NOBAN;
+        const isA = t && t.row === row && t.i === i;
+        const isU = !!en && st.unsure.indexOf(row + ":" + i) >= 0;
+        /* 내 자리(희망 역할 아이콘으로 알아본 자리)의 픽 · 가픽에 '나' 표시 */
+        const isMe = row === "usPick" && !!ms && !!ms.hero && (ms.locked ? en === ms.hero : hov === ms.hero);
+        const name = en ? (nb ? "밴 없음" : ko(idxOf[en])) : "";
+        const label = ROW_KO[row] + " " + (i + 1) + "번 칸" + (en ? ": " + name + (isU ? "(읽기가 확실하지 않음)" : "") + (isMe ? "(내 자리)" : "") + " — 누르면 비움" : isA ? ": 지금 채울 칸" : ": 비어 있음");
+        const lab = hov ? label + " · " + (isMe ? "내 " : "") + "가픽 " + ko(idxOf[hov]) + " — 누르면 바꾸면 좋은 영웅을 봅니다" : label;
+        const meTag = isMe ? '<span class="me" aria-hidden="true">나</span>' : "";
+        html += '<button type="button" class="slot' + (en ? " filled" : "") + (nb ? " noban" : "") + (hov ? " hover" : "") + (isA ? " active" : "") + (isU ? " unsure" : "") + '" data-row="' + row + '" data-i="' + i +
+          (hov ? '" data-hover="' + esc(hov) + '" aria-pressed="' + String(st.hoverFocus === hov) : "") +
+          '" aria-label="' + esc(lab) + '" title="' + esc(lab) + '"' + (isA ? ' aria-current="true"' : "") + ">" +
+          (nb ? "밴<br>없음" : en ? pt(idxOf[en]) + '<span class="x">' + esc(name) + "</span>" + (isU ? '<span class="q" aria-hidden="true">?</span>' : "") + meTag
+            : hov ? pt(idxOf[hov]) + meTag : (isA ? "지금" : (row.endsWith("Ban") ? "밴" : i + 1))) + "</button>";
+      }
+      el.innerHTML = html;
+    }
+    $("us-sub").textContent = ranked() ? (st.first === "us" ? "선픽" : "후픽") : "빠른 대전은 우리 픽 칸만 씁니다";
+    $("them-sub").textContent = ranked() ? (st.first === "them" ? "선픽" : "후픽") : "";
+    $("to-verdict").hidden = !picksFull();
+  }
+  function renderGauge(r) {
+    $("p-now").textContent = pct(r.pNow);
+    $("p-bar").style.width = (r.pNow * 100).toFixed(1) + "%";
+  }
+
+  /* ── 그리기: 지금 상황 · 추천 한 명 ── */
+  function nameList(T) { return T.length ? T.map(ko).join(" · ") : "아직 없음"; }
+  function missingRoles(T) {
+    return ROLES6.filter(function (rn) {
+      const ri = D.roles.indexOf(rn), need = D.roleBase[ri] || 0;
+      return need > 0 && T.filter(function (i) { return H[i].role === ri; }).length < need;
+    });
+  }
+  function stepNo(t) {
+    if (!t || !ranked()) return 0;
+    for (let n = 0; n < D.order.length; n++) { const s = stepSlot(n); if (s.row === t.row && s.i === t.i) return n + 1; }
+    return 0;
+  }
+  /* 추천 이유 — 후보 c를 넣을 때 그 팀 승률이 바뀌는 몫(%p) 가운데 큰 것부터. 반환: 좋은 쪽 최대 4줄 + 나쁜 쪽 최대 1줄 */
+  function whyLines(c, usSide, allies) {
+    const foe = usSide ? "적" : "우리";
+    const good = [], bad = [];
+    const base = c.terms.base.pp;
+    if (base >= 0.3) good.push({ pp: base, k: D.maps[st.map].ko + " 등급전에서 원래 센 영웅" });
+    else if (base <= -0.3) bad.push({ pp: base, k: D.maps[st.map].ko + " 등급전에서 원래 약한 영웅" });
+    for (const term of ["synergy", "counter"]) {
+      for (const d of c.detail[term]) {
+        if (Math.abs(d.pp) < 0.2) continue;
+        const it = d.items.length ? lead(d.items)[0] : null;
+        const s = it || D.hpw ? mark(it) + reasonBody(it, c.hero, d.with, term, foe) : "";
+        const k = term === "synergy" ? josa(ko(d.with), "과", "와") + (d.pp > 0 ? " 잘 맞음" : " 안 맞음")
+          : foe + " " + ko(d.with) + " 상대로 " + (d.pp > 0 ? "강함" : "약함");
+        (d.pp > 0 ? good : bad).push({ pp: d.pp, k: k, s: s });
+      }
+    }
+    const comp = c.terms.comp.pp;
+    if (comp >= 0.3) good.push({ pp: comp, k: missingRoles(allies).indexOf(roleKo(c.hero)) >= 0 ? "비어 있는 " + roleKo(c.hero) + " 자리를 채움" : "역할 구성이 좋아짐" });
+    else if (comp <= -0.3) bad.push({ pp: comp, k: secondHealer(c, allies) ? "치유사가 이미 있어 두 번째 치유사로 깎임"
+      : allies.some(function (a) { return H[a].role === H[c.hero].role; }) ? roleKo(c.hero) + " 역할이 겹쳐 깎임" : "지금 아군 · 상대 역할 구성과는 덜 맞음" });
+    good.sort(function (a, b) { return b.pp - a.pp; });
+    bad.sort(function (a, b) { return a.pp - b.pp; });
+    return good.slice(0, 3).concat(bad.slice(0, 1).map(function (x) { return Object.assign({ warn: true }, x); }));
+  }
+  function renderNow(t, r) {
+    const side = sideFor(t), usSide = side === "us";
+    const turn = $("now-turn");
+    if (t) {
+      const n = stepNo(t);
+      turn.textContent = (t.row.startsWith("us") ? "우리 " : "상대 ") + (t.row.endsWith("Ban") ? "밴" : "픽") + " 차례" + (n ? " · " + n + "/" + D.order.length : "");
+      turn.className = "turn " + (t.row.startsWith("us") ? "us" : "them");
+    } else { turn.textContent = "빈 칸 없음"; turn.className = "turn"; }
+    $("now-ctx").textContent = D.maps[st.map].ko + " · " + (st.first === "us" ? "우리 선픽" : "상대 선픽");
+    /* 팀 이름 목록은 판 칸에 초상으로 있으니 빼고, 아직 없는 역할만 */
+    const teamLine = function (cls, name, T) {
+      const miss = missingRoles(T);
+      if (!T.length || T.length >= 5 || !miss.length) return "";
+      return '<span><span class="' + cls + '">' + name + '</span> 아직 없는 역할: <span class="gap">' + esc(miss.join(" · ")) + "</span></span>";
+    };
+    $("now-sum").innerHTML = teamLine("us", "우리", r.A) + (ranked() ? teamLine("them", "상대", r.B) : "");
+
+    const box = $("rec");
+    /* 우리 추천: 내 픽이 남아 있으면 list = 내 영웅(풀)만, wide = 모든 영웅(아랫줄 '모든 영웅 중' · 눌러 보기용) */
+    const mineOnly = usSide && r.mineOnly;
+    const list = (usSide ? r.us : r.them).candidates;
+    const wide = mineOnly ? r.usAll.candidates : list;
+    if (!t || !list.length) { box.hidden = true; box.innerHTML = ""; return; }
+    const key = t.row + ":" + t.i + ":" + side;
+    const focus = st.focus && st.focus.key === key ? wide.find(function (x) { return H[x.hero].en === st.focus.en; }) : null;
+    const c = focus || list[0], isTop = c === list[0];
+    const allies = usSide ? r.A2 : r.B;
+    /* 우리 추천의 기준 승률 = 팀 가픽까지 들어온 판(가픽이 없으면 지금 승률과 같다) */
+    const p0 = usSide ? r.us.pWithout : r.pNow;
+    const ourP = usSide ? c.p : 1 - c.p, dOur = (ourP - p0) * 100;
+    const kind = usSide ? (isTop ? (mineOnly ? "추천 픽 · 내 영웅 중" : "추천 픽") : (mineOnly && !pool.has(H[c.hero].en) ? "다른 후보 · 내 영웅 아님" : "다른 후보"))
+      : t.row === "usBan" ? (isTop ? "추천 밴 — 상대에게 가장 좋은 영웅" : "다른 밴 후보")
+        : t.row === "themPick" ? "상대가 고를 만한 영웅" : "상대에게 좋은 영웅";
+    const en = H[c.hero].en, mine = MINE[en];
+    let html = '<div class="rec-top">' + pt(c.hero) + '<div class="rec-who"><span class="rec-kind">' + esc(kind) + "</span>" +
+      '<span class="rec-name">' + esc(ko(c.hero)) + "<small>" + esc(roleKo(c.hero)) + (usSide && mine && mine[0] >= D.poolMin ? " · 내 " + mine[0] + "판 " + (mine[1] / mine[0] * 100).toFixed(0) + "%" : "") + "</small></span>" +
+      '<span class="rec-p">' + (usSide ? "넣으면" : "상대가 고르면") + " 우리 예상 승률 <b>" + pct(p0) + "</b> → <b>" + pct(ourP) + "</b> (" + signed(dOur, 1) + "%p)</span></div>" +
+      '<button type="button" class="btn" data-cell="' + esc(en) + '" data-side="' + side + '">' + (t.row.endsWith("Ban") ? "이 칸에 밴으로 넣기" : "이 칸에 넣기") + "</button></div>";
+    if (isTop && list[1] && !mineOnly) {
+      const gap = (list[0].p - list[1].p) * 100;
+      if (gap < 0.3) html += '<p class="close-call">2위 ' + esc(ko(list[1].hero)) + "와 " + gap.toFixed(1) + "%p 차이로 거의 같습니다" + (usSide ? " — 손에 익은 쪽을 고르십시오." : ".") + "</p>";
+    }
+    if (usSide && liveHovers().length) {
+      const hb = function (en) { return '<button type="button" class="linkbtn" data-hover="' + esc(en) + '" title="바꾸면 좋은 영웅 보기">' + esc(ko(idxOf[en])) + "</button>"; };
+      let s = "";
+      if (r.hov.mates.length) s += "팀 가픽 " + r.hov.mates.map(function (i) { return hb(H[i].en); }).join(" · ") + "도 들어온다고 보고 골랐습니다(확정 픽만이면 지금 " + pct(r.pNow) + ").";
+      if (r.hov.mine) {
+        const mc = wide.find(function (x) { return H[x.hero].en === r.hov.mine; });
+        const gap = mc ? (list[0].p - mc.p) * 100 : 0;
+        /* 내 영웅 순서에서는 모형 승률이 더 높은 내 가픽이 1위가 아닐 수 있다 — 같은 역할에 내 성적이 더 좋은 영웅(대표)이 있거나, 내 영웅 밖이거나 */
+        const rep = mc && mineOnly ? list.find(function (x) { return H[x.hero].role === H[mc.hero].role; }) : null;
+        const inPool = !!mc && pool.has(H[mc.hero].en);
+        const rate = function (x) { const m = MINE[H[x.hero].en]; return m && m[0] ? "내 " + m[0] + "판 " + (m[1] / m[0] * 100).toFixed(0) + "%" : "내 기록 없음"; };
+        const tail = !mc ? "" : mc === list[0] ? " — 추천 1위입니다."
+          : mineOnly && !inPool ? " — 내 영웅(" + D.poolMin + "판 이상)이 아니라 추천에서 빠져 있습니다(모형 승률은 추천 1위보다 " + signed(-gap, 1) + "%p)."
+            : mineOnly && rep && rep !== mc ? " — 같은 역할에서는 내 성적이 더 좋은 " + esc(ko(rep.hero)) + "(" + rate(rep) + ")을 앞에 둡니다(" + esc(ko(mc.hero)) + " " + rate(mc) + ", 모형 승률은 " + signed((mc.p - rep.p) * 100, 1) + "%p)."
+              : Math.abs(gap) < 0.05 ? " — 추천 1위와 같습니다." : " — 추천 1위보다 " + gap.toFixed(1) + "%p 낮습니다.";
+        s += " 내 가픽" + (r.hov.guessed ? "(추정)" : r.hov.seat ? "(내 자리)" : "") + " " + hb(r.hov.mine) + tail +
+          (r.hov.guessed ? " 내 가픽이 아니면 판에서 내 가픽 초상을 누르십시오." : "");
+      }
+      html += '<p class="hover-eval">' + s + "</p>";
+    }
+    /* 이유는 큰 것 3줄 + 주의 1줄. 줄마다의 근거 문장은 마우스를 올리면(title) */
+    const lines = whyLines(c, usSide, allies);
+    html += (usSide ? "" : '<p class="note">상대에게 좋은 이유</p>') +
+      (lines.length ? '<ul class="why">' + lines.map(function (x) {
+        return "<li" + (x.warn ? ' class="warn"' : "") + (x.s ? ' title="' + esc(x.s) + '"' : "") + '><span class="k">' + (x.warn ? "주의 · " : "") + esc(x.k) + '</span><span class="v">' + signed(x.pp, 1) + "%p</span></li>";
+      }).join("") + "</ul>" : '<p class="note">0.2%p 넘는 몫이 없습니다 — 후보끼리 차가 작습니다.</p>');
+    /* 내 영웅 순서일 때 이 줄은 추천 1위와 같은 역할의 내 영웅(내 성적 순) — 다른 역할은 아래 '내 영웅 역할별 최고' 줄에 있다 */
+    const alts = mineOnly ? list.filter(function (x) { return H[x.hero].role === H[list[0].hero].role; }).slice(0, 5) : list.slice(0, 4);
+    html += '<div class="alts"><span class="lbl">' + (mineOnly ? "같은 역할 내 영웅" : usSide ? "다른 후보" : "다른 영웅") + "</span>" + alts.map(function (x) {
+      const d = ((usSide ? x.p : 1 - x.p) - p0) * 100, m = mineOnly ? MINE[H[x.hero].en] : null;
+      return '<button type="button" class="alt" data-focus="' + esc(H[x.hero].en) + '" data-key="' + esc(key) + '" aria-pressed="' + String(x === c) + '">' + pt(x.hero) +
+        (m && m[0] ? '<span class="rl">내 ' + m[0] + "판 " + (m[1] / m[0] * 100).toFixed(0) + "%</span>" : "") + esc(ko(x.hero)) +
+        ' <span class="num">' + signed(d, 1) + "</span></button>";
+    }).join("") + "</div>";
+    if (mineOnly) {
+      /* 내 영웅 밖까지 넓히면 무엇이 좋은가 — 팀원에게 권하거나 견줘 보는 용도(누르면 위 카드에 근거가 뜬다) */
+      html += '<div class="alts"><span class="lbl">모든 영웅 중</span>' + wide.slice(0, 4).map(function (x) {
+        return '<button type="button" class="alt" data-focus="' + esc(H[x.hero].en) + '" data-key="' + esc(key) + '" aria-pressed="' + String(x === c) + '">' + pt(x.hero) + esc(ko(x.hero)) +
+          ' <span class="num">' + signed((x.p - p0) * 100, 1) + "</span></button>";
+      }).join("") + "</div>";
+    }
+    if (usSide) {
+      /* 어느 역할을 고를까(사용 메모 11-12 "탱커를 픽하는 것과 힐러를 픽하는 것 중 무엇이 더 나은지") · 내 영웅 중에서는(11-11 "나를 위주로") */
+      const chip = function (x, lab) {
+        return '<button type="button" class="alt" data-focus="' + esc(H[x.hero].en) + '" data-key="' + esc(key) + '" aria-pressed="' + String(x === c) + '">' + pt(x.hero) +
+          '<span class="rl">' + esc(lab) + "</span>" + esc(ko(x.hero)) + ' <span class="num">' + pct(x.p) + "</span></button>";
+      };
+      const byRole = ROLES6.map(function (rn) { const ri = D.roles.indexOf(rn); return list.find(function (x) { return H[x.hero].role === ri; }); })
+        .filter(Boolean).sort(function (a, b) { return b.p - a.p; });
+      if (byRole.length > 1) {
+        html += '<div class="alts"><span class="lbl">' + (mineOnly ? "내 영웅 역할별 최고" : "다른 역할이 필요하면") + "</span>" + byRole.map(function (x) { return chip(x, roleKo(x.hero)); }).join("") + "</div>";
+      }
+      const myList = st.poolOnly || mineOnly ? [] : list.filter(function (x) { return pool.has(H[x.hero].en); }).slice(0, 4);
+      if (myList.length) html += '<div class="alts"><span class="lbl">내 영웅 중</span>' + myList.map(function (x) {
+        const mn = MINE[H[x.hero].en]; return chip(x, mn && mn[0] ? "내 " + mn[0] + "판" : "내 풀");
+      }).join("") + "</div>";
+    }
+    box.className = "rec" + (usSide ? "" : " them");
+    box.innerHTML = html;
+    box.hidden = false;
+  }
+
+  /* ── 그리기: 가픽 점검 — 누른 가픽을 다른 가픽 · 확정 픽과 함께 보고, 그 자리를 바꾸면 우리 승률이 더 오르는 영웅 ── */
+  const SWAP_MIN = 0.3;  // 가픽 대비 이만큼(%p) 안 되면 '바꿀 필요 없음'
+  function renderHoverCheck(r) {
+    const box = $("hcheck");
+    const hv = (st.hovers || []).filter(function (en) { return idxOf[en] !== undefined && !used().has(en); });
+    const focusEn = hv.indexOf(st.hoverFocus) >= 0 ? st.hoverFocus : null;
+    if (!focusEn) { box.hidden = true; box.innerHTML = ""; return; }
+    const x = idxOf[focusEn];
+    const others = hv.filter(function (en) { return en !== focusEn; }).map(function (en) { return idxOf[en]; });
+    const A = r.A.concat(others);
+    /* 누른 가픽이 내 자리 것이면 바꿀 영웅도 내 영웅(풀)에서만 찾는다(누른 영웅 자신은 풀 밖이어도 견줄 대상으로 남긴다) */
+    const ms = mySeat(), mineHover = !!ms && !ms.locked && ms.hero === focusEn && r.mineOnly;
+    const cands = r.avail.filter(function (i) { return others.indexOf(i) < 0 && (!mineHover || i === x || pool.has(H[i].en)); });
+    const list = S.pick(A, r.B, r.mp, r.mode, cands).candidates;
+    const rank = list.findIndex(function (c) { return c.hero === x; });
+    const cx = list[rank];
+    const better = list.filter(function (c) { return (c.p - cx.p) * 100 >= SWAP_MIN; });
+    const pick3 = better.slice(0, 3);
+    const same = better.find(function (c) { return H[c.hero].role === H[x].role && pick3.indexOf(c) < 0; });
+    if (same) pick3.push(same);
+    const slot = (function () { let k = 0; for (let i = 0; i < 5; i++) if (!st.slots.usPick[i]) { if (hv[k] === focusEn) return i; k++; } return -1; })();
+    let html = '<div class="hcheck-head">' + pt(x) + '<div class="who"><span class="rec-kind">가픽 점검</span><b>' + esc(ko(x)) + "</b><small>" + esc(roleKo(x)) +
+      " · 이대로 고르면 우리 예상 승률 " + pct(cx.p) + " · " + (mineHover ? "내 영웅 " : "후보 ") + list.length + "명 중 " + (rank + 1) + "위</small></div>" +
+      (slot >= 0 ? '<button type="button" class="btn" data-row="usPick" data-i="' + slot + '">이 칸 직접 고치기</button>' : "") +
+      '<button type="button" class="btn" id="hcheck-close">닫기</button></div>';
+    const top = list[0], gapTop = (top.p - cx.p) * 100;
+    html += better.length
+      ? '<p class="verdict-line">바꾸면 좋은 영웅이 있습니다 — 1위 <b>' + esc(ko(top.hero)) + "</b>로 바꾸면 " + signed(gapTop, 1) + "%p.</p>"
+      : '<p class="verdict-line ok">' + (rank === 0 ? "지금 조합에서 가장 좋은 선택입니다" : "1위 " + esc(ko(top.hero)) + "와 " + gapTop.toFixed(1) + "%p 차이로 거의 같습니다") + " — 바꿀 필요가 없습니다.</p>";
+    const weak = whyLines(cx, true, A).filter(function (l) { return l.warn; })[0];
+    if (weak) html += '<ul class="why"><li class="warn"><span class="k">약한 점 · ' + esc(weak.k) + '</span><span class="v">' + signed(weak.pp, 1) + "%p</span>" + (weak.s ? "<small>" + esc(weak.s) + "</small>" : "") + "</li></ul>";
+    if (pick3.length) {
+      html += "<h3>바꾸면 좋은 영웅 <small class=\"note\">(가픽 대비 우리 승률)</small></h3><ul class=\"swap\">" + pick3.map(function (c) {
+        const w = whyLines(c, true, A).filter(function (l) { return !l.warn; })[0];
+        return "<li>" + pt(c.hero) + "<span>" + esc(ko(c.hero)) + ' <small>' + esc(roleKo(c.hero)) + (c === same ? " · 같은 역할 중 1위" : "") + "</small></span>" +
+          '<span class="v">' + signed((c.p - cx.p) * 100, 1) + "%p</span>" + (w ? "<small>" + esc(w.k) + " " + signed(w.pp, 1) + "%p</small>" : "") + "</li>";
+      }).join("") + "</ul>";
+    }
+    html += '<p class="note">' + (others.length ? "다른 가픽(" + esc(others.map(ko).join(" · ")) + ")도 그대로 고른다고 보고 " : "확정된 픽만 보고 ") + "계산했습니다. 상대가 아직 고를 영웅은 모릅니다.</p>";
+    box.innerHTML = html;
+    box.hidden = false;
+  }
+
+  /* ── 그리기: 추천 표 ── */
+  function renderRecs(t, r) {
+    const side = sideFor(t), usSide = side === "us";
+    $("side-wrap").hidden = !ranked();
+    $("side-auto").setAttribute("aria-pressed", String(st.side === "auto"));
+    $("side-us").setAttribute("aria-pressed", String(st.side === "us"));
+    $("side-them").setAttribute("aria-pressed", String(st.side === "them"));
+    $("pool-only-wrap").hidden = !usSide;
+    $("pool-only").checked = !!st.poolOnly;
+    const res = usSide ? usTable(r) : r.them;
+    const allies = usSide ? r.A2 : r.B;
+    const healers = allies.filter(function (a) { return H[a].role === HEAL; });
+    const call = $("rec-callout");
+    call.className = "callout " + side;
+    const where = t ? "지금 칸: <b>" + ROW_KO[t.row] + " " + (t.i + 1) + "</b> · " : "";
+    let text = usSide ? where + "<b>우리 다음 픽</b> — 넣었을 때 우리 팀 예상 승률이 높은 순입니다."
+      : where + "<b>상대에게 좋은 영웅</b> — 상대가 고르면 우리 승률이 가장 떨어지는 순입니다(밴 · 상대 예상 픽 참고).";
+    if (usSide && r.hov.mates.length) text += " 팀 가픽(" + esc(r.hov.mates.map(ko).join(" · ")) + ")도 들어온다고 보고 계산했습니다.";
+    if (healers.length) text += "<br>" + (usSide ? "우리" : "상대") + " 팀에 치유사(<b>" + esc(healers.map(ko).join(", ")) + "</b>)가 이미 있어 다른 치유사는 조합 구성에서 크게 깎입니다.";
+    call.innerHTML = text;
+    const cols = COLUMNS.map(function (col) {
+      return res.candidates.filter(function (c) { return col.test(c.hero); }).slice().sort(function (a, b) { return col.score(b) - col.score(a); }).slice(0, TABLE_ROWS);
+    });
+    let html = '<thead><tr><th class="rk" scope="col">#</th>' + COLUMNS.map(function (col) { return '<th scope="col">' + esc(col.label) + "</th>"; }).join("") + "</tr></thead><tbody>";
+    for (let k = 0; k < TABLE_ROWS; k++) {
+      html += '<tr><th class="rk" scope="row">' + (k + 1) + "</th>";
+      for (const list of cols) {
+        const c = list[k];
+        if (!c) { html += '<td><span class="empty">' + (k === 0 ? "후보 없음" : "") + "</span></td>"; continue; }
+        const en = H[c.hero].en, ourP = usSide ? c.p : 1 - c.p, d = usSide ? c.pp : -c.pp;
+        const isOpen = st.detail && st.detail.en === en && st.detail.side === side;
+        html += '<td><div class="cell' + (usSide && pool.has(en) ? " mine" : "") + (isOpen ? " open" : "") + '">' +
+          '<button type="button" class="cbtn" data-cell="' + esc(en) + '" data-side="' + side + '" aria-label="' + esc(ko(c.hero) + " 넣기 — 우리 승률 " + pct(ourP)) + '">' +
+          '<span class="ctop">' + pt(c.hero) + '<span class="cn">' + esc(ko(c.hero)) + '</span></span><span class="cv">' + pct(ourP) + ' <i class="' + (d >= 0 ? "pos" : "neg") + '">' + signed(d, 1) + "</i></span></button>" +
+          '<button type="button" class="info" data-info="' + esc(en) + '" data-side="' + side + '" aria-label="' + esc(ko(c.hero) + " 근거 보기") + '">ⓘ</button></div></td>';
+      }
+      html += "</tr>";
+    }
+    $("rtable").innerHTML = html + "</tbody>";
+    renderDetail(r, side);
+    $("rec-foot").textContent = "칸 = 그 영웅을 넣었을 때 우리 팀 예상 승률(작게: 지금 대비 %p). 누르면 지금 칸에 넣고, 길게 누르거나 ⓘ를 누르면 근거를 엽니다. 후보 " +
+      res.candidates.length + "명" + (usSide && st.poolOnly ? "(내 풀만)" : usSide && r.mineOnly ? " — 위 추천 카드는 내 영웅(★ · 밝은 칸) 중에서만 고르고, 같은 역할 안에서는 내 성적이 좋은 영웅을 앞에 둡니다(역할끼리는 모형 승률로만 견줌)" : "") + ".";
+  }
+  function renderDetail(r, side) {
+    const box = $("detail");
+    const usSide = side === "us";
+    const res = usSide ? usTable(r) : r.them;
+    const c = st.detail && st.detail.side === side ? res.candidates.find(function (x) { return H[x.hero].en === st.detail.en; }) : null;
+    if (!c) { box.hidden = true; box.innerHTML = ""; return; }
+    const allies = usSide ? r.A : r.B;
+    const ex = S.explain(c.hero, allies), mine = MINE[H[c.hero].en];
+    const ourP = usSide ? c.p : 1 - c.p;
+    const tags = [];
+    if (secondHealer(c, allies)) tags.push('<i class="tag warn">두 번째 치유사</i>');
+    if (ex.laner !== undefined) tags.push('<i class="tag">라인 ' + (ex.laner * 100).toFixed(0) + "%</i>");
+    if (ex.tag) tags.push('<i class="tag">' + (ex.tag === "early" ? "초반형" : "후반형") + "</i>");
+    if (usSide && mine && mine[0] >= D.poolMin) tags.push('<i class="tag">내 ' + mine[0] + "판 " + (mine[1] / mine[0] * 100).toFixed(0) + "%</i>");
+    const desc = {
+      base: "이 맵 · 모드에서 이 영웅이 원래 얼마나 센가",
+      synergy: (usSide ? "우리" : "상대") + " 팀 영웅과의 짝 — 역할 몫 " + signed(c.terms.synergy_role.pp, 1) + "%p 포함",
+      counter: (usSide ? "상대" : "우리") + " 팀 영웅과의 짝 — 역할 몫 " + signed(c.terms.counter_role.pp, 1) + "%p 포함",
+      comp: "역할 수(같은 역할이 겹치면 깎임) · 영웅 × 아군/적 역할"
+    };
+    let vmax = 0.5;
+    for (const k of ["base", "synergy", "counter", "comp"]) vmax = Math.max(vmax, Math.abs(c.terms[k].pp));
+    let html = '<div class="dhead"><div class="who">' + pt(c.hero) + "<div><b>" + esc(ko(c.hero)) + "</b><small>" + esc(roleKo(c.hero)) + " · 넣으면 우리 " + pct(ourP) + " " + tags.join("") + "</small></div></div>" +
+      '<button type="button" class="btn" id="detail-close">닫기</button></div>';
+    html += "<h3>" + esc(josa(ko(c.hero), "을", "를")) + " " + (usSide ? "우리가" : "상대가") + " 넣으면 — " + (usSide ? "우리" : "상대") + "에게 무엇이 얼마나</h3><div>" +
+      ["base", "synergy", "counter", "comp"].map(function (k) {
+        return '<div class="trow"><span>' + TERM_KO[k] + "</span>" + bar(c.terms[k].pp, vmax) + '<span class="v">' + signed(c.terms[k].pp, 1) + '%p</span><span class="d">' + esc(desc[k]) + "</span></div>";
+      }).join("") + "</div>";
+    if (secondHealer(c, allies)) {
+      html += '<p class="callout">치유사가 이미 있는 팀에 치유사를 하나 더 넣으면 <b>조합 구성 ' + signed(c.terms.comp.pp, 1) + "%p</b>로 깎입니다. 시너지 " +
+        signed(c.terms.synergy.pp, 1) + "%p를 받아도 순위가 내려가는 까닭입니다.</p>";
+    }
+    const rs = reasonsOf(c, 3);
+    if (rs.length) {
+      html += '<h3>근거 — 쌍 효과</h3><div class="reasons">' + rs.map(function (x) {
+        const two = lead(x.items);
+        return '<div class="' + (x.term === "synergy" ? "s" : "c") + '">' + mark(two[0]) + esc(reasonBody(two[0], c.hero, x.with, x.term)) + ' <span class="num">(' + signed(x.pp, 1) + "%p)</span>" +
+          (two[1] ? "<small>" + mark(two[1]) + esc(itemText(two[1], c.hero, x.with, x.term)) + "</small>" : "") + "</div>";
+      }).join("") + "</div>" +
+        '<p class="note">● 처음 보는 판에서도 다시 확인된 쌍, ○ 약한 쌍입니다. 같은 승패끼리 비교한 효과라 이겨서 늘어나는 결과는 이유로 쓰지 않습니다. 괄호는 그 짝 하나의 승률 몫입니다.</p>';
+    } else html += '<p class="note">0.1%p 넘는 영웅별 쌍 근거가 없습니다.</p>';
+    const notes = [];
+    if (ex.laner !== undefined) notes.push("라인 맡을 확률 " + (ex.laner * 100).toFixed(0) + "% — 지금 " + (usSide ? "우리" : "상대") + " 팀에 다른 전사가 " +
+      (allies.some(function (a) { return roleKo(a) === "전사"; }) ? "있을" : "없을") + " 때 이 영웅이 혼자 라인을 맡은 비율입니다. 승률에는 넣지 않습니다.");
+    if (ex.tag) notes.push((ex.tag === "early" ? "초반형" : "후반형") + " — 12분 전에 끝난 판과 25분 넘은 판의 승률 차가 " + signed(ex.elp, 0) + "%p 안팎입니다. 판 길이는 경기 뒤에 아는 값이라 설명으로만 씁니다.");
+    if (usSide && mine) notes.push("내 기록 " + mine[0] + "판 · 승률 " + (mine[1] / mine[0] * 100).toFixed(0) + "% — 모형 승률과 따로 봅니다.");
+    if (notes.length) html += "<h3>참고</h3>" + notes.map(function (n) { return '<p class="note">' + esc(n) + "</p>"; }).join("");
+    box.innerHTML = html;
+    box.hidden = false;
+  }
+
+  /* ── 그리기: 고르기 · 입력 줄 ── */
+  function renderRoleChips(el, current, key) {
+    const opts = [["", "전체"]].concat(ROLES6.map(function (x) { return [x, x]; }));
+    el.innerHTML = opts.map(function (o) { return '<button type="button" class="chip-btn" data-' + key + '="' + esc(o[0]) + '" aria-pressed="' + String(current === o[0]) + '">' + esc(o[1]) + "</button>"; }).join("");
+  }
+  function renderPicker(t) {
+    renderRoleChips($("picker-role"), st.pickerRole, "prole");
+    $("pool-edit").checked = !!st.poolEdit;
+    document.querySelector(".picker").classList.toggle("editing", !!st.poolEdit);
+    $("picker-note").textContent = st.poolEdit ? "눌러서 내 풀에 넣고 뺍니다(★). 다 고치면 '내 풀 고치기'를 끕니다." :
+      "누르면 지금 칸(밝게 빛나는 칸)에 넣습니다. ★는 내 풀입니다.";
+    const u = used();
+    const order = H.map(function (h, i) { return i; }).filter(function (i) { return !st.pickerRole || roleKo(i) === st.pickerRole; })
+      .sort(function (a, b) { return ko(a).localeCompare(ko(b), "ko"); });
+    const noban = t && !st.poolEdit && t.row.endsWith("Ban") ? '<button type="button" class="hbtn noban" data-noban="1" aria-label="밴 없음 — 이 밴 차례를 건너뜀"><span class="n">밴 없음</span></button>' : "";
+    $("hero-grid").innerHTML = noban + order.map(function (i) {
+      const en = H[i].en, isUsed = u.has(en);
+      return '<button type="button" class="hbtn' + (isUsed && !st.poolEdit ? " used" : "") + (pool.has(en) ? " star" : "") + '" data-hero="' + esc(en) + '"' +
+        (isUsed && !st.poolEdit ? ' aria-disabled="true"' : "") + ' aria-label="' + esc(ko(i) + (pool.has(en) ? " (내 풀)" : "")) + '">' + pt(i) + '<span class="n">' + esc(ko(i)) + "</span></button>";
+    }).join("");
+  }
+  function renderBar(t, r) {
+    const tgt = $("ib-target");
+    tgt.className = "ib-target" + (t && !st.poolEdit ? (t.row.startsWith("us") ? " us" : " them") : "");
+    tgt.textContent = st.poolEdit ? "내 풀 고치기" : (t ? "지금 칸: " + ROW_KO[t.row] + " " + (t.i + 1) : "빈 칸 없음");
+    const q = $("q").value;
+    let list, hint;
+    if (q.trim()) { list = search(q).slice(0, 8); hint = list.length ? "" : "맞는 영웅이 없습니다"; }
+    else if (t && !st.poolEdit) {
+      const side = sideFor(t);
+      list = (side === "us" ? r.us : r.them).candidates.slice(0, 6).map(function (c) { return c.hero; });
+      hint = side === "us" ? "우리 추천 상위" : "상대에게 좋은 영웅";
+    } else { list = []; hint = ""; }
+    $("matches").innerHTML = (hint ? '<span class="hint">' + esc(hint) + "</span>" : "") + list.map(function (i) {
+      return '<button type="button" class="mchip" data-hero="' + esc(H[i].en) + '">' + pt(i) + esc(ko(i)) + "</button>";
+    }).join("") + (t && !st.poolEdit && t.row.endsWith("Ban") ? '<button type="button" class="mchip noban" data-noban="1">밴 없음</button>' : "");
+  }
+
+  /* ── 그리기: 조합 판정 ── */
+  const DUR_LABEL = (function () {
+    const e = D.durEdges || [];
+    if (!e.length) return [];
+    return [e[0] + "분 전"].concat(e.slice(1).map(function (v, k) { return e[k] + "~" + v + "분"; })).concat([e[e.length - 1] + "분 넘게"]);
+  })();
+  function lvText(t) { return t.level >= 3 ? "3명 이상" : t.level + "명"; }
+  /* ── 조합 판정 위쪽: 판 요약 · 게임 계획 · 지도 · 내 영웅(사용 메모 11-09) ──
+     로짓 = 기본 세기 + 시너지 + 카운터 + 조합 구성으로 정확히 나뉜다(logit()과 같은 항). %p는 기울기 근사. */
+  function splitLogit(A, B) {
+    const th = D.th[st.map][st.mode], rl = function (i) { return H[i].role; };
+    let base = 0, syn = 0, cnt = 0;
+    for (const h of A) base += th[h];
+    for (const h of B) base -= th[h];
+    const side = function (T, O, sg) {
+      for (const x of T) {
+        for (const a of T) if (a !== x) syn += sg * (D.rra[rl(x)][rl(a)] + D.ap[x][a]);
+        for (const e of O) cnt += sg * (D.rre[rl(x)][rl(e)] + D.ep[x][e]);
+      }
+    };
+    side(A, B, 1); side(B, A, -1);
+    const L = S.logit(A, B, st.map, st.mode);
+    return { base: base, syn: syn, cnt: cnt, comp: L - base - syn - cnt };
+  }
+  /* 영웅 한 명의 몫 — 로짓을 영웅별로 정확히 나눈다: 팀 로짓 = Σ우리 영웅 − Σ상대 영웅 + (우리 역할 수 항 − 상대 역할 수 항).
+     atoms: base(맵 기본 세기) · ap(아군 영웅과의 짝) · ep(상대 영웅 상대) · hr(아군 역할 옆에서) · he(상대 역할 상대로) · rr(역할끼리의 짝 — 문장에는 안 씀) */
+  function heroShare(x, T, O) {
+    const rx = H[x].role, atoms = [{ t: "base", v: D.th[st.map][st.mode][x] }], hr = {}, he = {};
+    let rr = 0;
+    for (const a of T) if (a !== x) { const ra = H[a].role; rr += D.rra[rx][ra]; atoms.push({ t: "ap", o: a, v: D.ap[x][a] }); hr[ra] = (hr[ra] || 0) + D.hr[x][ra]; }
+    for (const e of O) { const re = H[e].role; rr += D.rre[rx][re]; atoms.push({ t: "ep", o: e, v: D.ep[x][e] }); he[re] = (he[re] || 0) + D.he[x][re]; }
+    for (const k of Object.keys(hr)) atoms.push({ t: "hr", r: Number(k), v: hr[k] });
+    for (const k of Object.keys(he)) atoms.push({ t: "he", r: Number(k), v: he[k] });
+    atoms.push({ t: "rr", v: rr });
+    return { hero: x, atoms: atoms, tot: atoms.reduce(function (s, a) { return s + a.v; }, 0) };
+  }
+  function fmtT(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  function durBin(sec) { const m = sec / 60; let b = 0; for (const e of D.durEdges || []) if (m >= e) b++; return b; }
+  function spotName(mi, xy) {
+    const v = xy[1] < mi.h / 3 ? "위" : (xy[1] > mi.h * 2 / 3 ? "아래" : "가운데");
+    const hzs = mi.spots.map(function (s) { return s[0]; }), spread = Math.max.apply(null, hzs) - Math.min.apply(null, hzs);
+    if (spread < mi.w * 0.1) return v;
+    const hz = xy[0] < mi.w * 0.45 ? "왼쪽" : (xy[0] > mi.w * 0.55 ? "오른쪽" : "");
+    return hz ? (v === "가운데" ? hz : hz + " " + v) : v;
+  }
+  function myHero(A) {
+    if (st.me && idxOf[st.me] !== undefined && A.indexOf(idxOf[st.me]) >= 0) return idxOf[st.me];
+    let best = A[0], bn = -1;
+    for (const x of A) { const n = (MINE[H[x].en] || [0])[0]; if (n > bn) { bn = n; best = x; } }
+    return best;
+  }
+  function roleLine(parts) {
+    return parts.rc.map(function (t) {
+      const rn = D.roles[t.role];
+      return t.level > t.base ? rn + " " + t.level + "명" : rn + (t.level ? " " + t.level + "명" : " 없음");
+    }).join(" · ");
+  }
+  function renderReading(r, v) {
+    const A = r.A, B = r.B, toP = function (lg) { return lg * v.slope; };
+    const ppTxt = function (x) { return signed(x, 1) + "%p"; };
+    const cls = function (x) { return x >= 0.05 ? "pos" : x <= -0.05 ? "neg" : ""; };
+    const diff = v.p - 0.5, down = diff < 0;
+    const tag = Math.abs(diff) < 0.015 ? ["팽팽", ""] : diff > 0 ? [diff >= 0.05 ? "유리" : "조금 유리", "up"] : [diff <= -0.05 ? "불리" : "조금 불리", "down"];
+    const rU = roleLine(v.sides[0].parts), rT = roleLine(v.sides[1].parts);
+    /* 자리(역할)별 맞대결(사용 메모 11-12 "왜 불리한지") — 영웅별 몫(heroShare)을 같은 역할끼리 묶어 우리 − 상대. 숫자는 모두 우리 승률 몫(%p) */
+    const shU = A.map(function (x) { return heroShare(x, A, B); }), shT = B.map(function (x) { return heroShare(x, B, A); });
+    const sumTot = function (L) { return L.reduce(function (s, h) { return s + h.tot; }, 0); };
+    const mrows = [];
+    D.roles.forEach(function (rn, ri) {
+      const U = shU.filter(function (h) { return H[h.hero].role === ri; }), T = shT.filter(function (h) { return H[h.hero].role === ri; });
+      if (U.length || T.length) mrows.push({ k: rn, U: U, T: T, pp: toP(sumTot(U) - sumTot(T)) });
+    });
+    const rcd = toP(v.sides[0].parts.rcSum - v.sides[1].parts.rcSum);
+    if (Math.abs(rcd) >= 0.05) mrows.push({ k: "역할 수", rc: true, U: [], T: [], pp: rcd });
+    mrows.sort(function (a, b) { return down ? a.pp - b.pp : b.pp - a.pp; });
+    const namesOf = function (ri, T) { return T.filter(function (i) { return H[i].role === ri; }).map(ko).join(" · "); };
+    const atomText = function (q) {
+      const own = q.ours ? A : B, opp = q.ours ? B : A, oppLab = q.ours ? "상대 " : "우리 ", a = q.a, strong = a.v > 0;
+      const what = a.t === "base" ? D.maps[st.map].ko + "에서 원래 " + (strong ? "센" : "약한") + " 영웅"
+        : a.t === "ap" ? josa(ko(a.o), "과", "와") + " " + (strong ? "잘 맞음" : "안 맞음")
+          : a.t === "ep" ? oppLab + ko(a.o) + " 상대로 " + (strong ? "강함" : "약함")
+            : a.t === "hr" ? "같은 팀 " + D.roles[a.r] + "(" + namesOf(a.r, own.filter(function (i) { return i !== q.h; })) + ") 옆에서 " + (strong ? "강함" : "약함")
+              : oppLab + D.roles[a.r] + "(" + namesOf(a.r, opp) + ") 상대로 " + (strong ? "강함" : "약함");
+      return (q.ours ? "우리 " : "상대 ") + ko(q.h) + " — " + what + " " + signed(q.our, 1);
+    };
+    const whyOf = function (row) {
+      const out = [];
+      const take = function (list, ours) {
+        for (const h of list) for (const a of h.atoms) {
+          if (a.t === "rr") continue;
+          const our = toP(a.v) * (ours ? 1 : -1);
+          if ((our < 0) === (row.pp < 0) && Math.abs(our) >= 0.3) out.push({ h: h.hero, a: a, our: our, ours: ours });
+        }
+      };
+      take(row.U, true); take(row.T, false);
+      out.sort(function (x, y) { return Math.abs(y.our) - Math.abs(x.our); });
+      return out.slice(0, 3).map(atomText);
+    };
+    const who = function (x) { return x.rc ? "" : "(" + (x.U.map(function (h) { return ko(h.hero); }).join(" · ") || "없음") + " vs " + (x.T.map(function (h) { return ko(h.hero); }).join(" · ") || "없음") + ", " + ppTxt(x.pp) + ")"; };
+
+    /* 1) 머리 — 승률 · 한 줄 판정 · 양 팀 · 로딩 화면 랭크 */
+    const roles = mrows.filter(function (x) { return !x.rc; });
+    const best = roles.slice().sort(function (a, b) { return b.pp - a.pp; })[0], worst = roles.slice().sort(function (a, b) { return a.pp - b.pp; })[0];
+    let say = "";
+    if (Math.abs(diff) < 0.015) say = "두 조합이 거의 팽팽합니다.";
+    else {
+      const parts = [];
+      if (best && best.pp >= 0.3) parts.push("가장 앞서는 자리는 <b>" + esc(best.k) + "</b>" + esc(who(best)));
+      if (worst && worst.pp <= -0.3) parts.push("가장 밀리는 자리는 <b>" + esc(worst.k) + "</b>" + esc(who(worst)));
+      say = parts.length ? parts.join(", ") + "입니다." : "여러 자리에서 조금씩 주고받은 판입니다.";
+    }
+    if (v.dur.length) {
+      const hi = v.dur.indexOf(Math.max.apply(null, v.dur));
+      if (v.dur[hi] >= 0.53) say += "<br><b>" + esc(DUR_LABEL[hi]) + "</b>에 가장 강하니(" + pct(v.dur[hi]) + ") 그 시간대 오브젝트에서 싸움을 거십시오.";
+    }
+    let rk = "";
+    if (LAST_RANKS) {
+      const avg = function (rows) {
+        const pts = rows.map(rankPoint).filter(function (p) { return p !== null; });
+        const unread = rows.filter(function (x) { return !x || x.league === "?"; }).length;
+        return (pts.length ? "평균 <b>" + esc(rankName(pts.reduce(function (a, b) { return a + b; }, 0) / pts.length)) + "</b>" : "랭크 없음") + (unread ? "(" + unread + "칸 못 읽음)" : "");
+      };
+      rk = "로딩 화면 랭크 — 우리 " + avg(LAST_RANKS.us) + " · 상대 " + avg(LAST_RANKS.them);
+    }
+    $("v-head").innerHTML = '<div><span class="pct ' + tag[1] + '">' + pct(v.p) + '</span><span class="tag ' + tag[1] + '">' + tag[0] + "</span></div>" +
+      '<p class="say">' + say + "</p>" +
+      '<div class="teams"><div><span class="lab" style="color:var(--us)">우리</span>' + A.map(function (i) { return pt(i); }).join("") + "</div>" +
+      '<div><span class="lab" style="color:var(--them)">상대</span>' + B.map(function (i) { return pt(i); }).join("") + "</div></div>" +
+      (rk ? '<p class="rank">' + rk + "</p>" : "") +
+      (rk && HOST && ENV && ENV.rankShare === null
+        ? '<p class="rank-ask">이 랭크는 지금 보내지 않습니다. 보내면 판의 매칭 균형과 MMR 추정에 쓰입니다(자료가 모이면 제공할 예정입니다). <button type="button" class="btn primary" id="rank-consent-v">보내기 설정…</button></p>'
+        : "");
+
+    /* 2) 자리별 맞대결 — 줄마다 가장 큰 까닭은 마우스를 올리면 */
+    const faces = function (L) { return L.length ? L.map(function (h) { return pt(h.hero); }).join("") : '<span class="note">없음</span>'; };
+    $("v-duel").innerHTML = "<h2>자리별 맞대결</h2>" + '<div class="duel">' + mrows.map(function (x) {
+      const why = x.rc ? [] : whyOf(x);
+      return '<span class="r">' + esc(x.k) + '</span><span class="vs"' + (why.length ? ' title="' + esc(why.join("\n")) + '"' : "") + ">" +
+        (x.rc ? '<span class="note">' + esc("우리 " + (rU || "기준 구성") + " · 상대 " + (rT || "기준 구성")) + "</span>" : faces(x.U) + "<i>vs</i>" + faces(x.T)) +
+        '</span><b class="' + cls(x.pp) + '">' + signed(x.pp, 1) + "</b>";
+    }).join("") + "</div>";
+
+    /* 3) 게임 계획 — 판 길이 막대 + 시간 순 + 조심할 것 */
+    const mi = (D.mapInfo || [])[st.map];
+    const steps = [];
+    if (mi) {
+      const seen = {};
+      for (const c of mi.camps) if (c.first !== null && !seen[c.ko]) { seen[c.ko] = 1; steps.push({ t: c.first, w: c.ko + " 첫 등장", sub: "", cls: "" }); }
+      if (mi.obj) {
+        const n = Math.min(8, Math.ceil(mi.obj.cycles) + 1);
+        for (let k = 0; k < n; k++) {
+          const t = mi.obj.first + k * mi.obj.gap;
+          if (t > 30 * 60) break;
+          const b = durBin(t), pb = v.dur.length ? v.dur[b] : v.p;
+          const where = mi.chain ? " — " + spotName(mi, mi.spots[mi.chain[k % mi.chain.length]]) : "";
+          const good = pb >= Math.max(0.5, v.p) + 0.015, bad = pb < 0.5 || pb <= v.p - 0.03;
+          steps.push({ t: t, k: k, w: "오브젝트 " + (k + 1) + "번째 결판" + where, cls: good ? "up" : bad ? "down" : "",
+            sub: good ? "우리 시간대 — 싸움 걸 때" : bad ? "상대 시간대 — 무리하지 않기" : "",
+            tip: v.dur.length ? DUR_LABEL[b] + " 판이면 우리 " + pct(pb) : "" });
+        }
+      }
+    }
+    steps.sort(function (a, b) { return a.t - b.t; });
+    let shape = "";
+    if (v.dur.length) {
+      const maxDev = Math.max(0.03, Math.max.apply(null, v.dur.map(function (p) { return Math.abs(p - 0.5); })));
+      shape = '<div class="dshape" role="img" aria-label="' + esc(v.dur.map(function (p, b) { return DUR_LABEL[b] + " " + pct(p); }).join(", ")) + '">' + v.dur.map(function (p, b) {
+        const op = (0.3 + 0.7 * Math.abs(p - 0.5) / maxDev).toFixed(2);
+        return '<div title="' + esc(DUR_LABEL[b] + " 판이면 우리 " + pct(p)) + '"><b style="background:var(' + (p >= 0.5 ? "--c-us" : "--c-them") + ");opacity:" + op + '"></b>' + esc(DUR_LABEL[b]) + " " + (p * 100).toFixed(0) + "%</div>";
+      }).join("") + "</div>";
+    }
+    const sT = v.sides[1].pairs[0];
+    const warn = [];
+    v.bad.slice(0, 2).forEach(function (q) { if (q.logit < 0) { const it = lead(q.items)[0]; warn.push(esc(ko(q.y)) + " 조심 — " + esc(reasonBody(it, q.x, q.y, "counter"))); } });
+    if (sT && sT.logit > 0) warn.push("상대 " + esc(ko(sT.x) + " + " + ko(sT.a)) + " 짝이 같이 움직일 때");
+    $("v-plan").innerHTML = "<h2>게임 계획 — 언제 싸울까</h2>" + shape +
+      (steps.length ? '<ol class="steps">' + steps.map(function (s) {
+        return '<li' + (s.tip ? ' title="' + esc(s.tip) + '"' : "") + '><span class="t">' + fmtT(s.t) + '</span><span><span class="w ' + s.cls + '">' + esc(s.w) + "</span>" + (s.sub ? "<small>" + esc(s.sub) + "</small>" : "") + "</span></li>";
+      }).join("") + "</ol>" : '<p class="note">이 맵의 오브젝트 시각 자료가 없습니다.</p>') +
+      (warn.length ? '<h3>조심할 것</h3><ul class="maprules">' + warn.map(function (w) { return "<li>" + w + "</li>"; }).join("") + "</ul>" : "");
+
+    /* 4) 지도 */
+    if (mi && mi.img) {
+      const occ = {};
+      steps.forEach(function (s) { if (s.k !== undefined && mi.chain) { const id = mi.chain[s.k % mi.chain.length]; (occ[id] = occ[id] || []).push({ n: s.k + 1, cls: s.cls }); } });
+      let svg = '<svg viewBox="0 0 ' + mi.w + " " + mi.h + '" role="img" aria-label="' + esc(D.maps[st.map].ko) + ' 지도 — 오브젝트 · 캠프 위치"><title>원 = 오브젝트(숫자 = 몇 번째, 파랑 = 우리 시간대 · 빨강 = 상대 시간대), 노란 칸 = 캠프(첫 등장 시각), 흰 테 = 핵</title><image href="' + mi.img + '" width="' + mi.w + '" height="' + mi.h + '"/>';
+      mi.cores.forEach(function (c) { svg += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="7" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>'; });
+      mi.camps.forEach(function (c) {
+        svg += '<rect x="' + (c.xy[0] - 5) + '" y="' + (c.xy[1] - 5) + '" width="10" height="10" rx="2" fill="#f2c94c" stroke="#222" stroke-width="1"/>';
+        if (c.first !== null) svg += '<text x="' + c.xy[0] + '" y="' + (c.xy[1] + 17) + '" font-size="11" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">' + fmtT(c.first) + "</text>";
+      });
+      mi.spots.forEach(function (s, id) {
+        const o = occ[id] || [], col = o.length && o[0].cls === "up" ? "var(--c-us)" : o.length && o[0].cls === "down" ? "var(--c-them)" : "#8a5cf0";
+        svg += '<circle cx="' + s[0] + '" cy="' + s[1] + '" r="12" fill="' + col + '" fill-opacity=".9" stroke="#fff" stroke-width="2"/>';
+        svg += '<text x="' + s[0] + '" y="' + (s[1] + 4) + '" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">' + (o.length ? o.map(function (x) { return x.n; }).join(",") : "?") + "</text>";
+      });
+      svg += "</svg>";
+      $("v-map").innerHTML = "<h2>" + esc(D.maps[st.map].ko) + (mi.kind ? ' <small class="note">' + esc(mi.kind) + "</small>" : "") + "</h2>" +
+        '<div class="mapbox">' + svg + "</div>" +
+        (mi.rules.length ? '<ul class="maprules">' + mi.rules.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "");
+      $("v-map").hidden = false;
+    } else $("v-map").hidden = true;
+
+    /* 5) 내 영웅 — 특성은 단계마다 1위(설명 · 2위는 마우스를 올리면), 상대 · 아군 짝은 한 줄씩 */
+    const me = myHero(A), mine = MINE[H[me].en];
+    const vs = B.map(function (e) { return { e: e, pp: toP(D.ep[me][e] - D.ep[e][me]) }; });
+    const al = A.filter(function (a) { return a !== me; }).map(function (a) { return { a: a, pp: toP(D.ap[me][a] + D.ap[a][me]) }; }).sort(function (a, b) { return b.pp - a.pp; });
+    const hard = vs.filter(function (q) { return q.pp <= -0.1; }).sort(function (a, b) { return a.pp - b.pp; }).slice(0, 2);
+    const easy = vs.filter(function (q) { return q.pp >= 0.1; }).sort(function (a, b) { return b.pp - a.pp; }).slice(0, 2);
+    const one = function (h, x) { return esc(ko(h)) + " " + signed(x, 1); };
+    const tl = (D.talents || [])[me], tm = D.talentMeta || {};
+    const known = !!st.me && idxOf[st.me] === me;
+    const picker = !known || st.mePick
+      ? '<div class="mepick" role="group" aria-label="내 영웅 고르기"><span class="note">' + (known ? "다른 영웅으로 보기:" : "내 영웅을 눌러 고르십시오:") + "</span>" +
+        A.map(function (x) { return '<button type="button" data-me="' + esc(H[x].en) + '" aria-pressed="' + (x === me) + '" title="' + esc(ko(x)) + '">' + pt(x) + "</button>"; }).join("") + "</div>"
+      : "";
+    $("v-me").innerHTML = '<div class="card-head"><div class="mehead">' + pt(me) + "<h2>내 영웅 — " + esc(ko(me)) + (known ? "" : "(추정)") + "</h2></div>" +
+      (known ? '<button type="button" class="linkbtn" id="me-change">' + (st.mePick ? "닫기" : "바꾸기") + "</button>" : "") + "</div>" + picker +
+      (mine && mine[0] ? '<p class="note">내 기록 ' + mine[0] + "판 " + (mine[1] / mine[0] * 100).toFixed(0) + "% 승</p>" : "") +
+      /* 건의 #29: 이 특성은 판 상황과 무관한 일반 빌드 — 위쪽에 이름표로 밝힌다(상황별 추천은 아직 없음) */
+      (tl ? '<p class="note"><b>일반 추천 빌드</b> — 이번 판 조합 · 상대를 보고 고른 것이 아닙니다</p><div class="tal7">' + tl.map(function (t) {
+        const a = t.top[0], b = t.top[1];
+        const tip = a.ko + " " + (a.pr * 100).toFixed(0) + "%" + (a.s ? " — " + a.s : "") + (b ? "\n2위 " + b.ko + " " + (b.pr * 100).toFixed(0) + "%" : "");
+        /* 아이콘 모음(page/talent-icons.webp, 48px 칸 · 한 줄 32칸)은 companion 묶음에만 있다 — 앱 창 밖(시험용 한 장 HTML)에서는 글자만 */
+        const icon = HOST && typeof a.ic === "number"
+          ? '<i class="tal-ic" style="background-position:' + (-34 * (a.ic % 32)) + "px " + (-34 * Math.floor(a.ic / 32)) + 'px"></i>' : "";
+        return '<div title="' + esc(tip) + '"><b>' + t.lv + "</b>" + icon + esc(a.ko) + "</div>";
+      }).join("") + '</div><p class="note">단계마다 가장 많이 고른 특성(' + esc(tm.patch || "") + " 패치 " + (tm.games || 0).toLocaleString() + "판, 픽률) — 마우스를 올리면 설명과 2위</p>"
+        : '<p class="note">이 영웅의 특성 기록이 없습니다(자료 패치 뒤에 나온 영웅).</p>') +
+      '<div class="mepairs">' +
+      (hard.length ? '<div><span class="neg">조심</span> ' + hard.map(function (q) { return one(q.e, q.pp); }).join(" · ") + "</div>" : "") +
+      (easy.length ? '<div><span class="pos">편함</span> ' + easy.map(function (q) { return one(q.e, q.pp); }).join(" · ") + "</div>" : "") +
+      (al[0] && al[0].pp >= 0.1 ? '<div><span class="pos">함께</span> ' + one(al[0].a, al[0].pp) + "</div>" : "") + "</div>";
+  }
+  /* ── 조합 과부족 카드 — 계산은 COMP 구역, 여기는 문장과 그림. 숫자(…%p)는 2026-11-30 승률 분석(tools/comp_winrate.py)의 구간별 값 ── */
+  const CMP_CLS = { ok: "ok", need: "need", tight: "bad", short: "bad", over: "bad", none: "need", nofront: "need", ref: "ref" };
+  const CMP_CHIP = { ok: "적정", need: "필요", tight: "부족 위험", short: "부족", over: "과다", none: "없음", nofront: "전사 · 투사 없음", ref: "참고" };
+  const CMP_LOW = { wc: "이 구간의 팀은 영웅 세기를 빼고도 1.3~2.4%p 덜 이깁니다.", sus: "이 구간의 팀은 0.8~3.7%p 덜 이깁니다." };
+  function cmpNum(v) { return v >= 100 ? Math.round(v).toLocaleString("ko-KR") : v.toFixed(v < 2 ? 2 : 0); }
+  function cmpWho(list) { return list.map(function (h) { return ko(h) + " " + cmpNum(CP.hv(h, "tank")); }).join(" · "); }
+  function cmpWhy(ax, s, m) {
+    const k = ax.k, c = s.code, mapKo = D.maps[st.map].ko, grp = CP.mapGroup(st.map);
+    if (c === "ref") return s.v < ax.lo ? "다른 팀들의 하위 20%보다 낮습니다. 승률 차이는 확인되지 않은 축입니다." : "승률 차이가 확인되지 않은 축이라 수치만 보여 드립니다.";
+    if (k === "tank") {
+      if (c === "over") return "전사 · 투사가 셋 이상이거나 나머지 셋도 단단한 조합입니다. 이런 팀은 2.9%p 덜 이깁니다.";
+      if (m.tankSecond < CP.th.tankSecond) return (m.n < 2 ? "단단한 영웅 두 명이 필요합니다. " : "둘째로 단단한 영웅(" + cmpWho(m.tankTop.slice(1)) + ")이 문턱 " + cmpNum(CP.th.tankSecond) + "에 못 미칩니다. ") + "둘째가 없으면 1.4~1.5%p 덜 이깁니다.";
+      if (m.front === 0) return "전사 · 투사가 없습니다. 버티는 두 명(" + cmpWho(m.tankTop) + ")은 있어 평균 승률은 떨어지지 않지만, 상대에 전사 · 투사가 둘 이상인 판에서는 43%였습니다(335판뿐이라 ±2.7%p).";
+      if (m.front === 1) return "전사 · 투사 1명에 버티는 영웅(" + cmpWho(m.tankTop) + ")이 있습니다. 전사 · 투사가 2명일 때 가장 잘 이깁니다(+0.65%p).";
+      return "전사 · 투사 두 명이 갖춰졌습니다.";
+    }
+    if (k === "solo") {
+      if (c === "over") return "혼자 서는 영웅이 둘 이상이면 2.0%p 덜 이깁니다." + (grp === "small" ? " " + mapKo + "처럼 혼자 설 일이 적은 맵에서는 3.1%p입니다." : "");
+      if (c === "ok") return "혼자 서는 영웅이 한 명(" + m.solos.map(ko).join(" · ") + ") 있습니다.";
+      return "혼자 서는 영웅이 한 명일 때 가장 잘 이깁니다(없으면 0.5%p 손해)." + (grp === "big" ? " " + josa(mapKo, "은", "는") + " 혼자 설 일이 많은 맵이라 1.4%p입니다." : "");
+    }
+    if (c === "over") return "딜러가 몰린 조합입니다. 이 구간의 팀은 1.2~2.0%p 덜 이깁니다.";
+    if (c === "short") return "문턱 " + cmpNum(ax.lo) + "에 " + cmpNum(s.need) + " 모자랍니다. " + CMP_LOW[k];
+    if (c === "need" || c === "tight") return "남은 " + m.rem + "픽에서 " + cmpNum(s.need) + " 더 필요합니다(영웅 한 명 보통 " + cmpNum(D.comp.med[k]) + ")." + (c === "tight" ? " 빠듯합니다. " + CMP_LOW[k] : "");
+    return "문턱을 넘었습니다.";
+  }
+  function cmpHex(m, j, mt) {
+    const R = 124, n = CP.axes.length;
+    const at = function (i, r) { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [R * r * Math.cos(a), R * r * Math.sin(a)]; };
+    const ring = function (rs) { return rs.map(function (r, i) { const p = at(i, r); return p[0].toFixed(1) + "," + p[1].toFixed(1); }); };
+    const flat = function (r) { return ring(CP.axes.map(function () { return r; })); };
+    let s = "";
+    for (const r of [0.25, 0.5, 0.85, 1]) s += '<polygon class="g" points="' + flat(r).join(" ") + '"/>';
+    s += '<path class="band" d="M' + flat(0.85).join("L") + "Z M" + flat(0.5).reverse().join("L") + 'Z"/>';
+    CP.axes.forEach(function (ax, i) { const p = at(i, 1); s += '<line class="g" x1="0" y1="0" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '"/>'; });
+    /* 상대 팀은 흐리게 밑에 깐다(건의 #27) — 같은 축 · 같은 문턱으로 잰 모양 */
+    if (mt) s += '<polygon class="them" points="' + ring(CP.axes.map(function (ax) { return CP.radius(ax, mt[ax.k]); })).join(" ") + '"/>';
+    const rs = CP.axes.map(function (ax) { return CP.radius(ax, m[ax.k]); });
+    s += '<polygon class="us" points="' + ring(rs).join(" ") + '"/>';
+    CP.axes.forEach(function (ax, i) {
+      const p = at(i, rs[i]), l = at(i, 1.13), cls = CMP_CLS[j[ax.k].code];
+      const anchor = Math.abs(l[0]) < 8 ? "middle" : l[0] > 0 ? "start" : "end";
+      s += '<circle class="' + cls + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.5"/>' +
+        '<text class="axl" x="' + l[0].toFixed(1) + '" y="' + (l[1] - 2).toFixed(1) + '" text-anchor="' + anchor + '">' + esc(ax.name) + "</text>" +
+        '<text class="axv ' + cls + '" x="' + l[0].toFixed(1) + '" y="' + (l[1] + 13).toFixed(1) + '" text-anchor="' + anchor + '">' + esc(CMP_CHIP[j[ax.k].code]) + "</text>";
+    });
+    return '<svg viewBox="-178 -162 356 324" role="img" aria-label="' + (mt ? "우리 조합과 상대 조합 육각형" : "우리 조합 육각형") + '">' + s + "</svg>";
+  }
+  function cmpRows(m, j) {
+    return CP.axes.map(function (ax) {
+      const s = j[ax.k], cls = CMP_CLS[s.code];
+      const val = ax.k === "solo" ? "혼자 서는 영웅 " + m.solos.length + "명" : ax.k === "tank" ? "센 2명 " + cmpNum(m.tank) + " · 전사 · 투사 " + m.front + "명" : cmpNum(s.v);
+      return '<div class="cmp-row ' + cls + '"><div class="nm">' + esc(ax.name) + '<span class="cmp-chip ' + cls + '">' + esc(CMP_CHIP[s.code]) + '</span></div><div class="val">' + esc(val) +
+        '</div><div class="why">' + esc(cmpWhy(ax, s, m)) + "</div></div>";
+    }).join("");
+  }
+  /* 채울 영웅(#26) — 모자란 축마다, 지금 추천 순서(모형 승률) 그대로에서 그 축을 메우는 영웅 앞 4명 */
+  function cmpFill(T, m, j, cands, key) {
+    let html = "";
+    for (const ax of CP.axes) {
+      if (["need", "tight"].indexOf(j[ax.k].code) < 0) continue;
+      const hit = cands.filter(function (x) { return CP.fills(ax.k, T, x.hero, m, j); }).slice(0, 4);
+      if (!hit.length) continue;
+      html += '<div class="alts"><span class="lbl">' + esc(ax.name) + " 채울 영웅</span>" + hit.map(function (x) {
+        const body = pt(x.hero) + esc(ko(x.hero)) + ' <span class="num">' + signed(x.pp, 1) + "</span>";
+        return key ? '<button type="button" class="alt" data-focus="' + esc(H[x.hero].en) + '" data-key="' + esc(key) + '" aria-pressed="false">' + body + "</button>"
+          : '<span class="alt">' + body + "</span>";
+      }).join("") + "</div>";
+    }
+    return html;
+  }
+  /* 카드 머리의 예상 승률 — 육각형과 같은 자리에서 승률을 같이 본다(사용자 11-30). 팀 가픽이 있으면 그것까지 들어온 승률을 덧붙인다 */
+  function cmpP(r) {
+    const withHov = r.hov.mates.length && Math.abs(r.us.pWithout - r.pNow) >= 0.0005;
+    return '<div class="cmp-p"><span>지금 우리 예상 승률</span><b>' + pct(r.pNow) + '</b><span class="gbar"><i style="width:' + (r.pNow * 100).toFixed(1) + '%"></i></span>' +
+      (withHov ? "<span>팀 가픽까지 들어오면 " + pct(r.us.pWithout) + "</span>" : "") + "</div>";
+  }
+  function cmpHtml(T, cands, key, B, head) {
+    const m = CP.measure(T), j = CP.judge(m), mt = B && B.length ? CP.measure(B) : null;
+    const fill = cands && m.rem ? cmpFill(T, m, j, cands, key) : "";
+    return '<div class="cmp">' + (head || "") + '<div class="cmp-top">' + cmpHex(m, j, mt) + '<div class="cmp-rows">' + cmpRows(m, j) + "</div></div>" +
+      (fill ? '<div class="cmp-fill">' + fill + '<p class="note">숫자는 넣었을 때 우리 예상 승률의 변화(%p)입니다' + (key ? " — 누르면 위 추천 칸에 근거가 뜹니다." : ".") + "</p></div>" : "") +
+      '<div class="cmp-legend"><span><i style="background:var(--cband);border:1px solid var(--cbl)"></i>적정 구간</span>' +
+      '<span><i style="background:var(--c-us)"></i>우리 팀</span>' + (mt ? '<span><i style="background:var(--c-them);opacity:.45"></i>상대 팀(' + B.length + "명)</span>" : "") +
+      "<span>라인 클리어 = 센 3명 · 탱킹 = 센 2명 · 지속 피해 · CC · 치유 = 팀 합</span></div>" +
+      '<p class="note">우리 리플레이 ' + D.comp.games.toLocaleString("ko-KR") + "판(빠른 대전 + 등급전)에서 영웅 세기와 상대 영웅을 뺀 뒤 남는 승률 차이입니다. 예상 승률에는 아직 들어 있지 않습니다.</p></div>";
+  }
+  function renderComp(t, r) {
+    const box = $("comp-box");
+    if (!CP) { box.hidden = true; return; }
+    box.hidden = false;
+    const T = r.A2;
+    $("comp-sub").textContent = T.length ? T.length + "명" + (r.hov.mates.length ? "(팀 가픽 포함)" : "") + " · 남은 픽 " + (5 - T.length) : "우리 픽이 들어오면 채워집니다";
+    const ours = t && t.row === "usPick" && sideFor(t) === "us";
+    $("comp-body").innerHTML = T.length || r.B.length ? cmpHtml(T, usTable(r).candidates, ours ? t.row + ":" + t.i + ":us" : "", r.B, cmpP(r))
+      : '<p class="note">라인 클리어 · 지속 피해 · 탱킹 · 혼자 서기가 모자라거나 넘치는지를 우리 픽에 맞춰 보여 드립니다.</p>';
+  }
+
+  function renderVerdict(r) {
+    renderReading(r, S.verdict(r.A, r.B, st.map, st.mode));
+    const vc = $("v-comp");
+    vc.hidden = !CP;
+    if (CP) vc.innerHTML = "<h2>조합 과부족 <small>우리 팀 · 상대 팀은 흐리게</small></h2>" + cmpHtml(r.A, null, "", r.B, cmpP(r));
+  }
+
+  function renderFoot() {
+    $("foot-data").textContent = "모형 B-0.1" + (D.baseSrc ? "(영웅 기본 세기 = " + D.baseSrc.name + " " + D.baseSrc.patch + " 등급전 승률" + (D.pairSrc ? " · 영웅 쌍 = " + D.pairSrc.name + " " + D.pairSrc.patch + " 맞대결 표" : "") + ", " + D.baseSrc.read + " 읽음)" : "") + " · 자료 " + D.built + " 만듦 · 맵 " + D.maps.length + "곳 · 영웅 " + nH + "명" +
+      (Object.keys(MINE).length ? " · 내 기록 " + (D.mineAsOf || "") + "까지 + 그 뒤 판 뒤 평가" : "") + ". 지금 칸은 알려진 등급전 순서(밴 3 · 픽 5씩)로 넘어가며, 실제와 다르면 칸을 직접 누릅니다.";
+  }
+  function render() {
+    const verdictMode = st.view === "verdict" && picksFull();
+    $("app").classList.toggle("verdict-mode", verdictMode);
+    $("draft-view").hidden = verdictMode;
+    $("verdict-view").hidden = !verdictMode;
+    /* 채팅 카드는 밴픽 중엔 왼쪽 열(판 아래), 조합 판정에선 맨 위 — 같은 요소를 옮긴다(입력 중 글자 유지) */
+    const chatBox = $("chat-box");
+    if (verdictMode && chatBox.parentNode !== $("verdict-view")) $("verdict-view").prepend(chatBox);
+    else if (!verdictMode && chatBox.parentNode !== $("col-left")) $("comp-box").before(chatBox);
+    renderControls();
+    const r = calc();
+    const t = st.poolEdit ? null : activeSlot();
+    postOverlay(t, r);
+    if (verdictMode) {
+      $("now-turn").textContent = "밴픽 끝"; $("now-turn").className = "turn";
+      $("now-ctx").textContent = D.maps[st.map].ko + " · " + (st.first === "us" ? "우리 선픽" : "상대 선픽");
+      renderVerdict(r); return;
+    }
+    renderBoard(t); renderGauge(r); renderNow(t, r); renderHoverCheck(r); renderComp(t, r); renderRecs(t, r); renderPicker(t); renderBar(t, r);
+  }
+
+  /* ── 게임 화면 위 요약 카드(사용자 11-14 "밴픽 요약부터 만들자") — 밴픽 도우미 프로그램이 밴픽 화면 위에 겹쳐 그릴 내용만 보낸다.
+     추천 카드와 같은 계산에서 뽑는다: 차례 · 지금 승률, 추천 1위, 다른 역할의 대표(우리 픽) 또는 그다음 후보, 내 가픽 한 줄.
+     클릭은 게임으로 통과하므로 누르는 요소는 없다 — 자세한 근거 · 고치기는 이 창에서. */
+  const ROLE_SHORT = { "전사": "전사", "투사": "투사", "근접 암살자": "근접", "원거리 암살자": "원거리", "치유사": "치유사", "지원가": "지원가" };
+  let lastOverlay = "";
+  function overlaySummary(t, r) {
+    const base = { type: "overlay", screen: "draft", draftId: st.hostDraft || null };
+    if (picksFull()) {
+      const v = S.verdict(r.A, r.B, r.mp, r.mode);
+      return Object.assign(base, { side: "us", head: D.maps[st.map].ko + " · 밴픽 끝", kind: "우리 예상 승률", big: pct(v.p), rows: [], lines: ["자세한 조합 판정은 도우미 창에 있습니다"] });
+    }
+    const side = sideFor(t), usSide = side === "us";
+    const list = t ? (usSide ? r.us : r.them).candidates : [];
+    if (!t || !list.length) return { type: "overlay", screen: "none" };
+    const mineOnly = usSide && r.mineOnly;
+    const wide = mineOnly ? r.usAll.candidates : list;
+    const p0 = usSide ? r.us.pWithout : r.pNow;
+    const n = stepNo(t);
+    const our = function (x) { return usSide ? x.p : 1 - x.p; };
+    const item = function (x, tag) { return { en: H[x.hero].en, ko: ko(x.hero), tag: tag || "", p: pct(our(x)), d: signed((our(x) - p0) * 100, 1) }; };
+    const top = item(list[0], roleKo(list[0].hero));
+    const mt = MINE[top.en];
+    if (usSide && mt && mt[0] >= D.poolMin) top.note = "내 " + mt[0] + "판 " + (mt[1] / mt[0] * 100).toFixed(0) + "%";
+    if (!usSide) top.note = "상대가 고르면 우리 승률";
+    const rows = [], lines = [];
+    if (usSide) {
+      const reps = ROLES6.map(function (rn) { const ri = D.roles.indexOf(rn); return list.find(function (x) { return H[x.hero].role === ri; }); })
+        .filter(function (x) { return x && H[x.hero].role !== H[list[0].hero].role; }).sort(function (a, b) { return b.p - a.p; }).slice(0, 3);
+      if (reps.length) rows.push({ label: "다른 역할", show: "p", items: reps.map(function (x) { return item(x, ROLE_SHORT[roleKo(x.hero)] || roleKo(x.hero)); }) });
+      if (mineOnly) rows.push({ label: "모든 영웅", show: "d", items: wide.slice(0, 3).map(function (x) { return item(x); }) });
+      if (r.hov.mine) {
+        const mc = wide.find(function (x) { return H[x.hero].en === r.hov.mine; });
+        const rep = mc && mineOnly ? list.find(function (x) { return H[x.hero].role === H[mc.hero].role; }) : null;
+        const gap = mc ? (list[0].p - mc.p) * 100 : 0, name = mc ? ko(mc.hero) : "";
+        if (mc) lines.push("내 가픽 " + name + (mc === list[0] ? " = 추천 1위"
+          : mineOnly && !pool.has(H[mc.hero].en) ? ": 내 영웅(" + D.poolMin + "판 이상)이 아님"
+            : mineOnly && rep && rep !== mc ? ": 내 성적은 " + ko(rep.hero) + " 쪽이 좋음"
+              : Math.abs(gap) < 0.05 ? " = 추천 1위와 같음" : ": 1위보다 " + gap.toFixed(1) + "%p 낮음"));
+      }
+    } else {
+      rows.push({ label: t.row === "usBan" ? "다른 밴" : "그다음", show: "p", items: list.slice(1, 4).map(function (x) { return item(x); }) });
+    }
+    return Object.assign(base, {
+      side: t.row.startsWith("us") ? "us" : "them",
+      head: (t.row.startsWith("us") ? "우리 " : "상대 ") + (t.row.endsWith("Ban") ? "밴" : "픽") + " 차례" + (n ? " " + n + "/" + D.order.length : "") + " · 지금 " + pct(r.pNow),
+      kind: usSide ? (mineOnly ? "추천 픽 · 내 영웅 중" : "추천 픽") : t.row === "usBan" ? "추천 밴" : t.row === "themPick" ? "상대가 고를 만한 영웅" : "상대에게 좋은 영웅",
+      top: top, rows: rows, lines: lines,
+    });
+  }
+  function postOverlay(t, r) {
+    if (!HOST) return;
+    let ov;
+    try { ov = overlaySummary(t, r); } catch (e) { ov = { type: "overlay", screen: "none" }; }
+    const s = JSON.stringify(ov);
+    if (s === lastOverlay) return;
+    lastOverlay = s;
+    hostPost(ov);
+  }
+
+  /* ── 이벤트 ── */
+  let lpTimer = null, lpFired = false, lpStart = null;
+  function openDetail(en, side) { st.detail = { en: en, side: side }; render(); const box = $("detail"); if (!box.hidden) box.scrollIntoView({ block: "nearest" }); }
+  document.addEventListener("pointerdown", function (e) {
+    const b = e.target.closest("[data-cell]");
+    if (!b) return;
+    lpFired = false; lpStart = [e.clientX, e.clientY];
+    clearTimeout(lpTimer);
+    lpTimer = setTimeout(function () { lpFired = true; openDetail(b.dataset.cell, b.dataset.side); }, 450);
+  });
+  document.addEventListener("pointermove", function (e) { if (lpTimer && lpStart && Math.hypot(e.clientX - lpStart[0], e.clientY - lpStart[1]) > 10) { clearTimeout(lpTimer); lpTimer = null; } });
+  ["pointerup", "pointercancel"].forEach(function (ev) { document.addEventListener(ev, function () { clearTimeout(lpTimer); lpTimer = null; }, true); });
+  document.addEventListener("pointerleave", function (e) { if (e.target instanceof Element && e.target.matches("[data-cell]")) { clearTimeout(lpTimer); lpTimer = null; } }, true);
+  document.addEventListener("contextmenu", function (e) { if (e.target.closest("[data-cell]")) e.preventDefault(); });
+  document.addEventListener("click", function (e) {
+    const el = e.target.closest("button");
+    if (!el) return;
+    if (el.dataset.cell) { if (lpFired) { lpFired = false; return; } place(el.dataset.cell); return; }
+    if (el.dataset.info) { openDetail(el.dataset.info, el.dataset.side); return; }
+    if (el.dataset.hover) { st.hoverFocus = st.hoverFocus === el.dataset.hover ? null : el.dataset.hover; render(); if (st.hoverFocus) $("hcheck").scrollIntoView({ block: "nearest" }); return; }
+    if (el.dataset.row) { tapSlot(el.dataset.row, Number(el.dataset.i)); return; }
+    if (el.dataset.me) { st.me = el.dataset.me; st.meOwn = true; st.mePick = false; commit(); return; }
+    if (el.dataset.noban) { place(NOBAN); return; }
+    if (el.dataset.hero) { if (el.getAttribute("aria-disabled") === "true") { toast(ko(idxOf[el.dataset.hero]) + " — 이미 판에 있습니다"); return; } place(el.dataset.hero); return; }
+    if (el.dataset.prole !== undefined) { st.pickerRole = el.dataset.prole; commit(); return; }
+    if (el.dataset.focus) { st.focus = { en: el.dataset.focus, key: el.dataset.key }; render(); return; }
+    switch (el.id) {
+      case "first-us": st.first = "us"; if (HOST) st.firstOwn = true; commit(); break;
+      case "first-them": st.first = "them"; if (HOST) st.firstOwn = true; commit(); break;
+      case "open-picker": setPicker($("picker-box").hidden); break;
+      case "picker-close": setPicker(false); break;
+      case "undo": undo(); break;
+      case "reset": reset(); break;
+      case "example": loadExample(st); commit(); break;
+      case "side-auto": st.side = "auto"; st.detail = null; commit(); break;
+      case "side-us": st.side = "us"; st.detail = null; commit(); break;
+      case "side-them": st.side = "them"; st.detail = null; commit(); break;
+      case "detail-close": st.detail = null; render(); break;
+      case "hcheck-close": st.hoverFocus = null; render(); break;
+      case "ko-send": sendKo(); break;
+      case "to-verdict": st.view = "verdict"; commit(); window.scrollTo(0, 0); break;
+      case "back": st.view = "draft"; commit(); break;
+      case "open-fb": case "fb-tip-open": closeFbTip(); openPanel("fb"); break;
+      case "open-acct": renderAcct(); openPanel("acct"); break;
+      case "open-info": openPanel("info"); break;
+      case "drawer-x": openPanel(null); break;
+      case "fb-tip-close": closeFbTip(); break;
+      case "theme-btn": setTheme(THEMES[(THEMES.indexOf(themeNow()) + 1) % THEMES.length]); break;
+      case "pool-edit-acct": openPanel(null); st.view = "draft"; st.poolEdit = true; commit(); break;
+      case "me-change": st.mePick = !st.mePick; render(); break;
+      case "rank-consent-v": case "rank-consent-acct": hostPost({ type: "rank-consent" }); break;
+      case "memo-save": saveMemo(); break;
+      case "pg-close": $("pg-box").hidden = true; break;
+      case "tier-quick": setTier("quick"); break;
+      case "tier-default": setTier("default"); break;
+      case "read-stop": if (readCtl) readCtl.abort(); break;
+      case "read-again": if (lastFile) readImage(lastFile); break;
+      default: break;
+    }
+  });
+  $("map").addEventListener("change", function (e) { st.map = Number(e.target.value); st.example = false; st.detail = null; if (HOST) st.mapOwn = true; commit(); });
+  $("pool-only").addEventListener("change", function (e) { st.poolOnly = e.target.checked; st.detail = null; commit(); });
+  $("pool-edit").addEventListener("change", function (e) { st.poolEdit = e.target.checked; render(); });
+  $("q").addEventListener("input", function () { const t = st.poolEdit ? null : activeSlot(); renderBar(t, calc()); });
+  $("q").addEventListener("keydown", function (e) {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === "Enter") { const first = $("matches").querySelector(".mchip[data-hero]"); if (first && $("q").value.trim()) { e.preventDefault(); place(first.dataset.hero); } }
+    else if (e.key === "Escape") { $("q").value = ""; st.sel = null; render(); }
+  });
+
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !e.isComposing && !$("picker-box").hidden) setPicker(false); });
+
+  /* ── 사용 메모(공유 저장 db) ── */
+  let db = null;
+  function memoStatus(msg) { $("memo-status").textContent = msg; }
+  function memoState() {
+    const r = calc(), t = activeSlot(), side = sideFor(t);
+    const names = function (row) { return st.slots[row].filter(Boolean); };
+    const res = side === "us" ? r.us : r.them;
+    const table = {};
+    COLUMNS.forEach(function (col) {
+      table[col.label] = res.candidates.filter(function (c) { return col.test(c.hero); }).slice().sort(function (a, b) { return col.score(b) - col.score(a); })
+        .slice(0, 3).map(function (c) { return { hero: H[c.hero].en, ko: ko(c.hero), pUs: Number((side === "us" ? c.p : 1 - c.p).toFixed(4)) }; });
+    });
+    return { map: D.maps[st.map].en, mapKo: D.maps[st.map].ko, mode: ranked() ? "등급전" : "빠른 대전", first: ranked() ? st.first : null,
+      us: { picks: names("usPick"), bans: ranked() ? names("usBan") : [] }, them: { picks: ranked() ? names("themPick") : [], bans: ranked() ? names("themBan") : [] },
+      active: t ? ROW_KO[t.row] + " " + (t.i + 1) : null, tableSide: side, view: st.view, pNow: Number(r.pNow.toFixed(4)), poolOnly: !!st.poolOnly,
+      example: !!st.example, table: table, focus: st.focus ? st.focus.en : null,
+      hovers: liveHovers(), hoverMine: r.hov.mine, hoverGuessed: r.hov.guessed,
+      rec: res.candidates.slice(0, 4).map(function (c) { return { hero: H[c.hero].en, ko: ko(c.hero), pUs: Number((side === "us" ? c.p : 1 - c.p).toFixed(4)) }; }),
+      model: D.model, built: D.built, app: "v2.4" };
+  }
+  async function saveMemo() {
+    if (HOST) {
+      const t = $("memo-text").value.trim();
+      if (!t) { memoStatus("메모를 적어 주십시오."); return; }
+      hostPost({ type: "note", createdAt: new Date().toISOString(), text: t, app: "b-draft-companion", state: memoState() });
+      $("memo-text").value = ""; memoStatus("저장했습니다(프로그램 기록 폴더 logs/notes.jsonl).");
+      return;
+    }
+    if (!db) return;
+    const text = $("memo-text").value.trim();
+    if (!text) { memoStatus("메모를 적어 주십시오."); return; }
+    const btn = $("memo-save");
+    btn.disabled = true;
+    const doc = { createdAt: new Date().toISOString(), text: text, app: "b-draft-tool v2.3", state: memoState() };
+    const attempt = function () { return db.collection("notes").add(doc); };
+    try {
+      try { await attempt(); }
+      catch (e) { if (e && e.code === "unavailable") { await new Promise(function (res) { setTimeout(res, 400 + Math.random() * 600); }); await attempt(); } else throw e; }
+      $("memo-text").value = ""; memoStatus("저장했습니다.");
+    } catch (e) {
+      const c = e && e.code;
+      memoStatus(c === "quota_exceeded" ? "저장 공간이 찼습니다. 오래된 메모를 지운 뒤 다시 저장해 주십시오." :
+        c === "invalid_argument" || c === "not_granted" ? "이 화면에서는 메모를 저장할 수 없습니다." : "저장하지 못했습니다. 잠시 뒤 다시 눌러 주십시오.");
+    } finally { btn.disabled = false; }
+  }
+  const delArmed = {};
+  let lastSnap = null;
+  function renderNotes(snap) {
+    const el = $("memo-list");
+    if (snap.empty) { el.innerHTML = '<li class="note">아직 저장한 메모가 없습니다. 위에 적고 저장하면 여기에 쌓입니다.</li>'; return; }
+    el.innerHTML = snap.docs.map(function (d) {
+      const v = d.data() || {}, s = v.state || {};
+      const when = v.createdAt ? new Date(v.createdAt).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+      const nm = function (arr) { return (arr || []).map(function (en) { return idxOf[en] !== undefined ? ko(idxOf[en]) : en; }).join(" · ") || "-"; };
+      const ctx = (s.mapKo || "") + " · " + (s.mode || "") + " · 우리 " + nm(s.us && s.us.picks) + " / 상대 " + nm(s.them && s.them.picks);
+      return '<li><span class="when"><span>' + esc(when) + '</span><button type="button" class="linkbtn" data-del="' + esc(d.id) + '">' + (delArmed[d.id] ? "한 번 더 누르면 지움" : "지우기") + "</button></span>" +
+        '<span class="txt">' + esc(v.text || "") + '</span><span class="ctx">' + esc(ctx) + "</span></li>";
+    }).join("");
+  }
+  $("memo-list").addEventListener("click", function (e) {
+    const b = e.target.closest("button[data-del]");
+    if (!b || !db) return;
+    const id = b.dataset.del;
+    if (!delArmed[id]) {
+      delArmed[id] = setTimeout(function () { delete delArmed[id]; if (lastSnap) renderNotes(lastSnap); }, 3000);
+      if (lastSnap) renderNotes(lastSnap);
+      return;
+    }
+    clearTimeout(delArmed[id]); delete delArmed[id];
+    db.collection("notes").doc(id).delete().catch(function () { memoStatus("지우지 못했습니다. 잠시 뒤 다시 눌러 주십시오."); });
+  });
+  async function initDb() {
+    if (HOST) {
+      $("memo-on").hidden = false; $("memo-off").hidden = true;
+      $("memo-list").innerHTML = '<li class="note">저장한 메모는 프로그램 기록 폴더(logs/notes.jsonl)에 쌓입니다.</li>';
+      return;
+    }
+    try { db =(window.claude && typeof window.claude.use === "function") ? await window.claude.use("db") : null; } catch (e) { db = null; }
+    if (!db) return;
+    $("memo-on").hidden = false; $("memo-off").hidden = true;
+    try {
+      db.collection("notes").orderBy("createdAt", "desc").limit(20).onSnapshot(function (snap) { lastSnap = snap; renderNotes(snap); },
+        function (err) { memoStatus("메모 목록을 불러오지 못했습니다(" + (err && err.code) + ")."); });
+    } catch (e) { memoStatus("메모 목록을 불러오지 못했습니다."); }
+  }
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function acctStatus(t) { $("acct-status").textContent = t || ""; }
+  async function siteJson(path, opts) {
+    const r = await fetch(SITE + path, Object.assign({ cache: "no-store" }, opts || {}));
+    let body = null;
+    try { body = await r.json(); } catch (e) { body = null; }
+    return { ok: r.ok, status: r.status, body: body };
+  }
+  function renderAcct() {
+    if (!D.public) return;
+    $("acct-box").hidden = false;
+    $("acct-pick").hidden = !!ME;
+    $("acct-on").hidden = !ME;
+    if (ME) {
+      $("acct-name").textContent = ME.name || "";
+      let n = 0, w = 0;
+      for (const en of Object.keys(ME.mine || {})) { n += ME.mine[en][0]; w += ME.mine[en][1]; }
+      $("acct-sum").textContent = "등급전 · 빠른 대전 " + n + "판" + (n ? " " + (w / n * 100).toFixed(0) + "%" : "") +
+        " · " + new Date(ME.at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) + " 기준";
+      $("acct-site").href = SITE + "/my/" + ME.handle;
+      renderAcctPool();
+    }
+  }
+  /* 내 영웅 풀 — 추천의 '내 풀'과 같은 목록(직접 고친 목록, 없으면 내 기록 D.poolMin판 이상), 판 수 순 */
+  const LS_THEME = "bdt.theme.v1", THEMES = ["system", "dark", "light"], THEME_KO = { system: "시스템 따라", dark: "어둡게", light: "밝게" };
+  function themeNow() { const v = lsGet(LS_THEME); return THEMES.indexOf(v) >= 0 ? v : "system"; }
+  function setTheme(v) {
+    if (v === "system") { document.documentElement.removeAttribute("data-theme"); lsSet(LS_THEME, "system"); }
+    else { document.documentElement.setAttribute("data-theme", v); lsSet(LS_THEME, v); }
+    const b = $("theme-btn"); b.title = b.ariaLabel = "화면 모드: " + THEME_KO[v] + " (누르면 바뀜)";
+  }
+  function renderAcctPool() {
+    if (!pool) return;
+    const list = Array.from(pool).filter(function (en) { return idxOf[en] !== undefined; })
+      .sort(function (a, b) { return ((MINE[b] || [0])[0] - (MINE[a] || [0])[0]) || ko(idxOf[a]).localeCompare(ko(idxOf[b]), "ko"); });
+    $("acct-pool-h").textContent = "내 영웅 풀 " + list.length + "명" + (poolSaved ? " — 직접 고친 목록" : " — 내 기록 " + D.poolMin + "판 이상");
+    $("acct-pool").innerHTML = list.length ? list.map(function (en) {
+      const i = idxOf[en], m = MINE[en];
+      return "<div>" + pt(i) + "<span><b>" + esc(ko(i)) + "</b><small>" + (m && m[0] ? m[0] + "판 " + (m[1] / m[0] * 100).toFixed(0) + "%" : "기록 없음") + "</small></span></div>";
+    }).join("") : '<p class="note">아직 풀에 든 영웅이 없습니다. \'내 풀 고치기\'로 직접 넣을 수 있습니다.</p>';
+  }
+  async function acctSearch() {
+    const q = $("acct-q").value.trim();
+    const list = $("acct-results");
+    list.replaceChildren();
+    if (!q) { acctStatus("닉네임을 적어 주십시오."); return; }
+    acctStatus("찾는 중입니다.");
+    try {
+      const r = await siteJson("/analytics/users/search?name=" + encodeURIComponent(q));
+      if (!r.ok) { acctStatus(r.status === 429 ? "요청이 많습니다. 잠시 뒤 다시 찾아 주십시오." : "찾지 못했습니다. 잠시 뒤 다시 시도해 주십시오."); return; }
+      const rows = (r.body && r.body.results || []).filter(function (x) { return HANDLE_RE.test(x.handle || ""); });
+      if (!rows.length) { acctStatus("이 닉네임의 전적이 없습니다. 리플레이가 사이트에 올라와야 찾을 수 있습니다."); return; }
+      acctStatus("내 계정을 고르십시오.");
+      for (const x of rows.slice(0, 10)) {
+        const li = el("li"), b = el("button", "btn acct-row");
+        b.type = "button"; b.dataset.handle = x.handle; b.dataset.name = String(x.last_name || "");
+        b.append(el("b", "", String(x.last_name || "")), el("span", "note", " " + (x.total_games | 0) + "판 · " +
+          (x.total_games ? ((x.wins | 0) / x.total_games * 100).toFixed(0) : "0") + "%"));
+        li.append(b); list.append(li);
+      }
+    } catch (e) { acctStatus("사이트에 연결하지 못했습니다. 인터넷 연결을 확인해 주십시오."); }
+  }
+  async function fetchMine(handle, name) {
+    acctStatus("내 전적을 불러오는 중입니다.");
+    try {
+      const modes = ["등급전", "빠른 대전"];
+      const res = await Promise.all(modes.map(function (gt) { return siteJson("/analytics/users/" + handle + "?game_type=" + encodeURIComponent(gt)); }));
+      if (res.some(function (r) { return !r.ok; })) {
+        acctStatus(res.some(function (r) { return r.status === 404; }) ? "이 계정을 찾지 못했습니다. 다시 골라 주십시오." : "불러오지 못했습니다. 잠시 뒤 다시 시도해 주십시오.");
+        return;
+      }
+      const mine = {};
+      for (const r of res) for (const h of (r.body.hero_pool || [])) {
+        if (idxOf[h.hero] === undefined) continue;
+        const m = mine[h.hero] || (mine[h.hero] = [0, 0]);
+        m[0] += h.games | 0; m[1] += h.wins | 0;
+      }
+      ME = { handle: handle, name: name || (res[0].body.last_name || ""), at: Date.now(), mine: mine };
+      lsSet(LS_ME, JSON.stringify(ME));
+      acctStatus("");
+      loadMine(); renderAcct(); render();
+      SITE30 = null; renderUp();
+      if (ENV && ENV.uploader === false) countSite30(handle);
+    } catch (e) { acctStatus("사이트에 연결하지 못했습니다. 인터넷 연결을 확인해 주십시오."); }
+  }
+  if (D.public) {
+    $("acct-search").addEventListener("click", acctSearch);
+    $("acct-q").addEventListener("keydown", function (e) { if (e.key === "Enter") acctSearch(); });
+    $("acct-results").addEventListener("click", function (e) {
+      const b = e.target.closest("button[data-handle]");
+      if (b && HANDLE_RE.test(b.dataset.handle)) fetchMine(b.dataset.handle, b.dataset.name);
+    });
+    $("acct-reload").addEventListener("click", function () { if (ME) fetchMine(ME.handle, ME.name); });
+    $("acct-change").addEventListener("click", function () { ME = null; lsSet(LS_ME, "null"); SITE30 = null; loadMine(); renderAcct(); render(); renderUp(); });
+    renderAcct();
+    if (ME && Date.now() - (ME.at || 0) > ME_STALE_MS) fetchMine(ME.handle, ME.name);
+  }
+
+  /* 업로더 안내 — 앱이 알려 준 이 PC 환경(env: 업로더 유무 · 최근 30일 리플레이 수)으로, 업로더가 없을 때만 보인다.
+     사이트 반영 판 수 = 내 경기 목록(/analytics/users/<h>/games, 최신순)에서 replay_date가 최근 30일인 판(AI 대전은 사이트가 빼고, 날짜 없는 판은 세지 않는다). */
+  const SITE30_PAGES = 20;
+  function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function renderUp() {
+    const box = $("acct-up");
+    if (!D.public || !ENV || ENV.uploader !== false) { box.hidden = true; return; }
+    const m = ME && SITE30 && SITE30.handle === ME.handle ? SITE30 : null;
+    /* 두 수는 범위가 다르다(이 PC = 모든 계정 · AI 대전 포함, 사이트 = 고른 계정 · AI 대전 제외) — 비율('N판 중 M판')로 쓰지 않는다 */
+    $("acct-up-text").textContent = "이 PC의 최근 30일 리플레이 " + ENV.local30 + "개(모든 계정 · AI 대전 포함)" +
+      (m ? " · 이 계정의 사이트 반영 " + m.n + "판" + (m.capped ? " 이상" : "") : "") + " — 업로더를 설치하면 게임이 끝날 때마다 자동으로 반영됩니다";
+    box.hidden = false;
+  }
+  function renderRankShare() {
+    const box = $("acct-rank");
+    if (!HOST || !ENV || ENV.rankShare === undefined) { box.hidden = true; return; }
+    $("acct-rank-text").textContent = "로딩 화면 랭크 보내기: " +
+      (ENV.rankShare === true ? "켜짐" : ENV.rankShare === false ? "꺼짐" : "아직 고르지 않음 — 보내면 매칭 균형과 MMR 추정에 쓰입니다(자료가 모이면 제공할 예정입니다)");
+    box.hidden = false;
+  }
+  async function countSite30(handle) {
+    if (!HANDLE_RE.test(handle) || site30Busy === handle) return;
+    site30Busy = handle;
+    const cut = ymd(new Date(Date.now() - 30 * 864e5));
+    let n = 0, capped = false, off = 0;
+    try {
+      for (let page = 0; ; page++) {
+        if (page >= SITE30_PAGES) { capped = true; break; }
+        const r = await siteJson("/analytics/users/" + handle + "/games?limit=50&offset=" + off);
+        if (!r.ok || !r.body || !Array.isArray(r.body.games)) return;
+        let older = false;
+        for (const g of r.body.games) {
+          const rd = String(g.replay_date || "");
+          if ((rd || String(g.processed_at || "")).slice(0, 10) < cut) { older = true; break; }
+          if (/^\d{4}-\d{2}-\d{2}/.test(rd)) n++;
+        }
+        if (older || !r.body.has_more || !r.body.games.length) break;
+        off += r.body.games.length;
+      }
+      if (ME && ME.handle === handle) { SITE30 = { handle: handle, n: n, capped: capped }; renderUp(); }
+    } catch (e) {
+    } finally { site30Busy = null; }
+  }
+  function onEnv(m) {
+    if (typeof m.uploader !== "boolean") return;
+    const n = Number(m.local30);
+    const was = ENV ? ENV.rankShare : undefined;
+    ENV = { uploader: m.uploader, local30: Number.isInteger(n) && n >= 0 ? Math.min(n, 100000) : 0,
+            rankShare: m.rankShare === true || m.rankShare === false || m.rankShare === null ? m.rankShare : undefined,
+            diag: typeof m.diag === "string" ? m.diag.slice(0, 200) : "" };
+    fbPreview();
+    renderUp();
+    renderRankShare();
+    if (ENV.rankShare !== was && st.view === "verdict") render();
+    if (D.public && !ENV.uploader && ME && !(SITE30 && SITE30.handle === ME.handle)) countSite30(ME.handle);
+  }
+
+  /* 건의함 — 사이트 건의함(기능 42)과 같은 API. 키는 이 앱 안에만 둔다(사이트의 기기 연결 코드로 묶을 수 있음). */
+  function fbKey() {
+    let k = lsGet(LS_FBKEY);
+    if (!k || !/^[A-Za-z0-9-]{16,64}$/.test(k)) { k = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2, 14)); lsSet(LS_FBKEY, k); }
+    return k;
+  }
+  function fbStatus(t) { $("fb-status").textContent = t || ""; }
+  function fbAttachText() {
+    const s = memoState();
+    const nm = function (arr) { return (arr || []).map(function (en) { return idxOf[en] !== undefined ? ko(idxOf[en]) : en; }).join(", ") || "-"; };
+    return "[판 상태] " + s.mapKo + " · " + s.mode + " · 우리 픽 " + nm(s.us.picks) + " / 밴 " + nm(s.us.bans) + " · 상대 픽 " + nm(s.them.picks) + " / 밴 " + nm(s.them.bans) +
+      " · 지금 칸 " + (s.active || "-") + " · 추천 위쪽 " + s.rec.map(function (c) { return c.ko + " " + (c.pUs * 100).toFixed(1) + "%"; }).join(", ") + " · 자료 " + (D.built || "");
+  }
+  /* 앱 환경 한 줄(Windows 버전 · 게임 위 카드 지원 · 화면 크기 · 검은 화면, 개인 정보 없음) — 판 상태와 달리 늘 붙인다(기록이 남지 않는 PC방 건의 #28) */
+  function fbDiagText() { return ENV && ENV.diag ? "[앱 환경] " + ENV.diag : ""; }
+  function fbPreview() {
+    const on = $("fb-attach").checked;
+    const lines = [fbDiagText(), on ? fbAttachText() : ""].filter(Boolean);
+    $("fb-preview").hidden = lines.length === 0; $("fb-preview").textContent = lines.join(String.fromCharCode(10));
+  }
+  async function fbSend() {
+    let t = $("fb-text").value.trim();
+    if (!t) { fbStatus("내용을 적어 주십시오."); return; }
+    if ($("fb-attach").checked) t = t + String.fromCharCode(10, 10) + fbAttachText();
+    if (fbDiagText()) t = t + String.fromCharCode(10, 10) + fbDiagText();
+    t = t.slice(0, 2000);
+    const btn = $("fb-send"); btn.disabled = true; fbStatus("보내는 중입니다.");
+    try {
+      const r = await siteJson("/feedback", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ inbox_key: fbKey(), message: t, targets: [], page_url: "companion" }) });
+      if (r.ok && r.body && r.body.success) { $("fb-text").value = ""; $("fb-attach").checked = false; fbPreview(); fbStatus("보냈습니다. 답변은 '답변 확인'에서 볼 수 있습니다."); }
+      else fbStatus((r.body && r.body.error) ? String(r.body.error) : r.status === 429 ? "요청이 많습니다. 잠시 뒤 다시 보내 주십시오." : "보내지 못했습니다. 잠시 뒤 다시 시도해 주십시오.");
+    } catch (e) { fbStatus("사이트에 연결하지 못했습니다. 인터넷 연결을 확인해 주십시오."); }
+    finally { btn.disabled = false; }
+  }
+  const FB_ST = { open: "답변 대기", answered: "답변 있음", resolved: "해결됨", closed: "닫힘" };
+  async function fbInbox() {
+    const box = $("fb-inbox");
+    box.hidden = false; box.replaceChildren(el("li", "note", "불러오는 중입니다."));
+    try {
+      const r = await siteJson("/feedback/inbox?key=" + encodeURIComponent(fbKey()));
+      if (!r.ok) { box.replaceChildren(el("li", "note", r.body && r.body.error ? String(r.body.error) : "답변을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주십시오.")); return; }
+      const th = r.body && r.body.threads || [];
+      if (!th.length) { box.replaceChildren(el("li", "note", "보낸 건의가 없습니다.")); return; }
+      box.replaceChildren();
+      for (const t of th.slice(0, 20)) {
+        const li = el("li");
+        li.append(el("span", "when", (FB_ST[t.status] || "답변 대기") + " · " + String(t.created_at || "").slice(0, 16).replace("T", " ")));
+        for (const m of (t.messages || [])) li.append(el("span", "txt", (m.sender === "admin" ? "운영자: " : "나: ") + String(m.body || "")));
+        box.append(li);
+      }
+    } catch (e) { box.replaceChildren(el("li", "note", "사이트에 연결하지 못했습니다. 인터넷 연결을 확인해 주십시오.")); }
+  }
+  if (D.public) {
+    $("fb-box").hidden = false;
+    document.querySelector("section.memo").hidden = true;
+    $("fb-send").addEventListener("click", fbSend);
+    $("fb-attach").addEventListener("change", fbPreview);
+    $("fb-inbox-btn").addEventListener("click", fbInbox);
+  }
+
+  /* ── 밴픽 화면 읽기(sample · 이미지) — 읽을 때마다 db reads에 한 건(이미지는 넣지 않음) ── */
+  const RD = makeReader(D);
+  const READ_PROMPT = RD.prompt();
+  const LS_TIER = "bdt.tier.v1";
+  const HIDE_CODES = ["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed", "images_unavailable"];
+  let sample = null, imgCaps = null, readCtl = null, lastFile = null, readTimer = null, thumbUrl = null;
+  let tier = lsGet(LS_TIER) === "quick" ? "quick" : "default";
+  function setReadStatus(msg) { $("read-status").textContent = msg; }
+  function renderTier() { $("tier-quick").setAttribute("aria-pressed", String(tier === "quick")); $("tier-default").setAttribute("aria-pressed", String(tier === "default")); }
+  function setTier(v) { tier = v; lsSet(LS_TIER, v); renderTier(); }
+  function readerOff(msg) {
+    sample = null;
+    if (readCtl) readCtl.abort();
+    $("reader").hidden = true;
+    const o = $("reader-off"); o.textContent = msg; o.hidden = false;
+  }
+  async function initSample() {
+    if (HOST) { readerOff(""); $("reader-off").hidden = true; return; }
+    let s = null;
+    try { s = (window.claude && typeof window.claude.use === "function") ? await window.claude.use("sample") : null; } catch (e) { s = null; }
+    if (!s) { readerOff("밴픽 화면 읽기는 claude.ai에서 연 화면에서만 됩니다."); return; }
+    let caps = null;
+    try { caps = await s.limits(); } catch (e) { caps = null; }
+    if (!caps || !caps.images) { readerOff("이 화면에서는 이미지를 보낼 수 없어 밴픽 화면 읽기를 숨겼습니다."); return; }
+    sample = s; imgCaps = caps.images;
+    if (imgCaps.mediaTypes && imgCaps.mediaTypes.length) $("read-file").accept = imgCaps.mediaTypes.join(",");
+    $("reader").hidden = false; $("reader-off").hidden = true;
+    renderTier();
+  }
+  function pickImage(list) { for (const f of list || []) if (f && f.type && f.type.indexOf("image/") === 0) return f; return null; }
+  function boardNow() { return { map: D.maps[st.map].en, mapKo: D.maps[st.map].ko, mode: ranked() ? "등급전" : "빠른 대전" }; }
+  function namesOf(row) { return (row || []).map(function (it) { return { raw: it.raw, ko: it.idx === null ? null : ko(it.idx), en: it.idx === null ? null : H[it.idx].en, status: it.status, unsure: it.unsure }; }); }
+  async function logRead(rec) {
+    if (!db) return;
+    try { await db.collection("reads").add(Object.assign({ createdAt: new Date().toISOString(), app: "b-draft-tool v2.3" }, rec)); } catch (e) { /* 기록은 못 해도 판은 그대로 */ }
+  }
+  async function readImage(file) {
+    if (!sample || !file) return;
+    if (imgCaps.mediaTypes && imgCaps.mediaTypes.length && imgCaps.mediaTypes.indexOf(file.type) < 0) { setReadStatus("이 이미지 형식은 읽을 수 없습니다. PNG · JPEG 스크린샷을 붙여넣어 주십시오."); return; }
+    if (imgCaps.maxInputBytes && file.size > imgCaps.maxInputBytes) { setReadStatus("이미지가 너무 큽니다. 화면 스크린샷 한 장을 붙여넣어 주십시오."); return; }
+    if (readCtl) readCtl.abort();
+    lastFile = file;
+    if (thumbUrl) URL.revokeObjectURL(thumbUrl);
+    thumbUrl = URL.createObjectURL(file);
+    $("read-thumb").src = thumbUrl; $("read-thumb").hidden = false;
+    $("read-again").hidden = true; $("read-stop").hidden = false;
+    const ctl = new AbortController(), t0 = performance.now(), myTier = tier, before = boardNow();
+    readCtl = ctl;
+    setReadStatus("읽는 중…");
+    clearInterval(readTimer);
+    readTimer = setInterval(function () { setReadStatus("읽는 중… " + Math.round((performance.now() - t0) / 1000) + "초"); }, 1000);
+    try {
+      const raw = await sample.json(READ_PROMPT, { images: [file], modelTier: myTier, signal: ctl.signal });
+      if (readCtl !== ctl) return;
+      finishRead(raw, Math.round(performance.now() - t0), myTier, before);
+    } catch (e) {
+      if (readCtl !== ctl) return;
+      failRead(e && e.code, Math.round(performance.now() - t0), myTier, before);
+    } finally {
+      if (readCtl === ctl) { readCtl = null; clearInterval(readTimer); $("read-stop").hidden = true; }
+    }
+  }
+  function finishRead(raw, ms, myTier, before) {
+    const v = RD.validate(raw);
+    if (!v.ok) { failRead("invalid_json", ms, myTier, before); return; }
+    const c = RD.counts(v), extra = [];
+    const nothing = v.found === 0 && !v.unknown.length && !v.dups.length;
+    let a = null;
+    if (!nothing) {
+      a = RD.apply(st.slots, v);
+      const wasFull = picksFull();
+      st.hist.push({ batch: a.changes.map(function (ch) { return { row: ch.row, i: ch.i, prev: ch.prev }; }), map: st.map, mode: st.mode, unsure: st.unsure.slice() });
+      st.slots = a.slots; st.unsure = a.unsure;
+      if (v.map !== null && v.map !== st.map) { st.map = v.map; extra.push("맵을 " + D.maps[v.map].ko + "(으)로 바꿨습니다"); }
+      if (!ranked() && c.usBan + c.themBan + c.themPick > 0) { st.mode = 1; extra.push("등급전으로 바꿨습니다"); }
+      st.sel = null; st.detail = null; st.example = false;
+      if (!wasFull && picksFull()) st.view = "verdict";
+      else if (st.view === "verdict" && !picksFull()) st.view = "draft";
+      commit();
+    }
+    const sec = (ms / 1000).toFixed(1) + "초";
+    let line = nothing ? "밴픽 칸을 찾지 못했습니다 · " + sec
+      : "읽음: 우리 밴 " + c.usBan + " · 픽 " + c.usPick + " / 상대 밴 " + c.themBan + " · 픽 " + c.themPick + " · 확실하지 않음 " + c.unsure + " · " + sec;
+    if (extra.length) line += " · " + extra.join(" · ");
+    if (v.unknown.length) line += " · 목록 밖 이름 " + v.unknown.length + "(" + v.unknown.join(", ") + ") — 그 칸은 그대로";
+    if (v.dups.length) line += " · 두 번 나온 이름 " + v.dups.length + "(" + v.dups.join(", ") + ") — 뒤의 것은 버림";
+    if (v.extra.length) line += " · 칸 수를 넘은 이름 " + v.extra.length + "(버림)";
+    if (v.hovering.length) line += " · 고르는 중: " + v.hovering.map(function (h) { return h.idx === null ? h.raw : ko(h.idx); }).join(", ");
+    if (v.note) line += " · 메모: " + v.note;
+    if (c.unsure) line += " · '?' 칸은 눌러서 고칩니다";
+    setReadStatus(line);
+    logRead({ ok: true, tier: myTier, ms: ms, boardBefore: before, boardAfter: boardNow(),
+      result: { map: v.map === null ? null : { ko: D.maps[v.map].ko, en: D.maps[v.map].en }, mapRaw: v.mapRaw, ourSide: v.ourSide,
+        our: { bans: namesOf(v.rows.usBan), picks: namesOf(v.rows.usPick) }, their: { bans: namesOf(v.rows.themBan), picks: namesOf(v.rows.themPick) } },
+      unsure: a ? a.unsure : [], hovering: v.hovering.map(function (h) { return { raw: h.raw, ko: h.idx === null ? null : ko(h.idx), en: h.idx === null ? null : H[h.idx].en }; }),
+      unknownNames: v.unknown, dupNames: v.dups, extraNames: v.extra, placed: a ? a.placed : 0, changed: a ? a.changes.length : 0, note: v.note });
+  }
+  function failRead(code, ms, myTier, before) {
+    $("read-stop").hidden = true;
+    if (code === "cancelled") { setReadStatus(""); return; }
+    if (HIDE_CODES.indexOf(code) >= 0) { readerOff("이 화면에서는 밴픽 화면 읽기를 쓸 수 없어 숨겼습니다."); logRead({ ok: false, code: code, tier: myTier, ms: ms, boardBefore: before }); return; }
+    let msg, again = false;
+    switch (code) {
+      case "rate_limited": msg = "요청이 많습니다. 잠시 뒤에 다시 붙여넣어 주십시오."; break;
+      case "session_expired": msg = "로그인이 끝났습니다. 다시 로그인한 뒤 붙여넣어 주십시오."; break;
+      case "image_rejected": msg = "이 이미지는 읽을 수 없습니다. 다른 이미지(PNG · JPEG 스크린샷)를 붙여넣어 주십시오."; break;
+      case "refused": msg = "이 이미지는 읽지 않았습니다."; break;
+      case "empty_completion": msg = "읽은 내용이 없습니다. 밴픽 화면 전체가 보이게 다시 찍어 붙여넣어 주십시오."; break;
+      case "invalid_request": case "prompt_too_large": case "transform_error": case "queue_overflow": msg = "읽기를 시작하지 못했습니다(페이지 문제 — " + code + ")."; break;
+      case "invalid_json": msg = "답을 판 상태로 읽지 못했습니다. '다시 읽기'를 눌러 주십시오."; again = true; break;
+      default: msg = "읽는 중에 연결이 끊겼습니다. '다시 읽기'를 눌러 주십시오."; again = true; break;
+    }
+    setReadStatus(msg);
+    $("read-again").hidden = !again;
+    logRead({ ok: false, code: code || "upstream_error", tier: myTier, ms: ms, boardBefore: before });
+  }
+  document.addEventListener("paste", function (e) {
+    if (!sample) return;
+    const dt = e.clipboardData;
+    if (!dt) return;
+    let file = pickImage(Array.from(dt.files || []));
+    if (!file) for (const it of Array.from(dt.items || [])) if (it.kind === "file" && it.type.indexOf("image/") === 0) { file = it.getAsFile(); break; }
+    if (!file) return;
+    const inField = e.target && e.target.closest && e.target.closest("input, textarea, [contenteditable]");
+    const hasText = Array.from(dt.types || []).some(function (tp) { return tp === "text/plain" || tp === "text/html"; });
+    if (inField && hasText) return;
+    e.preventDefault();
+    if (st.view === "verdict") { st.view = "draft"; render(); }
+    readImage(file);
+  });
+  const boardEl = document.querySelector(".board");
+  const hasFiles = function (e) { return !!(e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf("Files") >= 0); };
+  document.addEventListener("dragover", function (e) { if (hasFiles(e)) e.preventDefault(); });
+  document.addEventListener("drop", function (e) { if (hasFiles(e) && !boardEl.contains(e.target)) e.preventDefault(); });
+  boardEl.addEventListener("dragover", function (e) { if (!sample || !hasFiles(e)) return; e.preventDefault(); boardEl.classList.add("dragging"); });
+  boardEl.addEventListener("dragleave", function (e) { if (!boardEl.contains(e.relatedTarget)) boardEl.classList.remove("dragging"); });
+  boardEl.addEventListener("drop", function (e) {
+    boardEl.classList.remove("dragging");
+    if (!sample || !hasFiles(e)) return;
+    e.preventDefault();
+    const f = pickImage(Array.from(e.dataTransfer.files || []));
+    if (f) readImage(f); else setReadStatus("이미지 파일을 놓아 주십시오.");
+  });
+  $("read-file").addEventListener("change", function (e) { const f = pickImage(Array.from(e.target.files || [])); e.target.value = ""; if (f) readImage(f); });
+
+  /* ── 자동 읽기(밴픽 도우미 프로그램 창 안) — 받은 판 상태로 사용자가 고치지 않은 칸만 바꾼다 ── */
+  function hostPost(m) { if (!HOST) return; try { HOST.postMessage(m); } catch (e) { /* 창이 닫히는 중 */ } }
+  function hostStatus(text) { const b = $("host-badge"); b.textContent = "자동 읽기 · " + text; b.hidden = false; }
+  /* 번역한 채팅(중국어 → 한국어) — 최근 8줄, 새 줄이 위. 밴픽부터 게임 끝까지 이어지고, 판이 끝나면 프로그램이 chat-reset으로 비운다. */
+  const chatLines = [];
+  function renderChat() {
+    const box = $("chat-box"), list = $("chat-list");
+    box.hidden = !chatLines.length && !$("chat-status").textContent;
+    list.replaceChildren.apply(list, chatLines.map(function (c, k) {
+      const li = document.createElement("li"); if (k >= 3) li.className = "old";
+      const who = document.createElement("span"); who.className = "who";
+      who.textContent = c.time + (c.channel ? " [" + c.channel + "]" : "") + (c.speaker ? " " + c.speaker : "");
+      const ko = document.createElement("span"); ko.className = "ko"; ko.textContent = c.ko;
+      const src = document.createElement("span"); src.className = "src"; src.textContent = c.src;
+      li.append(who, ko, src); return li;
+    }));
+  }
+  function onChat(m) {
+    const t = typeof m.time === "string" ? m.time.slice(0, 5) : "";
+    (Array.isArray(m.lines) ? m.lines : []).forEach(function (x) {
+      if (!x || typeof x.ko !== "string" || typeof x.src !== "string") return;
+      chatLines.unshift({ time: t, channel: String(x.channel || ""), speaker: String(x.speaker || ""), src: x.src, ko: x.ko });
+    });
+    chatLines.length = Math.min(chatLines.length, 8);
+    renderChat();
+  }
+  /* 한국어 → 중국어 — 프로그램이 옮겨 클립보드에 넣는다(게임 채팅에 Ctrl+V). 최근 3줄, 새 줄이 위. */
+  const zhLines = [];
+  let zhSeq = 0;
+  function renderZh() {
+    const list = $("zh-list");
+    list.replaceChildren.apply(list, zhLines.map(function (z, k) {
+      const li = document.createElement("li");
+      li.className = (z.error ? "err" : "") + (k ? " old" : "");
+      const zh = document.createElement("span"); zh.className = "zh";
+      zh.textContent = z.pending ? "옮기는 중…" : z.error || z.zh;
+      li.append(zh);
+      if (z.zh) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.dataset.copy = String(z.id); b.textContent = z.copied ? "복사됨" : "복사"; li.append(b); }
+      const sub = document.createElement("span"); sub.className = "sub";
+      sub.textContent = "보낸 말: " + z.ko + (z.back ? " · 다시 옮기면: " + z.back : "");
+      li.append(sub);
+      return li;
+    }));
+  }
+  function sendKo() {
+    const inp = $("ko-in"), text = inp.value.trim();
+    if (!text || !HOST) return;
+    const id = ++zhSeq;
+    zhLines.unshift({ id: id, ko: text, pending: true });
+    zhLines.length = Math.min(zhLines.length, 3);
+    inp.value = "";
+    renderZh();
+    hostPost({ type: "ko2zh", id: id, text: text });
+  }
+  function onZh(m) {
+    const z = zhLines.find(function (x) { return x.id === m.id; });
+    if (!z) return;
+    z.pending = false;
+    if (m.error) z.error = String(m.error);
+    else { z.zh = String(m.zh || ""); z.back = String(m.back || ""); z.copied = !!m.copied; }
+    renderZh();
+  }
+  async function copyZh(id) {
+    const z = zhLines.find(function (x) { return x.id === id; });
+    if (!z || !z.zh) return;
+    try { await navigator.clipboard.writeText(z.zh); z.copied = true; renderZh(); toast("복사했습니다 — 게임 채팅에 Ctrl+V"); }
+    catch (e) { toast("복사하지 못했습니다"); }
+  }
+  $("ko-in").addEventListener("keydown", function (e) {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === "Enter") { e.preventDefault(); sendKo(); }
+  });
+  $("zh-list").addEventListener("click", function (e) { const b = e.target.closest("button[data-copy]"); if (b) copyZh(Number(b.dataset.copy)); });
+  /* ── 판 뒤 평가(사용 메모 11-09) — 프로그램이 리플레이를 읽어 보낸 결과(postgame.py)에 B-0.1 예상을 실제 조합으로 다시 붙인다.
+     판마다 한 줄을 이 화면 저장소(LS_PG)에 쌓아 '예상이 맞은 비율'을 보여 준다. 새 밴픽이 시작되면 카드를 닫는다. */
+  const STAT_KO = { HeroDamage: "영웅 피해", DamageSoaked: "받아낸 피해", Healing: "치유", Deaths: "죽음", Takedowns: "처치 관여", ExperienceContribution: "경험치 기여" };
+  let pgShown = null;
+  function pgHistory() { try { const a = JSON.parse(lsGet(LS_PG) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function pgPredict(d) {
+    const mp = D.maps.findIndex(function (m) { return m.en === d.map; });
+    const A = (d.us || []).map(function (en) { return idxOf[en]; }), B = (d.them || []).map(function (en) { return idxOf[en]; });
+    if (mp < 0 || A.length !== 5 || B.length !== 5 || A.concat(B).some(function (i) { return i === undefined; })) return null;
+    const v = S.verdict(A, B, mp, 1);
+    const b = durBin(d.durS);
+    return { p: v.p, pDur: v.dur.length ? v.dur[b] : null, bin: b, mp: mp };
+  }
+  function onPostGame(d) {
+    if (!d || typeof d !== "object") return;
+    const box = $("pg-box");
+    if (!d.ok) { box.hidden = false; box.innerHTML = '<div class="card-head"><h2>지난 판 평가</h2><button type="button" class="btn" id="pg-close">닫기</button></div><p class="note">이 판은 평가하지 못했습니다 — ' + esc(d.error || "") + "</p>"; return; }
+    const pr = pgPredict(d);
+    const hist = pgHistory();
+    if (!hist.some(function (x) { return x.file === d.file; })) {
+      hist.push({ file: d.file, start: d.start, map: d.map, p: pr ? Number(pr.p.toFixed(4)) : null, won: !!d.won, me: d.me, score: d.rating ? d.rating.score : null, durS: d.durS, gt: d.gameType });
+      while (hist.length > 300) hist.shift();
+      lsSet(LS_PG, JSON.stringify(hist));
+      loadMine();  // 내 기록 · 내 영웅(풀 기본값)에 이 판을 더한다
+    }
+    pgShown = d.file;
+    renderPostGame(d, pr, hist);
+  }
+  function renderPostGame(d, pr, hist) {
+    const box = $("pg-box");
+    const mapKo = (D.maps.find(function (m) { return m.en === d.map; }) || {}).ko || d.map;
+    const res = d.won ? '<b class="pos">승리</b>' : '<b class="neg">패배</b>';
+    let pred = '<p class="note">이 판 영웅 중 모형에 없는 영웅이 있어 예상 승률을 다시 내지 못했습니다.</p>';
+    if (pr) {
+      const fav = pr.p >= 0.5, hit = fav === !!d.won, close = Math.abs(pr.p - 0.5) < 0.015;
+      pred = '<ul class="why2"><li><span class="k">밴픽 예상</span><span>실제 조합으로 다시 낸 우리 예상 승률 <b>' + pct(pr.p) + "</b> → " + res +
+        (close ? " (팽팽한 판이었습니다)" : hit ? " — 예상대로" : " — 예상과 반대") + "</span><b></b></li>" +
+        (pr.pDur !== null ? '<li><span class="k">판 길이</span><span>' + fmtT(d.durS) + " — " + DUR_LABEL[pr.bin] + " 판에서 우리 조합 승률 " + pct(pr.pDur) + (Math.abs(pr.pDur - pr.p) >= 0.02 ? (pr.pDur > pr.p ? "(우리에게 맞는 길이)" : "(상대에게 맞는 길이)") : "") + "</span><b></b></li>" : "") + "</ul>";
+    }
+    const sc = hist.filter(function (x) { return x.p !== null && x.p !== undefined; });
+    let calib = "";
+    if (sc.length >= 2) {
+      const fav = sc.filter(function (x) { return x.p >= 0.515; }), unf = sc.filter(function (x) { return x.p <= 0.485; });
+      const w = function (a) { return a.filter(function (x) { return x.won; }).length; };
+      calib = '<p class="note">쌓인 ' + sc.length + "판: 우리가 유리하다고 본 판 " + fav.length + "판 중 " + w(fav) + "승" + (fav.length ? "(" + (w(fav) / fav.length * 100).toFixed(0) + "%)" : "") +
+        " · 불리하다고 본 판 " + unf.length + "판 중 " + w(unf) + "승" + (unf.length ? "(" + (w(unf) / unf.length * 100).toFixed(0) + "%)" : "") +
+        ". 판 수가 적을 땐 우연이 큽니다(모형의 실제 폭은 몇 %p).</p>";
+    }
+    const bandKo = { high: '<b class="pos">위쪽</b>', mid: "보통", low: '<b class="neg">아래쪽</b>' };
+    const rows = (d.axes || []).map(function (a) {
+      return "<tr><td>" + esc(STAT_KO[a.stat] || a.stat) + (a.inv ? " <small>(적을수록 좋음)</small>" : "") + '</td><td class="num">' + a.pm.toFixed(a.pm < 10 ? 2 : 0) + '</td><td class="num">' + a.med.toFixed(a.med < 10 ? 2 : 0) +
+        "</td><td>" + bandKo[a.band] + "</td></tr>";
+    }).join("");
+    const kda = d.kda && d.kda.every(function (x) { return x !== null && x !== undefined; }) ? " · 단독 처치 " + d.kda[0] + " / 죽음 " + d.kda[1] + " / 도움 " + d.kda[2] : "";
+    const meIdx = idxOf[d.me];
+    box.innerHTML = '<div class="card-head"><h2>지난 판 평가 — ' + esc(mapKo) + " · " + res + " · " + fmtT(d.durS) + '</h2><button type="button" class="btn" id="pg-close">닫기</button></div>' +
+      '<div class="megrid"><div><h3>밴픽</h3>' + pred + calib + "</div>" +
+      "<div><h3>내 플레이 — " + (meIdx !== undefined ? pt(meIdx) : "") + esc(meIdx !== undefined ? ko(meIdx) : d.me) + (d.role ? ' <small class="note">' + esc(d.role) + "</small>" : "") + "</h3>" +
+      (d.rating ? '<p class="note">점수 <b>' + d.rating.score.toFixed(1) + "</b> / 10 (" + esc(d.rating.tier) + ")" + kda + " — 사이트 경기 상세와 같은 계산(같은 영웅 판들의 분당 분포)</p>" : '<p class="note">점수를 낼 만큼 판이 길지 않거나 분포 자료가 없습니다' + kda + ".</p>") +
+      (rows ? '<table class="tal pgt"><thead><tr><th>지표(분당)</th><th>나</th><th>같은 영웅 중앙값</th><th>위치</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+        '<p class="note">위쪽 = 같은 영웅 판들의 상위 25% 밖, 아래쪽 = 하위 25% 밖. 비교 대상은 모든 점수대입니다.</p>' : "") + "</div></div>";
+    box.hidden = false;
+  }
+  /* 로딩 화면 랭크(앱이 읽어 보냄) — 리그 · 단계를 한 줄 점수로(브론즈 5 = 1 … 브론즈 1 = 5, 실버 5 = 6 …) 바꿔 팀 평균을 낸다. 숫자 없는 칸은 평균에서 뺀다. */
+  const LEAGUE_KO = { bronze: "브론즈", silver: "실버", gold: "골드", platinum: "플래티넘", diamond: "다이아몬드", master: "마스터" };
+  const LEAGUE_ORDER = ["bronze", "silver", "gold", "platinum", "diamond", "master"];
+  function rankPoint(r) { const k = LEAGUE_ORDER.indexOf(r && r.league); return k < 0 || !r.division ? null : k * 5 + (6 - r.division); }
+  function rankName(p) { const q = Math.max(1, Math.round(p)), k = Math.min(LEAGUE_ORDER.length - 1, Math.floor((q - 1) / 5)); return LEAGUE_KO[LEAGUE_ORDER[k]] + " " + (6 - (q - k * 5)); }
+  function rankText(rows) {
+    const pts = rows.map(rankPoint).filter(function (p) { return p !== null; });
+    const each = rows.map(function (r) { return r && r.league === "unranked" ? "티어 없음" : rankPoint(r) === null ? "?" : LEAGUE_KO[r.league] + " " + r.division; }).join(" · ");
+    return each + (pts.length ? " (평균 " + rankName(pts.reduce(function (a, b) { return a + b; }, 0) / pts.length) + ")" : "");
+  }
+  /* 로딩 화면 랭크는 밴픽이 끝난 뒤 들어온다 — 판정 머리에 평균으로(칸별 목록은 마우스를 올리면) */
+  function onRanks(m) {
+    LAST_RANKS = m && Array.isArray(m.us) && Array.isArray(m.them) ? { us: m.us.slice(0, 5), them: m.them.slice(0, 5) } : null;
+    render();
+    const rk = document.querySelector("#v-head .rank");
+    if (rk && LAST_RANKS) rk.title = "우리: " + rankText(LAST_RANKS.us) + "\n상대: " + rankText(LAST_RANKS.them);
+  }
+  function onHost(m) {
+    if (!m || typeof m !== "object") return;
+    if (m.type === "ranks") { onRanks(m); return; }
+    if (m.type === "env") { onEnv(m); return; }
+    if (m.type === "content") { const n = $("content-notice"); n.textContent = m.notice ? String(m.notice) : ""; n.hidden = !m.notice; return; }
+    if (m.type === "status") { hostStatus(String(m.text || "")); return; }
+    if (m.type === "chat") { onChat(m); return; }
+    if (m.type === "ko2zh") { onZh(m); return; }
+    if (m.type === "chat-reset") { chatLines.length = 0; zhLines.length = 0; renderChat(); renderZh(); return; }
+    if (m.type === "postgame") { onPostGame(m.data); return; }
+    if (m.type === "chat-status") { $("chat-status").textContent = String(m.text || ""); renderChat(); return; }
+    if (m.type !== "board") return;
+    let changed = false;
+    if (typeof m.draftId === "string" && m.draftId !== st.hostDraft) {
+      LAST_RANKS = null;
+      $("pg-box").hidden = true;
+      st.hostDraft = m.draftId; st.slots = emptySlots(); st.hist = []; st.unsure = []; st.hovers = []; st.own = {}; st.hoverFocus = null;
+      st.mapOwn = false; st.firstOwn = false; st.sel = null; st.detail = null; st.example = false; st.view = "draft"; st.mode = 1;
+      st.seats = []; st.meSeat = null; st.meOwn = false;
+      changed = true;
+    }
+    /* 우리 다섯 자리(화면 위 → 아래)의 픽 · 가픽 · 희망 역할과 내 자리 — 내 자리의 픽이 확정되면 조합 판정의 '내 영웅'으로 쓴다(직접 고른 뒤엔 그대로) */
+    const seats = (Array.isArray(m.seats) ? m.seats : []).slice(0, 5).map(function (s) {
+      const o = s && typeof s === "object" ? s : {};
+      return { hero: typeof o.hero === "string" && idxOf[o.hero] !== undefined ? o.hero : null, locked: !!o.locked,
+        wish: (Array.isArray(o.wish) ? o.wish : []).filter(function (w) { return typeof w === "string"; }).slice(0, 2) };
+    });
+    const meSeat = Number.isInteger(m.me) && m.me >= 0 && m.me < seats.length ? m.me : null;
+    if (meSeat !== st.meSeat || JSON.stringify(seats) !== JSON.stringify(st.seats || [])) { st.seats = seats; st.meSeat = meSeat; changed = true; }
+    const ms = mySeat();
+    if (ms && ms.locked && ms.hero && !st.meOwn && st.me !== ms.hero) { st.me = ms.hero; changed = true; }
+    if (typeof m.map === "string" && !st.mapOwn) {
+      const mi = D.maps.findIndex(function (x) { return x.en === m.map; });
+      if (mi >= 0 && mi !== st.map) { st.map = mi; changed = true; }
+    }
+    if ((m.first === "us" || m.first === "them") && !st.firstOwn && m.first !== st.first) { st.first = m.first; changed = true; }
+    const slots = m.slots && typeof m.slots === "object" ? m.slots : {};
+    for (const row of Object.keys(ROW_LEN)) {
+      const arr = Array.isArray(slots[row]) ? slots[row] : [];
+      for (let i = 0; i < ROW_LEN[row]; i++) {
+        if (st.own[row + ":" + i]) continue;
+        const v = slotValue(row, arr[i]);
+        if (st.slots[row][i] === v) continue;
+        if (v && v !== NOBAN && used().has(v)) continue;
+        st.slots[row][i] = v; changed = true;
+      }
+    }
+    const unsure = (Array.isArray(m.unsure) ? m.unsure : []).filter(function (k) { return typeof k === "string" && /^(us|them)(Ban|Pick):\d$/.test(k) && !st.own[k]; });
+    if (unsure.join() !== st.unsure.join()) { st.unsure = unsure; changed = true; }
+    const hv = (Array.isArray(m.hovers) ? m.hovers : []).filter(function (en) { return typeof en === "string" && idxOf[en] !== undefined; });
+    if (hv.join() !== st.hovers.join()) { st.hovers = hv; changed = true; }
+    if (!changed) return;
+    if (picksFull()) { if (st.view !== "verdict") { st.view = "verdict"; window.scrollTo(0, 0); } }
+    else if (st.view === "verdict") st.view = "draft";
+    commit();
+  }
+  if (HOST) HOST.addEventListener("message", function (e) { onHost(e.data); });
+
+  /* ── 옆 칸(건의함 · 내 계정 · ⓘ) — 밴픽 중엔 읽지 않는 것들이라 단추 뒤에 둔다 ── */
+  function openPanel(name) {
+    const d = $("drawer");
+    d.dataset.panel = name || "";
+    d.hidden = !name;
+    if (name === "fb") { const ta = D.public ? $("fb-text") : $("memo-text"); if (ta && finePointer) ta.focus({ preventScroll: true }); }
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("drawer").hidden) openPanel(null); });
+  /* 건의함 말풍선 — 창을 열 때마다 한 번, '다시 알리지 않기'를 고르면 그 뒤로는 안 띄운다 */
+  const LS_FBTIP = "bdt.fbtip.v1";
+  function showFbTip() {
+    if (lsGet(LS_FBTIP) === "off") return;
+    const tip = $("fb-tip"), btn = $("open-fb");
+    tip.hidden = false;
+    btn.classList.add("glow");
+    const br = btn.getBoundingClientRect(), tr = tip.getBoundingClientRect();
+    tip.style.setProperty("--tip-x", Math.max(12, Math.round(tr.right - (br.left + br.width / 2) - 7)) + "px");
+  }
+  function closeFbTip() {
+    if ($("fb-tip").hidden) return;
+    if ($("fb-tip-never").checked) lsSet(LS_FBTIP, "off");
+    $("fb-tip").hidden = true;
+    $("open-fb").classList.remove("glow");
+  }
+
+  /* ── 시작 ── */
+  function start(hotData) {
+    let ok = false;
+    if (hotData && hotData.st) ok = restore(hotData.st);
+    if (!ok) { const raw = lsGet(LS_STATE); try { ok = raw ? restore(JSON.parse(raw)) : false; } catch (e) { ok = false; } }
+    if (!ok) { if (HOST) st = fresh(); else loadExample(st); }
+    $("example").hidden = !!HOST;
+    renderFoot();
+    $("open-acct").hidden = !D.public;
+    setTheme(themeNow());
+    render();
+    showFbTip();
+    if (finePointer && !HOST && st.view !== "verdict") $("q").focus({ preventScroll: true });
+    initDb();
+    initSample();
+    hostPost({ type: "ready" });
+  }
+  const hot = window.claude && window.claude.hot;
+  if (hot && typeof hot.snapshot === "function") { try { hot.snapshot(function () { return { st: st }; }); } catch (e) { /* 미리보기 등 */ } }
+  if (hot && typeof hot.ready === "function") hot.ready(start); else start(hot && hot.data);
+})();
+</script>
