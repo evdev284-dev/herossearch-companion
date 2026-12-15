@@ -109,8 +109,11 @@ h3{margin:0;font-size:.8rem;color:var(--muted);font-weight:700;letter-spacing:.0
 .team-label{font-size:.85rem;font-weight:700;display:flex;gap:8px;align-items:baseline}
 .team.us .team-label{color:var(--us)}.team.them .team-label{color:var(--them)}
 .team-label small{font-weight:400;color:var(--muted)}
+.seatpick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:.76rem;color:var(--muted)}
+.seatpick .seg button{padding:2px 8px;font-size:.76rem}
 .slots{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .slots.bans::before{content:"밴";font-size:.7rem;color:var(--faint);margin-right:2px}
+html[lang="en"] .slots.bans::before{content:"Ban"}
 .slot{width:48px;height:48px;border-radius:9px;border:2px dashed var(--line);background:var(--card);padding:0;display:grid;place-items:center;color:var(--faint);font-size:.7rem;position:relative}
 .slots.bans .slot{width:36px;height:36px;border-radius:7px}
 .slot.filled{border-style:solid}
@@ -414,14 +417,23 @@ textarea{width:100%;min-height:72px;resize:vertical;background:var(--card);borde
 .vh .teams .lab{font-size:.8rem;font-weight:700;margin-right:4px}
 .vh .teams .pt{width:32px;height:32px;border-radius:6px}
 .vh .rank{grid-column:2/4;font-size:.85rem;color:var(--muted);margin:0}
+.vh .rank .rkl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px}
+.vh .rank .rkc{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.vh .rank .rkc .pt{width:22px;height:22px;border-radius:5px}
+.vh .rank .rkc.me{font-weight:700;color:var(--ink)}
 .vh .rank-ask{grid-column:2/4;font-size:.85rem;margin:0;padding:6px 10px;border-radius:6px;background:var(--chip);display:flex;gap:10px;align-items:center;justify-content:space-between}
 .vgrid{display:grid;gap:12px;align-items:start}
 @media (min-width:960px){.vgrid{grid-template-columns:1.1fr 1fr .95fr}}
 .vmid{display:grid;gap:12px}
 .vgrid h2{font-size:.95rem;margin:0}
-.dshape{display:flex;gap:3px}
-.dshape div{flex:1;text-align:center;font-size:.72rem;color:var(--muted)}
-.dshape b{display:block;height:22px;border-radius:4px;margin-bottom:2px}
+.dshape{display:flex;gap:3px;align-items:flex-end}
+.dshape div{flex:1;text-align:center;font-size:.72rem;color:var(--muted);line-height:1.25}
+.dshape b{display:block;border-radius:4px 4px 2px 2px;margin-bottom:3px;background:var(--faint);opacity:.55}
+.dshape .up b{background:var(--c-us);opacity:1}.dshape .down b{background:var(--c-them);opacity:1}
+.dshape em{display:block;font-style:normal;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.dshape .up em{color:var(--c-us);font-weight:700}.dshape .down em{color:var(--c-them);font-weight:700}
+.dshape-key{margin:0 0 4px;font-size:.72rem;color:var(--muted)}
+.dshape-key i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 3px 0 8px;vertical-align:-1px}
 .duel{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:.86rem;margin:0}
 .duel .r{color:var(--muted);font-size:.8rem}
 .duel .vs{display:flex;gap:4px;align-items:center}
@@ -430,6 +442,8 @@ textarea{width:100%;min-height:72px;resize:vertical;background:var(--card);borde
 .duel b{font-family:var(--mono);font-weight:400;text-align:right}
 .tal7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:.74rem;line-height:1.3}
 .tal7 div{background:var(--card);border-radius:6px;padding:4px 2px;overflow-wrap:anywhere}
+html[lang="en"] .tal7{grid-template-columns:repeat(4,minmax(0,1fr));font-size:.7rem}
+html[lang="en"] .tal7 div{overflow-wrap:break-word}
 .tal7 b{display:block;font-family:var(--mono);color:var(--muted);font-size:.7rem;font-weight:400}
 .tal-ic{display:block;width:34px;height:34px;margin:2px auto 3px;border-radius:6px;border:1px solid var(--line);background:url(talent-icons.webp) 0 0/1088px auto no-repeat}
 .mepairs{display:grid;gap:3px;font-size:.86rem;margin:0}
@@ -458,6 +472,10 @@ textarea{width:100%;min-height:72px;resize:vertical;background:var(--card);borde
 .cmp-p{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:.8rem;color:var(--muted)}
 .cmp-p b{font-family:var(--mono);font-size:1.3rem;color:var(--ink);font-variant-numeric:tabular-nums}
 .cmp-p .gbar{width:130px;align-self:center}
+.cmp-who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:6px 0 0;font-size:.78rem;color:var(--muted)}
+.cmp-who .pt{width:24px;height:24px;border-radius:6px}
+.cmp-who .hv{display:inline-flex;align-items:center;gap:3px;padding:1px 6px 1px 2px;border:1px dashed var(--line);border-radius:999px}
+.cmp-who .hv .pt{opacity:.6}
 .cmp-rows{display:grid;gap:5px}
 .cmp-row{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;padding:6px 9px;border-radius:9px;background:var(--card);border:1px solid var(--line)}
 .cmp-row.bad{border-color:var(--neg)}.cmp-row.need{border-color:var(--cw)}
@@ -474,106 +492,108 @@ textarea{width:100%;min-height:72px;resize:vertical;background:var(--card);borde
   <header class="topbar" id="topbar">
     <span class="turn" id="now-turn"></span><span class="ctx" id="now-ctx"></span>
     <span class="tb-grow"></span>
-    <span class="pnow">지금 우리 예상 승률 <b id="p-now">50.0%</b></span><span class="gbar tb-bar"><i id="p-bar" style="width:50%"></i></span>
+    <span class="pnow"><span data-en="Our expected win rate now">지금 우리 예상 승률</span> <b id="p-now">50.0%</b></span><span class="gbar tb-bar"><i id="p-bar" style="width:50%"></i></span>
     <span class="tb-btns">
-      <button type="button" class="btn fb-btn" id="open-fb">건의함</button>
-      <button type="button" class="btn" id="open-acct" hidden>내 계정</button>
+      <button type="button" class="btn fb-btn" id="open-fb" data-en="Feedback">건의함</button>
+      <button type="button" class="btn" id="open-acct" data-en="My account" hidden>내 계정</button>
+      <button type="button" class="btn" id="lang-btn" title="언어 · Language" aria-label="언어 · Language">KO</button>
       <button type="button" class="btn" id="theme-btn" title="화면 모드" aria-label="화면 모드">◐</button>
-      <button type="button" class="btn" id="open-info" title="이 숫자는 무엇인가" aria-label="이 숫자는 무엇인가">ⓘ</button>
+      <button type="button" class="btn" id="open-info" title="이 숫자는 무엇인가" aria-label="이 숫자는 무엇인가" data-en-title="What these numbers mean" data-en-label="What these numbers mean">ⓘ</button>
     </span>
-    <div class="fb-tip" id="fb-tip" role="dialog" aria-label="건의함 안내" hidden>
-      <p>불편한 점이 있으면 알려 주십시오.</p>
-      <label class="toggle" for="fb-tip-never"><input type="checkbox" id="fb-tip-never"> 다시 알리지 않기</label>
-      <div class="tools"><button type="button" class="btn primary" id="fb-tip-open">건의함 열기</button><button type="button" class="btn" id="fb-tip-close">닫기</button></div>
+    <div class="fb-tip" id="fb-tip" role="dialog" aria-label="건의함 안내" data-en-label="About feedback" hidden>
+      <p data-en="If something is inconvenient, please let us know.">불편한 점이 있으면 알려 주십시오.</p>
+      <label class="toggle" for="fb-tip-never"><input type="checkbox" id="fb-tip-never"> <span data-en="Do not show again">다시 알리지 않기</span></label>
+      <div class="tools"><button type="button" class="btn primary" id="fb-tip-open" data-en="Open feedback">건의함 열기</button><button type="button" class="btn" id="fb-tip-close" data-en="Close">닫기</button></div>
     </div>
   </header>
   <p class="card content-notice" id="content-notice" role="status" hidden></p>
-  <section class="card pg" id="pg-box" hidden aria-label="지난 판 평가" aria-live="polite"></section>
+  <section class="card pg" id="pg-box" hidden aria-label="지난 판 평가" data-en-label="Last game review" aria-live="polite"></section>
   <main class="main" id="draft-view">
     <div class="col" id="col-left">
-      <section class="card board" aria-label="밴픽 판">
+      <section class="card board" aria-label="밴픽 판" data-en-label="Draft board">
         <div class="card-head">
           <div class="controls">
-            <select id="map" aria-label="맵"></select>
-            <div class="seg" role="group" aria-label="선픽" id="first-wrap">
-              <button type="button" id="first-us" aria-pressed="true">우리 선픽</button>
-              <button type="button" id="first-them" aria-pressed="false">상대 선픽</button>
+            <select id="map" aria-label="맵" data-en-label="Map"></select>
+            <div class="seg" role="group" aria-label="선픽" data-en-label="First pick" id="first-wrap">
+              <button type="button" id="first-us" aria-pressed="true" data-en="We pick first">우리 선픽</button>
+              <button type="button" id="first-them" aria-pressed="false" data-en="Enemy picks first">상대 선픽</button>
             </div>
           </div>
-          <span class="badge" id="example-badge" hidden>예시 판 — 초기화하고 실제 밴픽을 넣으십시오</span><span class="badge live" id="host-badge" role="status" hidden></span></div>
+          <span class="badge" id="example-badge" data-en="Example board — reset it and enter the real draft" hidden>예시 판 — 초기화하고 실제 밴픽을 넣으십시오</span><span class="badge live" id="host-badge" role="status" hidden></span></div>
         <div class="reader" id="reader" hidden>
           <div class="reader-row">
             <img class="thumb" id="read-thumb" alt="붙여넣은 밴픽 화면" hidden>
-            <span class="hint">밴픽 화면 스크린샷을 Ctrl+V로 붙여넣거나 이 판에 끌어다 놓으면 칸을 읽어 채웁니다.</span>
+            <span class="hint" data-en="Paste a screenshot of the draft screen with Ctrl+V, or drop it on this board, and the slots are read and filled in.">밴픽 화면 스크린샷을 Ctrl+V로 붙여넣거나 이 판에 끌어다 놓으면 칸을 읽어 채웁니다.</span>
             <div class="reader-ctl">
-              <label class="btn" for="read-file">이미지 고르기</label><input type="file" id="read-file" class="sr" accept="image/png,image/jpeg,image/webp,image/gif">
-              <div class="seg" role="group" aria-label="읽기 방식"><button type="button" id="tier-quick" aria-pressed="false">빠르게</button><button type="button" id="tier-default" aria-pressed="true">정확하게</button></div>
-              <button type="button" class="btn" id="read-stop" hidden>멈춤</button>
-              <button type="button" class="btn" id="read-again" hidden>다시 읽기</button>
+              <label class="btn" for="read-file" data-en="Choose image">이미지 고르기</label><input type="file" id="read-file" class="sr" accept="image/png,image/jpeg,image/webp,image/gif">
+              <div class="seg" role="group" aria-label="읽기 방식" data-en-label="Reading mode"><button type="button" id="tier-quick" aria-pressed="false" data-en="Fast">빠르게</button><button type="button" id="tier-default" aria-pressed="true" data-en="Accurate">정확하게</button></div>
+              <button type="button" class="btn" id="read-stop" data-en="Stop" hidden>멈춤</button>
+              <button type="button" class="btn" id="read-again" data-en="Read again" hidden>다시 읽기</button>
             </div>
           </div>
           <p class="note" id="read-status" role="status" aria-live="polite"></p>
         </div>
         <p class="note" id="reader-off" hidden></p>
         <div class="teams">
-          <div class="team us"><div class="team-label">우리 <small id="us-sub"></small></div>
+          <div class="team us"><div class="team-label"><span data-en="Ours">우리</span> <small id="us-sub"></small></div>
+            <div class="seatpick" id="seat-pick" hidden><span data-en="My seat (from the top of the game screen)">내 자리(게임 화면 위에서부터)</span><div class="seg" role="group" aria-label="내 자리" data-en-label="My seat" id="seat-seg"></div><span id="seat-note"></span></div>
             <div class="slots picks" id="row-usPick"></div><div class="slots bans" id="row-usBan"></div></div>
-          <div class="team them" id="team-them"><div class="team-label">상대 <small id="them-sub"></small></div>
+          <div class="team them" id="team-them"><div class="team-label"><span data-en="Enemy">상대</span> <small id="them-sub"></small></div>
             <div class="slots picks" id="row-themPick"></div><div class="slots bans" id="row-themBan"></div></div>
         </div>
         <div class="tools">
-          <button type="button" class="btn" id="open-picker" aria-expanded="false" aria-controls="picker-box">직접 고치기</button>
-          <button type="button" class="btn" id="undo">되돌리기</button>
-          <button type="button" class="btn" id="example">예시 판</button>
-          <button type="button" class="btn warn" id="reset">초기화</button>
-          <button type="button" class="btn primary" id="to-verdict" hidden>조합 판정 보기</button>
+          <button type="button" class="btn" id="open-picker" aria-expanded="false" aria-controls="picker-box" data-en="Edit manually">직접 고치기</button>
+          <button type="button" class="btn" id="undo" data-en="Undo">되돌리기</button>
+          <button type="button" class="btn" id="example" data-en="Example">예시 판</button>
+          <button type="button" class="btn warn" id="reset" data-en="Reset">초기화</button>
+          <button type="button" class="btn primary" id="to-verdict" data-en="See the draft verdict" hidden>조합 판정 보기</button>
         </div>
       </section>
 
-    <section class="card chat" id="chat-box" hidden aria-label="채팅 번역" aria-live="polite">
-      <div class="card-head"><h2>채팅 번역 <small id="chat-status"></small></h2></div>
+    <section class="card chat" id="chat-box" hidden aria-label="채팅 번역" data-en-label="Chat translation" aria-live="polite">
+      <div class="card-head"><h2><span data-en="Chat translation">채팅 번역</span> <small id="chat-status"></small></h2></div>
       <ol class="chat-list" id="chat-list"></ol>
-      <div class="ko2zh"><input id="ko-in" type="text" maxlength="200" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="한국어로 적고 Enter — 중국어로 옮겨 복사합니다" aria-label="중국어로 옮길 한국어"><button type="button" class="btn" id="ko-send">중국어로</button></div>
+      <div class="ko2zh"><input id="ko-in" type="text" maxlength="200" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="한국어로 적고 Enter — 중국어로 옮겨 복사합니다" aria-label="중국어로 옮길 한국어" data-en-ph="Type in Korean and press Enter — it is translated to Chinese for copying" data-en-label="Korean text to translate to Chinese"><button type="button" class="btn" id="ko-send" data-en="To Chinese">중국어로</button></div>
       <ol class="zh-list" id="zh-list" aria-live="polite"></ol>
     </section>
       <details class="card comp" id="comp-box" open hidden>
-        <summary>조합 과부족 <small id="comp-sub"></small></summary>
+        <summary><span data-en="Team balance">조합 과부족</span> <small id="comp-sub"></small></summary>
         <div id="comp-body"></div>
       </details>
 
-      <section class="card picker drawer" id="picker-box" hidden role="dialog" aria-label="직접 고치기">
-        <div class="card-head"><h2>직접 고치기 <small>영웅 검색 · 고르기 · 내 풀</small></h2><button type="button" class="btn" id="picker-close">닫기</button></div>
+      <section class="card picker drawer" id="picker-box" hidden role="dialog" aria-label="직접 고치기" data-en-label="Edit manually">
+        <div class="card-head"><h2 data-en="Edit manually &lt;small&gt;search · pick · my pool&lt;/small&gt;">직접 고치기 <small>영웅 검색 · 고르기 · 내 풀</small></h2><button type="button" class="btn" id="picker-close" data-en="Close">닫기</button></div>
         <div class="ib" role="search">
           <div class="ib-top">
             <span class="ib-target" id="ib-target">지금 칸</span>
-            <input id="q" type="search" placeholder="영웅 검색 — 이름 · 초성(ㄹㄱㄹ) · 영문" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="영웅 검색">
+            <input id="q" type="search" placeholder="영웅 검색 — 이름 · 초성(ㄹㄱㄹ) · 영문" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="영웅 검색" data-en-ph="Search heroes — English or Korean name" data-en-label="Search heroes">
           </div>
           <div class="ib-matches" id="matches"></div>
         </div>
-        <div class="card-head"><label class="toggle" for="pool-edit"><input type="checkbox" id="pool-edit"> 내 풀 고치기</label></div>
-        <div class="chips" id="picker-role" role="group" aria-label="역할로 거르기"></div>
+        <div class="card-head"><label class="toggle" for="pool-edit"><input type="checkbox" id="pool-edit"> <span data-en="Edit my pool">내 풀 고치기</span></label></div>
+        <div class="chips" id="picker-role" role="group" aria-label="역할로 거르기" data-en-label="Filter by role"></div>
         <div class="hero-grid" id="hero-grid"></div>
         <p class="note" id="picker-note"></p>
       </section>
     </div>
 
     <div class="col">
-      <section class="card now" aria-label="지금 상황과 추천" aria-live="polite">
+      <section class="card now" aria-label="지금 상황과 추천" data-en-label="Current state and recommendation" aria-live="polite">
         <div class="sum" id="now-sum"></div>
         <div class="hcheck" id="hcheck" hidden></div>
         <div class="rec" id="rec" hidden></div>
         <div class="tools">
-          <div class="seg" role="group" aria-label="추천 대상" id="side-wrap">
-            <button type="button" id="side-auto" aria-pressed="true">칸 따라</button>
-            <button type="button" id="side-us" aria-pressed="false">우리 픽</button>
-            <button type="button" id="side-them" aria-pressed="false">상대에게 좋은</button>
+          <div class="seg" role="group" aria-label="추천 대상" data-en-label="Recommend for" id="side-wrap">
+            <button type="button" id="side-auto" aria-pressed="true" data-en="Follow the slot">칸 따라</button>
+            <button type="button" id="side-us" aria-pressed="false" data-en="Our pick">우리 픽</button>
+            <button type="button" id="side-them" aria-pressed="false" data-en="Good for the enemy">상대에게 좋은</button>
           </div>
-          <label class="toggle" for="pool-only" id="pool-only-wrap"><input type="checkbox" id="pool-only"> 내 풀만</label>
+          <label class="toggle" for="pool-only" id="pool-only-wrap"><input type="checkbox" id="pool-only"> <span data-en="My pool only">내 풀만</span></label>
         </div>
       </section>
 
       <details class="card recs" id="table-box">
-        <summary>역할별 전체 표 <small>역할마다 상위 5명</small></summary>
+        <summary data-en="Full table by role &lt;small&gt;top 5 per role&lt;/small&gt;">역할별 전체 표 <small>역할마다 상위 5명</small></summary>
         <p class="callout" id="rec-callout"></p>
         <div class="tablewrap"><table class="rtable" id="rtable"></table></div>
         <div class="detail" id="detail" hidden></div>
@@ -585,7 +605,7 @@ textarea{width:100%;min-height:72px;resize:vertical;background:var(--card);borde
 
   <section class="verdict" id="verdict-view" hidden aria-labelledby="verdict-h">
     <div class="card">
-      <div class="vh-top"><h2 id="verdict-h">조합 판정</h2><button type="button" class="btn" id="back">밴픽으로 돌아가기</button></div>
+      <div class="vh-top"><h2 id="verdict-h" data-en="Draft verdict">조합 판정</h2><button type="button" class="btn" id="back" data-en="Back to the draft">밴픽으로 돌아가기</button></div>
       <div class="vh" id="v-head"></div>
     </div>
     <div class="vgrid">
@@ -597,48 +617,48 @@ textarea{width:100%;min-height:72px;resize:vertical;background:var(--card);borde
   </section>
 
   <aside class="drawer" id="drawer" data-panel="" hidden>
-    <button type="button" class="btn drawer-x" id="drawer-x">닫기</button>
+    <button type="button" class="btn drawer-x" id="drawer-x" data-en="Close">닫기</button>
       <section class="card acct" id="acct-box" data-for="acct" aria-labelledby="acct-h" hidden>
-        <div class="card-head"><h2 id="acct-h">내 계정</h2></div>
+        <div class="card-head"><h2 id="acct-h" data-en="My account">내 계정</h2></div>
         <div id="acct-pick">
-          <p class="note">게임 닉네임으로 사이트에 올라온 내 전적을 찾습니다. 고르면 내 영웅과 성적이 추천에 쓰입니다.</p>
-          <div class="tools"><input id="acct-q" type="search" maxlength="32" autocomplete="off" spellcheck="false" placeholder="게임 닉네임" aria-label="게임 닉네임"><button type="button" class="btn" id="acct-search">찾기</button></div>
+          <p class="note" data-en="Finds your record on the site by your in-game name. Once you pick your account, your heroes and results are used in the recommendations.">게임 닉네임으로 사이트에 올라온 내 전적을 찾습니다. 고르면 내 영웅과 성적이 추천에 쓰입니다.</p>
+          <div class="tools"><input id="acct-q" type="search" maxlength="32" autocomplete="off" spellcheck="false" placeholder="게임 닉네임" aria-label="게임 닉네임" data-en-ph="In-game name" data-en-label="In-game name"><button type="button" class="btn" id="acct-search" data-en="Search">찾기</button></div>
           <ol class="acct-list" id="acct-results" aria-live="polite"></ol>
         </div>
         <div id="acct-on" hidden>
           <p class="acct-me"><b id="acct-name"></b> <span class="note" id="acct-sum"></span></p>
           <h3 class="note" id="acct-pool-h"></h3>
           <div class="acct-pool" id="acct-pool"></div>
-          <div class="tools"><button type="button" class="btn" id="pool-edit-acct">내 풀 고치기</button></div>
-          <div class="tools"><button type="button" class="btn" id="acct-reload">다시 불러오기</button><button type="button" class="btn" id="acct-change">다른 계정</button><a class="linkbtn" id="acct-site" target="_blank" rel="noopener">사이트에서 내 플레이 열기</a></div>
+          <div class="tools"><button type="button" class="btn" id="pool-edit-acct" data-en="Edit my pool">내 풀 고치기</button></div>
+          <div class="tools"><button type="button" class="btn" id="acct-reload" data-en="Reload">다시 불러오기</button><button type="button" class="btn" id="acct-change" data-en="Another account">다른 계정</button><a class="linkbtn" id="acct-site" target="_blank" rel="noopener" data-en="Open My Play on the site">사이트에서 내 플레이 열기</a></div>
         </div>
         <p class="note" id="acct-status" role="status"></p>
-        <p class="note acct-rank" id="acct-rank" hidden><span id="acct-rank-text"></span> <button type="button" class="linkbtn" id="rank-consent-acct">설정…</button></p>
-        <p class="note acct-up" id="acct-up" hidden><span id="acct-up-text"></span> <a class="linkbtn" id="acct-up-dl" href="https://hots.herossearch.com/uploader/download" target="_blank" rel="noopener">업로더 받기</a></p>
+        <p class="note acct-rank" id="acct-rank" hidden><span id="acct-rank-text"></span> <button type="button" class="linkbtn" id="rank-consent-acct" data-en="Settings…">설정…</button></p>
+        <p class="note acct-up" id="acct-up" hidden><span id="acct-up-text"></span> <a class="linkbtn" id="acct-up-dl" href="https://hots.herossearch.com/uploader/download" target="_blank" rel="noopener" data-en="Get the uploader">업로더 받기</a></p>
       </section>
       <section class="card fb" id="fb-box" data-for="fb" aria-labelledby="fb-h" hidden>
-        <div class="card-head"><h2 id="fb-h">건의함</h2><button type="button" class="linkbtn" id="fb-inbox-btn">답변 확인</button></div>
-        <p class="note">불편한 점이나 이상한 추천을 보내 주십시오. 운영자가 읽고 답변합니다(사이트 건의함과 같은 곳으로 갑니다).</p>
-        <label for="fb-text" class="note">내용</label>
-        <textarea id="fb-text" maxlength="1500" placeholder="예: 3픽 차례에 치유사를 추천하지 않았습니다"></textarea>
-        <label class="toggle" for="fb-attach"><input type="checkbox" id="fb-attach"> 지금 판 상태(맵 · 밴 · 픽 · 추천 위쪽)를 함께 보내기</label>
+        <div class="card-head"><h2 id="fb-h" data-en="Feedback">건의함</h2><button type="button" class="linkbtn" id="fb-inbox-btn" data-en="Check replies">답변 확인</button></div>
+        <p class="note" data-en="Send anything inconvenient or any odd recommendation. The operator reads and replies (it goes to the same place as the site feedback box).">불편한 점이나 이상한 추천을 보내 주십시오. 운영자가 읽고 답변합니다(사이트 건의함과 같은 곳으로 갑니다).</p>
+        <label for="fb-text" class="note" data-en="Message">내용</label>
+        <textarea id="fb-text" maxlength="1500" placeholder="예: 3픽 차례에 치유사를 추천하지 않았습니다" data-en-ph="e.g. No healer was recommended on our third pick"></textarea>
+        <label class="toggle" for="fb-attach"><input type="checkbox" id="fb-attach"> <span data-en="Attach the current board (map · bans · picks · top recommendations)">지금 판 상태(맵 · 밴 · 픽 · 추천 위쪽)를 함께 보내기</span></label>
         <pre class="fb-preview" id="fb-preview" hidden></pre>
-        <div class="tools"><button type="button" class="btn primary" id="fb-send">보내기</button><span class="note" id="fb-status" role="status"></span></div>
+        <div class="tools"><button type="button" class="btn primary" id="fb-send" data-en="Send">보내기</button><span class="note" id="fb-status" role="status"></span></div>
         <ol class="memo-list" id="fb-inbox" hidden></ol>
       </section>
       <section class="card memo" data-for="fb" aria-labelledby="memo-h">
-        <div class="card-head"><h2 id="memo-h">사용 메모</h2></div>
-        <p class="note">쓰면서 불편했던 점이나 이상한 추천을 적어 주십시오. 지금 판 상태(맵 · 모드 · 밴 · 픽 · 추천 표 위쪽)를 함께 저장해 다음 개선에 씁니다.</p>
+        <div class="card-head"><h2 id="memo-h" data-en="Notes">사용 메모</h2></div>
+        <p class="note" data-en="Write down anything inconvenient or any odd recommendation. The current board (map · mode · bans · picks · top of the table) is saved with it and used for the next improvements.">쓰면서 불편했던 점이나 이상한 추천을 적어 주십시오. 지금 판 상태(맵 · 모드 · 밴 · 픽 · 추천 표 위쪽)를 함께 저장해 다음 개선에 씁니다.</p>
         <div id="memo-on" hidden>
-          <label for="memo-text" class="note">메모</label>
-          <textarea id="memo-text" placeholder="예: 3픽 차례에 치유사 열을 보려고 표를 옆으로 밀어야 했다"></textarea>
-          <div class="tools"><button type="button" class="btn primary" id="memo-save">판 상태와 함께 저장</button><span class="note" id="memo-status" role="status"></span></div>
+          <label for="memo-text" class="note" data-en="Note">메모</label>
+          <textarea id="memo-text" placeholder="예: 3픽 차례에 치유사 열을 보려고 표를 옆으로 밀어야 했다" data-en-ph="e.g. I had to scroll the table sideways to see the healer column on our third pick"></textarea>
+          <div class="tools"><button type="button" class="btn primary" id="memo-save" data-en="Save with the board">판 상태와 함께 저장</button><span class="note" id="memo-status" role="status"></span></div>
           <ol class="memo-list" id="memo-list"></ol>
         </div>
-        <p class="note" id="memo-off">메모 저장은 claude.ai에서 연 화면에서만 됩니다.</p>
+        <p class="note" id="memo-off" data-en="Notes can be saved only when this page is opened on claude.ai.">메모 저장은 claude.ai에서 연 화면에서만 됩니다.</p>
       </section>
     <footer class="card foot" data-for="info">
-      <p>예상 승률은 지난 판들로 배운 모형의 추정입니다. 추천대로 골라도 실제로 오르는 폭은 작습니다.</p>
+      <p data-en="The expected win rate is an estimate from a model trained on past games. Even if you follow the recommendation, the real gain is small.">예상 승률은 지난 판들로 배운 모형의 추정입니다. 추천대로 골라도 실제로 오르는 폭은 작습니다.</p>
       <p id="foot-data"></p>
     </footer>
   </aside>
@@ -769,6 +789,35 @@ function makeScorer(D) {
     for (const x of T) for (const e of O) he += D.he[x][role[e]];
     return { cnt: cnt, rc: rc, rcSum: rcSum, hr: hr, he: he, comp: rcSum + hr + he };
   }
+  /* 밴 값 — 팀 T(상대 O)가 avail에서 다음 ahead픽을 한 픽씩 가장 좋게 고른다고 볼 때, 영웅 h를 밴하면 T의 승률이 얼마나 내려가는가.
+     gain = (h를 꼭 넣은 최선의 T 승률) − (h 없이 고른 최선의 T 승률). 대신할 영웅이 있으면 작고(음수 = 넣는 쪽이 오히려 손해), 없으면 크다.
+     반환: { ahead, base: { p, picks }, val: { h: { gain, withP, withPicks, afterP, after } } } — 승률은 모두 T 쪽 값. */
+  function banValues(T, O, mp, mode, avail, heroes, ahead) {
+    const m = Math.max(0, Math.min(ahead, 5 - T.length));
+    const P = function (T2) { return sigmoid(logit(T2, O, mp, mode)); };
+    const complete = function (T0, steps, excl) {
+      const T2 = T0.slice();
+      for (let k = 0; k < steps && T2.length < 5; k++) {
+        let bh = -1, bp = -1;
+        for (const h of avail) {
+          if (h === excl || T2.indexOf(h) >= 0 || O.indexOf(h) >= 0) continue;
+          const q = P(T2.concat([h]));
+          if (q > bp) { bp = q; bh = h; }
+        }
+        if (bh < 0) break;
+        T2.push(bh);
+      }
+      return { p: P(T2), picks: T2.slice(T.length) };
+    };
+    const base = complete(T, m, -1);
+    const val = {};
+    if (m > 0) for (const h of heroes.concat(base.picks)) {
+      if (val[h] || T.indexOf(h) >= 0 || O.indexOf(h) >= 0) continue;
+      const without = complete(T, m, h), withIt = complete(T.concat([h]), m - 1, -1);
+      val[h] = { gain: withIt.p - without.p, withP: withIt.p, withPicks: withIt.picks, afterP: without.p, after: without.picks };
+    }
+    return { ahead: m, base: base, val: val };
+  }
   function verdict(A, B, mp, mode) {
     const L = logit(A, B, mp, mode), p = sigmoid(L), slope = p * (1 - p) * 100;
     const sides = [[A, B], [B, A]].map(function (s) {
@@ -803,18 +852,20 @@ function makeScorer(D) {
     return { L: L, p: p, slope: slope, sides: sides, good: cnt.slice(0, 3), bad: cnt.slice(-3).reverse(), dur: dur };
   }
   return { nH: nH, nR: nR, role: role, sigmoid: sigmoid, rcntCols: rcntCols, compTerms: compTerms, pairC: pairC,
-           logit: logit, items: items, decompose: decompose, pick: pick, explain: explain, teamParts: teamParts, verdict: verdict };
+           logit: logit, items: items, decompose: decompose, pick: pick, explain: explain, teamParts: teamParts, verdict: verdict, banValues: banValues };
 }
 /* SCORE:END */
 
 /* COMP:BEGIN */
 /* 조합 과부족(건의 #25 · #26) — 우리 팀 영웅 값(리플레이 실측)을 여섯 축으로 묶어 문턱과 견준다. 값 · 문턱 = tools/comp_export.py.
-   라인 클리어 = 센 3명의 합 · 탱킹 = 센 2명의 합 · 지속 피해 · CC · 치유 = 팀 합 · 혼자 서기 = 혼자 몫이 문턱 이상인 영웅. */
+   라인 클리어 = 센 3명의 합 · 탱킹 = 센 2명의 합 · 지속 피해 · CC · 치유 = 팀 합 · 혼자 서기 = 혼자 몫이 문턱 이상인 영웅.
+   혼자 서기는 세 단계다: 문턱(soloMin) 이상 한 명 = 적정 · 문턱에는 못 미쳐도 가까운 영웅(문턱 − SOLO_NEAR 이상)이 있음 = 약함 · 그런 영웅도 없음 = 없음.
+   가까운 영웅만 있는 팀은 한 명 있는 팀보다 1%p쯤 낮고, 그런 영웅도 없는 팀은 3.4%p 낮다(2026-12-15, 100,089판 — 영웅 세기 · 상대를 뺀 뒤). */
 function makeComp(D) {
   "use strict";
   const C = D.comp;
   if (!C) return null;
-  const TH = C.th, FRONT = C.front, SOLO = TH.soloMin;
+  const TH = C.th, FRONT = C.front, SOLO = TH.soloMin, SOLO_NEAR = 0.1;
   const AXES = [
     { k: "wc", name: "라인 클리어", lo: TH.wc3[0], hi: TH.wc3[1], warnLo: true, warnHi: false },
     { k: "sus", name: "지속 피해", lo: TH.sus[0], hi: TH.sus[1], warnLo: true, warnHi: true },
@@ -837,7 +888,9 @@ function makeComp(D) {
       tankSecond: byTank.length > 1 ? hv(byTank[1], "tank") : 0, tankTop: byTank.slice(0, 2), tankRest: sum(top(T, "tank", 5).slice(2)),
       front: T.filter(isFront).length,
       solo: solos.length ? sum(solos.map(function (h) { return hv(h, "alone"); })) : (alone.length ? Math.max.apply(null, alone) : 0),
-      solos: solos, cc: sum(top(T, "cc", 5)), heal: sum(top(T, "heal", 5)) };
+      solos: solos, soloNear: T.filter(function (h) { return hv(h, "alone") < SOLO && hv(h, "alone") >= SOLO - SOLO_NEAR - 1e-9; })
+        .sort(function (a, b) { return hv(b, "alone") - hv(a, "alone"); }),
+      cc: sum(top(T, "cc", 5)), heal: sum(top(T, "heal", 5)) };
   }
   /* 육각형 반지름(0~1): 부족 문턱 = 0.5 · 과다 문턱(표시 상한) = 0.85 — 축마다 단위가 달라도 적정 구간이 같은 띠가 된다 */
   function radius(ax, v) {
@@ -853,7 +906,7 @@ function makeComp(D) {
     for (const x of lv) if (x !== null && x !== undefined) { n += 1; if (x > lv[mp]) above += 1; }
     return above < 5 ? "big" : above >= n - 5 ? "small" : "mid";
   }
-  /* 축 상태: ok · need(남은 픽에서 채울 것) · tight(남은 픽으로 빠듯함) · short(부족) · over(과다) · none(혼자 서는 영웅 없음)
+  /* 축 상태: ok · need(남은 픽에서 채울 것) · tight(남은 픽으로 빠듯함) · short(부족) · over(과다) · weak(혼자 서는 영웅은 없고 가까운 영웅만) · none(가까운 영웅도 없음)
      · nofront(전사 · 투사 없음) · ref(승률 차이가 확인되지 않은 참고 축) */
   function judge(m) {
     const out = {};
@@ -867,7 +920,7 @@ function makeComp(D) {
         else if (m.front === 0) code = m.rem ? "need" : "nofront";
       } else if (ax.k === "solo") {
         if (m.solos.length >= 2) code = "over";
-        else if (!m.solos.length) code = m.rem ? "need" : "none";
+        else if (!m.solos.length) code = m.soloNear.length ? "weak" : m.rem ? "need" : "none";
       } else if (ax.warnHi && v > ax.hi) code = "over";
       else if (v < ax.lo) { need = ax.lo - v; code = !m.rem ? "short" : need / m.rem > C.q3[ax.k] ? "tight" : "need"; }
       out[ax.k] = { code: code, v: v, need: need };
@@ -992,16 +1045,41 @@ function makeReader(D) {
   const H = D.heroes, nH = H.length;
   const idxOf = {};
   H.forEach(function (h, i) { idxOf[h.en] = i; });
+  /* 언어 — 사이트와 같은 저장 키. 고른 적이 없으면 한국어 Windows는 한국어, 그 밖은 영문으로 시작한다.
+     글자는 L(한글, 영문)으로 고른다. 바꾸면 화면을 다시 불러온다(시작할 때 만든 표 · 이름까지 한 번에 바뀌고, 프로그램은 ready를 받으면 판 상태를 다시 보낸다). */
+  const LS_LANG = "lang";
+  const LANG = (function () { const v = lsGet(LS_LANG); return v === "ko" || v === "en" ? v : /^ko\b/i.test(String(navigator.language || "ko")) ? "ko" : "en"; })();
+  const EN = LANG === "en";
+  function L(k, e) { return EN ? e : k; }
+  const LOCALE = EN ? "en-US" : "ko-KR";
+  const ROLE_EN = { "전사": "Tank", "투사": "Bruiser", "근접 암살자": "Melee Assassin", "원거리 암살자": "Ranged Assassin", "치유사": "Healer", "지원가": "Support" };
+  /* 역할 이름(자료의 한글 열쇠) → 화면 글자 */
+  function rl(r) { return EN ? (ROLE_EN[r] || r) : r; }
+  /* 한글 · 영문 이름을 함께 가진 자료 칸(맵 · 캠프 · 특성)의 화면 이름 */
+  function dn(o) { return EN && o.en ? o.en : o.ko; }
+  function mapNm(i) { return dn(D.maps[i === undefined ? st.map : i]); }
+  /* 마크업의 글자: data-en(안쪽 글) · data-en-title · data-en-ph · data-en-label — 영문일 때만 갈아 끼운다 */
+  function applyLang() {
+    document.documentElement.lang = LANG;
+    if (EN) document.title = "HotS Draft Helper";
+    $("lang-btn").textContent = EN ? "EN" : "KO";
+    if (!EN) return;
+    document.querySelectorAll("[data-en]").forEach(function (el) { el.innerHTML = el.dataset.en; });
+    document.querySelectorAll("[data-en-title]").forEach(function (el) { el.title = el.dataset.enTitle; });
+    document.querySelectorAll("[data-en-ph]").forEach(function (el) { el.placeholder = el.dataset.enPh; });
+    document.querySelectorAll("[data-en-label]").forEach(function (el) { el.setAttribute("aria-label", el.dataset.enLabel); });
+  }
+  function setLang(v) { lsSet(LS_LANG, v); window.location.reload(); }
   const ROLES6 = ["전사", "투사", "근접 암살자", "원거리 암살자", "치유사", "지원가"].filter(function (r) { return D.roles.indexOf(r) >= 0; });
   const HEAL = D.roles.indexOf("치유사");
-  const TERM_KO = { base: "기본 세기", synergy: "시너지", counter: "카운터", comp: "조합 구성" };
+  const TERM_KO = { base: L("기본 세기", "Base strength"), synergy: L("시너지", "Synergy"), counter: L("카운터", "Counter"), comp: L("조합 구성", "Team makeup") };
 
   /* 추천 표의 열 = 역할. 열은 여기 한 곳에서만 정한다 — label = 머리글, test = 그 열에 드는 영웅인가, score = 열 안 순위(큰 값이 위) */
-  const COLUMNS = ROLES6.map(function (r) { return { label: r, test: function (i) { return roleKo(i) === r; }, score: function (c) { return c.p; } }; });
+  const COLUMNS = ROLES6.map(function (r) { return { label: EN ? ({ "근접 암살자": "Melee", "원거리 암살자": "Ranged" }[r] || rl(r)) : r, test: function (i) { return roleKo(i) === r; }, score: function (c) { return c.p; } }; });
   const TABLE_ROWS = 5;
 
   const ROW_LEN = { usBan: 3, themBan: 3, usPick: 5, themPick: 5 };
-  const ROW_KO = { usBan: "우리 밴", themBan: "상대 밴", usPick: "우리 픽", themPick: "상대 픽" };
+  const ROW_KO = { usBan: L("우리 밴", "Our ban"), themBan: L("상대 밴", "Enemy ban"), usPick: L("우리 픽", "Our pick"), themPick: L("상대 픽", "Enemy pick") };
   const LS_STATE = "bdt.state.v2", LS_POOL = "bdt.pool.v1", LS_PG = "bdt.postgame.v1";
   const $ = function (id) { return document.getElementById(id); };
   const finePointer = !!(window.matchMedia && window.matchMedia("(pointer: fine)").matches);
@@ -1009,8 +1087,11 @@ function makeReader(D) {
   function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* 저장 못 해도 화면은 그대로 */ } }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function josa(w, a, b) { const c = w.charCodeAt(w.length - 1); if (c >= 0xAC00 && c <= 0xD7A3) return w + (((c - 0xAC00) % 28) ? a : b); return w + b; }
-  function ko(i) { return H[i].ko; }
+  /* 화면에 보일 영웅 이름 — 언어를 따른다 */
+  function ko(i) { return EN ? H[i].en : H[i].ko; }
+  /* 역할의 열쇠(자료의 한글 이름) — 견줄 때 쓴다. 화면에는 roleName */
   function roleKo(i) { return D.roles[H[i].role]; }
+  function roleName(i) { return rl(roleKo(i)); }
   function signed(x, d) { const v = Number(x.toFixed(d)); if (v === 0) return (0).toFixed(d); return (v > 0 ? "+" : "−") + Math.abs(v).toFixed(d); }
   function pct(p) { return (p * 100).toFixed(1) + "%"; }
   function pt(i, extra) { return '<span class="pt p' + i + (extra ? " " + extra : "") + '" aria-hidden="true"></span>'; }
@@ -1025,10 +1106,15 @@ function makeReader(D) {
   const NOBAN = "-";
   /* 밴픽 도우미 프로그램(BDraftCompanion) 창 안이면 그 프로그램이 화면을 읽어 판을 보낸다 */
   const HOST = (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") ? window.chrome.webview : null;
-  function slotValue(row, v) { return (v === NOBAN && row.endsWith("Ban")) || (typeof v === "string" && idxOf[v] !== undefined) ? v : null; }
+  /* 모형에 없는 영웅(초 · 갈)도 밴은 된다 — 밴 칸에서만 받아 칸을 채우고, 계산에는 넣지 않는다 */
+  const EXTRA_BAN = { "Cho": L("초", "Cho"), "Gall": L("갈", "Gall") };
+  function slotValue(row, v) {
+    if (row.endsWith("Ban") && (v === NOBAN || Object.prototype.hasOwnProperty.call(EXTRA_BAN, v))) return v;
+    return typeof v === "string" && idxOf[v] !== undefined ? v : null;
+  }
   function emptySlots() { return { usBan: [null, null, null], themBan: [null, null, null], usPick: [null, null, null, null, null], themPick: [null, null, null, null, null] }; }
   function fresh() { return { map: MAP_DEFAULT, mode: 1, first: "us", slots: emptySlots(), sel: null, hist: [], side: "auto", poolOnly: false, example: false, pickerRole: "", poolEdit: false, view: "draft", detail: null, unsure: [],
-    hovers: [], own: {}, hostDraft: null, mapOwn: false, firstOwn: false, hoverFocus: null, seats: [], meSeat: null, meOwn: false }; }
+    hovers: [], own: {}, hostDraft: null, mapOwn: false, firstOwn: false, hoverFocus: null, seats: [], meSeat: null, meOwn: false, seatOwn: null, hostMe: null }; }
   const EXAMPLE = { map: "Cursed Hollow", first: "us",
     usBan: ["Maiev", "Alexstrasza", "Blaze"], themBan: ["Malthael", "Abathur", "Hogger"],
     usPick: ["Uther", "Muradin", "Valla", null, null], themPick: ["Jaina", "Anub'arak", "Rehgar", "Thrall", null] };
@@ -1143,6 +1229,8 @@ function makeReader(D) {
     return i >= 0 ? { row: "usPick", i: i } : null;
   }
   function picksFull() { return ranked() && st.slots.usPick.every(Boolean) && st.slots.themPick.every(Boolean); }
+  /* 우리 픽은 끝났고 상대 픽만 남았다 — 우리가 고를 것도 밴할 것도 없는 구간 */
+  function waitingThem(t) { return ranked() && !!t && t.row === "themPick" && st.slots.usPick.every(Boolean); }
   function used() {
     const u = new Set();
     for (const row of Object.keys(ROW_LEN)) {
@@ -1154,7 +1242,7 @@ function makeReader(D) {
   function team(row) { const out = []; for (const en of st.slots[row]) if (en && idxOf[en] !== undefined) out.push(idxOf[en]); return out; }
   function sideFor(t) {
     if (!ranked()) return "us";
-    if (st.side === "us" || st.side === "them") return st.side;
+    if (st.side === "them" || (st.side === "us" && !waitingThem(t))) return st.side;
     return t && t.row !== "usPick" ? "them" : "us";
   }
 
@@ -1165,9 +1253,9 @@ function makeReader(D) {
   function place(en) {
     if (st.poolEdit) { if (pool.has(en)) pool.delete(en); else pool.add(en); savePool(); render(); return; }
     const t = activeSlot();
-    if (!t) { toast("빈 칸이 없습니다"); return; }
-    if (en === NOBAN) { if (!t.row.endsWith("Ban")) { toast("밴 칸에서만 고를 수 있습니다"); return; } }
-    else if (used().has(en)) { toast(ko(idxOf[en]) + " — 이미 판에 있습니다"); return; }
+    if (!t) { toast(L("빈 칸이 없습니다", "No empty slot")); return; }
+    if (en === NOBAN) { if (!t.row.endsWith("Ban")) { toast(L("밴 칸에서만 고를 수 있습니다", "Only available in a ban slot")); return; } }
+    else if (used().has(en)) { toast(ko(idxOf[en]) + L(" — 이미 판에 있습니다", " — already on the board")); return; }
     const wasFull = picksFull();
     st.hist.push({ row: t.row, i: t.i, prev: null });
     st.slots[t.row][t.i] = en;
@@ -1194,11 +1282,11 @@ function makeReader(D) {
   }
   function undo() {
     const h = st.hist.pop();
-    if (!h) { toast("되돌릴 것이 없습니다"); return; }
+    if (!h) { toast(L("되돌릴 것이 없습니다", "Nothing to undo")); return; }
     if (h.batch) {
       for (let k = h.batch.length - 1; k >= 0; k--) { const b = h.batch[k]; st.slots[b.row][b.i] = b.prev; }
       st.map = h.map; st.mode = h.mode; st.unsure = h.unsure;
-      toast("읽은 칸을 되돌렸습니다");
+      toast(L("읽은 칸을 되돌렸습니다", "The read slots were undone"));
     } else { st.slots[h.row][h.i] = h.prev; dropUnsure(h.row, h.i); markOwn(h.row, h.i); }
     st.sel = null; st.detail = null;
     if (st.view === "verdict" && !picksFull()) st.view = "draft";
@@ -1207,12 +1295,12 @@ function makeReader(D) {
   let resetArmed = null;
   function reset() {
     const b = $("reset");
-    if (!resetArmed) { b.textContent = "한 번 더 누르면 초기화"; resetArmed = setTimeout(function () { resetArmed = null; b.textContent = "초기화"; }, 3000); return; }
-    clearTimeout(resetArmed); resetArmed = null; b.textContent = "초기화";
+    if (!resetArmed) { b.textContent = L("한 번 더 누르면 초기화", "Press again to reset"); resetArmed = setTimeout(function () { resetArmed = null; b.textContent = L("초기화", "Reset"); }, 3000); return; }
+    clearTimeout(resetArmed); resetArmed = null; b.textContent = L("초기화", "Reset");
     st.slots = emptySlots(); st.hist = []; st.sel = null; st.detail = null; st.example = false; st.view = "draft"; st.unsure = [];
-    st.hovers = []; st.own = {}; st.mapOwn = false; st.firstOwn = false; st.hoverFocus = null; st.seats = []; st.meSeat = null; st.meOwn = false;
+    st.hovers = []; st.own = {}; st.mapOwn = false; st.firstOwn = false; st.hoverFocus = null; st.seats = []; st.meSeat = null; st.meOwn = false; st.seatOwn = null; st.hostMe = null;
     commit();
-    hostPost({ type: "ready" });
+    hostPost({ type: "ready", lang: LANG });
   }
 
   /* ── 검색 ── */
@@ -1245,6 +1333,13 @@ function makeReader(D) {
      내 가픽 = 누른 가픽(가픽 점검). 누른 게 없으면 내 자리의 가픽 — 내 자리는 밴픽 도우미 프로그램이 내 희망 역할 아이콘으로 알아본다
      (사용자 11-14 "진행하자": 리플레이로 확인한 19판 중 18판 맞음 · 1판은 같은 희망의 아군이 있어 정하지 않음).
      내 자리를 모르고 가픽이 남은 칸을 다 채웠으면 그중 내가 가장 많이 한 영웅으로 본다(추정). */
+  /* 내 자리 = 직접 정한 자리, 없으면 앱이 알아본 자리. 내 자리의 픽이 확정돼 있으면 조합 판정의 '내 영웅'으로 쓴다(직접 고른 뒤엔 그대로) */
+  function applySeat() {
+    const k = st.seatOwn !== null ? st.seatOwn : st.hostMe;
+    st.meSeat = k !== null && k !== undefined && st.seats && k < st.seats.length ? k : null;
+    const ms = mySeat();
+    if (ms && ms.locked && ms.hero && !st.meOwn) st.me = ms.hero;
+  }
   function mySeat() { return st.meSeat !== null && st.meSeat !== undefined && st.seats && st.seats[st.meSeat] ? st.seats[st.meSeat] : null; }
   function hoverSplit(A) {
     const hv = liveHovers(), seats = 5 - A.length, ms = mySeat();
@@ -1286,6 +1381,18 @@ function makeReader(D) {
       us: us, usAll: all, them: S.pick(B, A, mp, mode, avail),
       pNow: S.sigmoid(S.logit(A, B, mp, mode)) };
   }
+  /* 추천 밴의 순서 — 밴 값(S.banValues: 밴하면 상대의 다음 BAN_AHEAD픽 최선이 나빠지는 만큼)이 BAN_MIN 이상인 영웅을 큰 순으로 앞에 세운다.
+     치유사가 빈 팀의 치유사 한 명처럼 대신할 영웅이 있으면 값이 작다. flat = 그런 영웅이 없다 — 순서는 상대에게 좋은 순 그대로. 판마다 한 번만 계산해 r에 둔다. */
+  const BAN_AHEAD = 2, BAN_POOL = 10, BAN_MIN = 0.003;
+  function banOrder(r) {
+    if (r.ban) return r.ban;
+    const cands = r.them.candidates;
+    const bv = S.banValues(r.B, r.A, r.mp, r.mode, r.avail, cands.slice(0, BAN_POOL).map(function (c) { return c.hero; }), BAN_AHEAD);
+    const out = cands.map(function (c) { return bv.val[c.hero] ? Object.assign({}, c, bv.val[c.hero]) : Object.assign({}, c, { gain: null }); });
+    const win = out.filter(function (c) { return c.gain !== null && c.gain >= BAN_MIN; }).sort(function (x, y) { return y.gain - x.gain; });
+    r.ban = { list: win.length ? win.concat(out.filter(function (c) { return win.indexOf(c) < 0; })) : out, flat: !win.length, ahead: bv.ahead, threat: out[0] };
+    return r.ban;
+  }
   /* 추천 표 · 근거 칸이 보여 줄 우리 후보 — '내 풀만'을 켰을 때만 내 영웅으로 좁히고, 아니면 모든 영웅(내 영웅은 표시) */
   function usTable(r) { return st.poolOnly ? r.us : r.usAll; }
   function reasonsOf(c, maxPer) {
@@ -1300,10 +1407,18 @@ function makeReader(D) {
     }
     return out;
   }
+  const OUTCOME_EN = { "공성 피해": "siege damage", "구조물 피해": "structure damage", "캠프 점령": "camp captures", "처치 관여": "takedowns", "사망": "deaths",
+    "받은 피해": "damage taken", "치유": "healing", "경험치 기여": "XP contribution", "영웅 피해": "hero damage", "CC 시간": "CC time" };
+  /* foe = 맞은편 팀을 부르는 말(이미 화면 언어) — 없으면 '적' */
   function itemText(it, cand, withH, term, foe) {
     const o = D.outcomes[it.outcome];
-    const enemy = term === "counter" ? (foe || "적") + " " : "";
     const v = it.pct.replace(/^-/, "−") + "%";
+    if (EN) {
+      const oe = OUTCOME_EN[o] || o, who = term === "counter" && foe ? foe + " " + ko(withH) : ko(withH);
+      if (it.who === "candidate") return (term === "counter" ? "vs " + who : "with " + who) + ": " + ko(cand) + "'s " + oe + " " + v;
+      return "with " + ko(cand) + " picked: " + who + "'s " + oe + " " + v;
+    }
+    const enemy = term === "counter" ? (foe || "적") + " " : "";
     if (it.who === "candidate") return (term === "counter" ? enemy + ko(withH) + " 상대로" : josa(ko(withH), "과", "와") + " 함께면") + " " + ko(cand) + "의 " + o + " " + v;
     return josa(ko(cand), "이", "가") + " 오면 " + enemy + ko(withH) + "의 " + o + " " + v;
   }
@@ -1313,10 +1428,13 @@ function makeReader(D) {
     if (nonZero(it)) return itemText(it, cand, withH, term, foe);
     if (D.hpw) {  /* 쌍 값이 Heroes Profile 맞대결 표일 때 — 그 표의 승률을 그대로 보인다 */
       const w = (term === "counter" ? D.hpw.v : D.hpw.a)[cand][withH];
-      if (!w) return "Heroes Profile에 이 쌍의 기록이 없음";
+      if (!w) return L("Heroes Profile에 이 쌍의 기록이 없음", "No record of this pair on Heroes Profile");
+      if (EN) return term === "counter" ? ko(cand) + " win rate vs " + (foe ? foe + " " : "") + ko(withH) + " " + (w / 10).toFixed(1) + "% (Heroes Profile)"
+        : "win rate on the same team as " + ko(withH) + " " + (w / 10).toFixed(1) + "% (Heroes Profile)";
       return term === "counter" ? ko(cand) + "의 " + (foe ? foe + " " : "") + ko(withH) + " 상대 승률 " + (w / 10).toFixed(1) + "%(Heroes Profile)"
         : josa(ko(withH), "과", "와") + " 같은 팀일 때 승률 " + (w / 10).toFixed(1) + "%(Heroes Profile)";
     }
+    if (EN) return "pairing with " + (term === "counter" && foe ? foe + " " : "") + ko(withH) + " — little difference in per-minute stats";
     return (term === "counter" ? (foe || "적") + " " : "") + josa(ko(withH), "과", "와") + "의 짝 — 분당 기록으로는 차가 작음";
   }
   function mark(it) { return D.hpw ? "" : it && it.trusted ? "● " : "○ "; }
@@ -1328,8 +1446,8 @@ function makeReader(D) {
   function renderControls() {
     const sel = $("map");
     if (!sel.options.length) {
-      const order = D.maps.map(function (m, i) { return i; }).sort(function (a, b) { return D.maps[a].ko.localeCompare(D.maps[b].ko, "ko"); });
-      sel.innerHTML = order.map(function (i) { return '<option value="' + i + '">' + esc(D.maps[i].ko) + "</option>"; }).join("");
+      const order = D.maps.map(function (m, i) { return i; }).sort(function (a, b) { return mapNm(a).localeCompare(mapNm(b), LANG); });
+      sel.innerHTML = order.map(function (i) { return '<option value="' + i + '">' + esc(mapNm(i)) + "</option>"; }).join("");
     }
     sel.value = String(st.map);
     $("first-us").setAttribute("aria-pressed", String(st.first === "us"));
@@ -1350,25 +1468,37 @@ function makeReader(D) {
         const en = st.slots[row][i];
         /* 우리 가픽은 우리 픽 빈칸에 앞에서부터 흐리게(게임 화면처럼) — 칸을 누르면 가픽 점검(조합에서 바꾸면 좋은 영웅)을 연다 */
         const hov = !en && row === "usPick" && hk < hv.length ? hv[hk++] : null;
-        const nb = en === NOBAN;
+        const xb = en && EXTRA_BAN[en] ? EXTRA_BAN[en] : null;
+        const nb = en === NOBAN || !!xb;
         const isA = t && t.row === row && t.i === i;
         const isU = !!en && st.unsure.indexOf(row + ":" + i) >= 0;
         /* 내 자리(희망 역할 아이콘으로 알아본 자리)의 픽 · 가픽에 '나' 표시 */
         const isMe = row === "usPick" && !!ms && !!ms.hero && (ms.locked ? en === ms.hero : hov === ms.hero);
-        const name = en ? (nb ? "밴 없음" : ko(idxOf[en])) : "";
-        const label = ROW_KO[row] + " " + (i + 1) + "번 칸" + (en ? ": " + name + (isU ? "(읽기가 확실하지 않음)" : "") + (isMe ? "(내 자리)" : "") + " — 누르면 비움" : isA ? ": 지금 채울 칸" : ": 비어 있음");
-        const lab = hov ? label + " · " + (isMe ? "내 " : "") + "가픽 " + ko(idxOf[hov]) + " — 누르면 바꾸면 좋은 영웅을 봅니다" : label;
-        const meTag = isMe ? '<span class="me" aria-hidden="true">나</span>' : "";
+        const name = en ? (xb ? xb : nb ? L("밴 없음", "No ban") : ko(idxOf[en])) : "";
+        const label = L(ROW_KO[row] + " " + (i + 1) + "번 칸" + (en ? ": " + name + (isU ? "(읽기가 확실하지 않음)" : "") + (isMe ? "(내 자리)" : "") + " — 누르면 비움" : isA ? ": 지금 채울 칸" : ": 비어 있음"),
+          ROW_KO[row] + " slot " + (i + 1) + (en ? ": " + name + (isU ? " (not sure of the reading)" : "") + (isMe ? " (my seat)" : "") + " — press to clear" : isA ? ": the slot to fill now" : ": empty"));
+        const lab = hov ? L(label + " · " + (isMe ? "내 " : "") + "가픽 " + ko(idxOf[hov]) + " — 누르면 바꾸면 좋은 영웅을 봅니다",
+          label + " · " + (isMe ? "my " : "") + "hover " + ko(idxOf[hov]) + " — press to see better swaps") : label;
+        const meTag = isMe ? '<span class="me" aria-hidden="true">' + L("나", "Me") + "</span>" : "";
         html += '<button type="button" class="slot' + (en ? " filled" : "") + (nb ? " noban" : "") + (hov ? " hover" : "") + (isA ? " active" : "") + (isU ? " unsure" : "") + '" data-row="' + row + '" data-i="' + i +
           (hov ? '" data-hover="' + esc(hov) + '" aria-pressed="' + String(st.hoverFocus === hov) : "") +
           '" aria-label="' + esc(lab) + '" title="' + esc(lab) + '"' + (isA ? ' aria-current="true"' : "") + ">" +
-          (nb ? "밴<br>없음" : en ? pt(idxOf[en]) + '<span class="x">' + esc(name) + "</span>" + (isU ? '<span class="q" aria-hidden="true">?</span>' : "") + meTag
-            : hov ? pt(idxOf[hov]) + meTag : (isA ? "지금" : (row.endsWith("Ban") ? "밴" : i + 1))) + "</button>";
+          (xb ? esc(xb) + L("<br>밴", "<br>ban") : nb ? L("밴<br>없음", "No<br>ban") : en ? pt(idxOf[en]) + '<span class="x">' + esc(name) + "</span>" + (isU ? '<span class="q" aria-hidden="true">?</span>' : "") + meTag
+            : hov ? pt(idxOf[hov]) + meTag : (isA ? L("지금", "Now") : (row.endsWith("Ban") ? L("밴", "Ban") : i + 1))) + "</button>";
       }
       el.innerHTML = html;
     }
-    $("us-sub").textContent = ranked() ? (st.first === "us" ? "선픽" : "후픽") : "빠른 대전은 우리 픽 칸만 씁니다";
-    $("them-sub").textContent = ranked() ? (st.first === "them" ? "선픽" : "후픽") : "";
+    $("us-sub").textContent = ranked() ? (st.first === "us" ? L("선픽", "first pick") : L("후픽", "second pick")) : L("빠른 대전은 우리 픽 칸만 씁니다", "Quick Match uses only our pick slots");
+    /* 내 자리 — 앱이 희망 역할 아이콘으로 알아보지만 못 알아보거나 틀릴 수 있어 직접 정할 수 있게 한다(직접 정한 자리는 그 판 동안 유지) */
+    const sp = $("seat-pick");
+    sp.hidden = !(HOST && st.hostDraft && st.view === "draft");
+    if (!sp.hidden) {
+      let seg = '<button type="button" data-seat="auto" aria-pressed="' + (st.seatOwn === null) + '">' + L("자동", "Auto") + "</button>";
+      for (let k = 0; k < 5; k++) seg += '<button type="button" data-seat="' + k + '" aria-pressed="' + (st.seatOwn === k) + '">' + (k + 1) + "</button>";
+      $("seat-seg").innerHTML = seg;
+      $("seat-note").textContent = st.seatOwn !== null ? L("직접 정함", "set by hand") : st.hostMe !== null ? L("자동 " + (st.hostMe + 1) + "번째", "auto: seat " + (st.hostMe + 1)) : L("자동으로 아직 못 찾음", "not found automatically yet");
+    }
+    $("them-sub").textContent = ranked() ? (st.first === "them" ? L("선픽", "first pick") : L("후픽", "second pick")) : "";
     $("to-verdict").hidden = !picksFull();
   }
   function renderGauge(r) {
@@ -1377,7 +1507,7 @@ function makeReader(D) {
   }
 
   /* ── 그리기: 지금 상황 · 추천 한 명 ── */
-  function nameList(T) { return T.length ? T.map(ko).join(" · ") : "아직 없음"; }
+  function nameList(T) { return T.length ? T.map(ko).join(" · ") : L("아직 없음", "none yet"); }
   function missingRoles(T) {
     return ROLES6.filter(function (rn) {
       const ri = D.roles.indexOf(rn), need = D.roleBase[ri] || 0;
@@ -1391,25 +1521,26 @@ function makeReader(D) {
   }
   /* 추천 이유 — 후보 c를 넣을 때 그 팀 승률이 바뀌는 몫(%p) 가운데 큰 것부터. 반환: 좋은 쪽 최대 4줄 + 나쁜 쪽 최대 1줄 */
   function whyLines(c, usSide, allies) {
-    const foe = usSide ? "적" : "우리";
+    const foe = usSide ? L("적", "enemy") : L("우리", "our");
     const good = [], bad = [];
     const base = c.terms.base.pp;
-    if (base >= 0.3) good.push({ pp: base, k: D.maps[st.map].ko + " 등급전에서 원래 센 영웅" });
-    else if (base <= -0.3) bad.push({ pp: base, k: D.maps[st.map].ko + " 등급전에서 원래 약한 영웅" });
+    if (base >= 0.3) good.push({ pp: base, k: L(D.maps[st.map].ko + " 등급전에서 원래 센 영웅", "Strong hero on " + mapNm() + " in Storm League") });
+    else if (base <= -0.3) bad.push({ pp: base, k: L(D.maps[st.map].ko + " 등급전에서 원래 약한 영웅", "Weak hero on " + mapNm() + " in Storm League") });
     for (const term of ["synergy", "counter"]) {
       for (const d of c.detail[term]) {
         if (Math.abs(d.pp) < 0.2) continue;
         const it = d.items.length ? lead(d.items)[0] : null;
         const s = it || D.hpw ? mark(it) + reasonBody(it, c.hero, d.with, term, foe) : "";
-        const k = term === "synergy" ? josa(ko(d.with), "과", "와") + (d.pp > 0 ? " 잘 맞음" : " 안 맞음")
+        const k = EN ? (term === "synergy" ? (d.pp > 0 ? "Works well with " : "Works poorly with ") + ko(d.with) : (d.pp > 0 ? "Strong vs " : "Weak vs ") + foe + " " + ko(d.with))
+          : term === "synergy" ? josa(ko(d.with), "과", "와") + (d.pp > 0 ? " 잘 맞음" : " 안 맞음")
           : foe + " " + ko(d.with) + " 상대로 " + (d.pp > 0 ? "강함" : "약함");
         (d.pp > 0 ? good : bad).push({ pp: d.pp, k: k, s: s });
       }
     }
     const comp = c.terms.comp.pp;
-    if (comp >= 0.3) good.push({ pp: comp, k: missingRoles(allies).indexOf(roleKo(c.hero)) >= 0 ? "비어 있는 " + roleKo(c.hero) + " 자리를 채움" : "역할 구성이 좋아짐" });
-    else if (comp <= -0.3) bad.push({ pp: comp, k: secondHealer(c, allies) ? "치유사가 이미 있어 두 번째 치유사로 깎임"
-      : allies.some(function (a) { return H[a].role === H[c.hero].role; }) ? roleKo(c.hero) + " 역할이 겹쳐 깎임" : "지금 아군 · 상대 역할 구성과는 덜 맞음" });
+    if (comp >= 0.3) good.push({ pp: comp, k: missingRoles(allies).indexOf(roleKo(c.hero)) >= 0 ? L("비어 있는 " + roleKo(c.hero) + " 자리를 채움", "Fills the missing " + roleName(c.hero) + " role") : L("역할 구성이 좋아짐", "Improves the role makeup") });
+    else if (comp <= -0.3) bad.push({ pp: comp, k: secondHealer(c, allies) ? L("치유사가 이미 있어 두 번째 치유사로 깎임", "Penalized as a second Healer — the team already has one")
+      : allies.some(function (a) { return H[a].role === H[c.hero].role; }) ? L(roleKo(c.hero) + " 역할이 겹쳐 깎임", "Penalized for a duplicate " + roleName(c.hero)) : L("지금 아군 · 상대 역할 구성과는 덜 맞음", "Fits the current ally and enemy roles less well") });
     good.sort(function (a, b) { return b.pp - a.pp; });
     bad.sort(function (a, b) { return a.pp - b.pp; });
     return good.slice(0, 3).concat(bad.slice(0, 1).map(function (x) { return Object.assign({ warn: true }, x); }));
@@ -1419,24 +1550,37 @@ function makeReader(D) {
     const turn = $("now-turn");
     if (t) {
       const n = stepNo(t);
-      turn.textContent = (t.row.startsWith("us") ? "우리 " : "상대 ") + (t.row.endsWith("Ban") ? "밴" : "픽") + " 차례" + (n ? " · " + n + "/" + D.order.length : "");
+      turn.textContent = L((t.row.startsWith("us") ? "우리 " : "상대 ") + (t.row.endsWith("Ban") ? "밴" : "픽") + " 차례", (t.row.startsWith("us") ? "Our " : "Enemy ") + (t.row.endsWith("Ban") ? "ban" : "pick")) + (n ? " · " + n + "/" + D.order.length : "");
       turn.className = "turn " + (t.row.startsWith("us") ? "us" : "them");
-    } else { turn.textContent = "빈 칸 없음"; turn.className = "turn"; }
-    $("now-ctx").textContent = D.maps[st.map].ko + " · " + (st.first === "us" ? "우리 선픽" : "상대 선픽");
+    } else { turn.textContent = L("빈 칸 없음", "No empty slot"); turn.className = "turn"; }
+    $("now-ctx").textContent = mapNm() + " · " + (st.first === "us" ? L("우리 선픽", "We pick first") : L("상대 선픽", "Enemy picks first"));
     /* 팀 이름 목록은 판 칸에 초상으로 있으니 빼고, 아직 없는 역할만 */
     const teamLine = function (cls, name, T) {
       const miss = missingRoles(T);
       if (!T.length || T.length >= 5 || !miss.length) return "";
-      return '<span><span class="' + cls + '">' + name + '</span> 아직 없는 역할: <span class="gap">' + esc(miss.join(" · ")) + "</span></span>";
+      return '<span><span class="' + cls + '">' + name + "</span>" + L(" 아직 없는 역할: ", " — missing roles: ") + '<span class="gap">' + esc(miss.map(rl).join(" · ")) + "</span></span>";
     };
-    $("now-sum").innerHTML = teamLine("us", "우리", r.A) + (ranked() ? teamLine("them", "상대", r.B) : "");
+    $("now-sum").innerHTML = teamLine("us", L("우리", "Ours"), r.A) + (ranked() ? teamLine("them", L("상대", "Enemy"), r.B) : "");
 
     const box = $("rec");
     /* 우리 추천: 내 픽이 남아 있으면 list = 내 영웅(풀)만, wide = 모든 영웅(아랫줄 '모든 영웅 중' · 눌러 보기용) */
     const mineOnly = usSide && r.mineOnly;
-    const list = (usSide ? r.us : r.them).candidates;
+    const banMode = !usSide && !!t && t.row === "usBan";
+    const bo = banMode ? banOrder(r) : null;
+    const list = bo ? bo.list : (usSide ? r.us : r.them).candidates;
     const wide = mineOnly ? r.usAll.candidates : list;
     if (!t || !list.length) { box.hidden = true; box.innerHTML = ""; return; }
+    if (waitingThem(t)) {
+      const left = st.slots.themPick.filter(function (x) { return !x; }).length;
+      box.className = "rec them";
+      box.innerHTML = '<div class="rec-top"><div class="rec-who"><span class="rec-kind">' + L("우리 픽 끝", "Our picks done") + '</span><span class="rec-name">' + L("상대 픽 " + left + "개를 기다리는 중", "Waiting for " + left + " enemy pick" + (left === 1 ? "" : "s")) + "</span>" +
+        '<span class="rec-p">' + L("지금 우리 예상 승률", "Our expected win rate now") + " <b>" + pct(r.pNow) + "</b></span></div></div>" +
+        '<p class="note">' + L("상대가 고르면 우리 승률이 가장 떨어지는 영웅: ", "Enemy picks that would lower our win rate most: ") + r.them.candidates.slice(0, 3).map(function (x) {
+          return esc(ko(x.hero)) + " " + signed((1 - x.p - r.pNow) * 100, 1) + PP_UNIT;
+        }).join(" · ") + "</p>";
+      box.hidden = false;
+      return;
+    }
     const key = t.row + ":" + t.i + ":" + side;
     const focus = st.focus && st.focus.key === key ? wide.find(function (x) { return H[x.hero].en === st.focus.en; }) : null;
     const c = focus || list[0], isTop = c === list[0];
@@ -1444,55 +1588,75 @@ function makeReader(D) {
     /* 우리 추천의 기준 승률 = 팀 가픽까지 들어온 판(가픽이 없으면 지금 승률과 같다) */
     const p0 = usSide ? r.us.pWithout : r.pNow;
     const ourP = usSide ? c.p : 1 - c.p, dOur = (ourP - p0) * 100;
-    const kind = usSide ? (isTop ? (mineOnly ? "추천 픽 · 내 영웅 중" : "추천 픽") : (mineOnly && !pool.has(H[c.hero].en) ? "다른 후보 · 내 영웅 아님" : "다른 후보"))
-      : t.row === "usBan" ? (isTop ? "추천 밴 — 상대에게 가장 좋은 영웅" : "다른 밴 후보")
-        : t.row === "themPick" ? "상대가 고를 만한 영웅" : "상대에게 좋은 영웅";
+    const kind = usSide ? (isTop ? (mineOnly ? L("추천 픽 · 내 영웅 중", "Recommended pick · from my heroes") : L("추천 픽", "Recommended pick")) : (mineOnly && !pool.has(H[c.hero].en) ? L("다른 후보 · 내 영웅 아님", "Other option · not one of my heroes") : L("다른 후보", "Other option")))
+      : t.row === "usBan" ? (isTop ? (bo.flat ? L("추천 밴 — 상대에게 가장 좋은 영웅", "Recommended ban — best hero for the enemy") : L("추천 밴 — 밴하면 상대가 가장 아쉬운 영웅", "Recommended ban — the ban the enemy would miss most")) : L("다른 밴 후보", "Other ban option"))
+        : t.row === "themPick" ? L("상대가 고를 만한 영웅", "Likely enemy pick") : L("상대에게 좋은 영웅", "Good for the enemy");
     const en = H[c.hero].en, mine = MINE[en];
     let html = '<div class="rec-top">' + pt(c.hero) + '<div class="rec-who"><span class="rec-kind">' + esc(kind) + "</span>" +
-      '<span class="rec-name">' + esc(ko(c.hero)) + "<small>" + esc(roleKo(c.hero)) + (usSide && mine && mine[0] >= D.poolMin ? " · 내 " + mine[0] + "판 " + (mine[1] / mine[0] * 100).toFixed(0) + "%" : "") + "</small></span>" +
-      '<span class="rec-p">' + (usSide ? "넣으면" : "상대가 고르면") + " 우리 예상 승률 <b>" + pct(p0) + "</b> → <b>" + pct(ourP) + "</b> (" + signed(dOur, 1) + "%p)</span></div>" +
-      '<button type="button" class="btn" data-cell="' + esc(en) + '" data-side="' + side + '">' + (t.row.endsWith("Ban") ? "이 칸에 밴으로 넣기" : "이 칸에 넣기") + "</button></div>";
+      '<span class="rec-name">' + esc(ko(c.hero)) + "<small>" + esc(roleName(c.hero)) + (usSide && mine && mine[0] >= D.poolMin ? L(" · 내 " + mine[0] + "판 ", " · my " + mine[0] + " games ") + (mine[1] / mine[0] * 100).toFixed(0) + "%" : "") + "</small></span>" +
+      '<span class="rec-p">' + L((usSide ? "넣으면" : "상대가 고르면") + " 우리 예상 승률", (usSide ? "If picked" : "If the enemy picks it") + ", our expected win rate") + " <b>" + pct(p0) + "</b> → <b>" + pct(ourP) + "</b> (" + signed(dOur, 1) + PP_UNIT + ")</span></div>" +
+      '<button type="button" class="btn" data-cell="' + esc(en) + '" data-side="' + side + '">' + (t.row.endsWith("Ban") ? L("이 칸에 밴으로 넣기", "Ban in this slot") : L("이 칸에 넣기", "Put in this slot")) + "</button></div>";
     if (isTop && list[1] && !mineOnly) {
       const gap = (list[0].p - list[1].p) * 100;
-      if (gap < 0.3) html += '<p class="close-call">2위 ' + esc(ko(list[1].hero)) + "와 " + gap.toFixed(1) + "%p 차이로 거의 같습니다" + (usSide ? " — 손에 익은 쪽을 고르십시오." : ".") + "</p>";
+      if (gap < 0.3) html += '<p class="close-call">' + L("2위 " + esc(ko(list[1].hero)) + "와 " + gap.toFixed(1) + "%p 차이로 거의 같습니다" + (usSide ? " — 손에 익은 쪽을 고르십시오." : "."),
+        "Nearly the same as #2 " + esc(ko(list[1].hero)) + " (" + gap.toFixed(1) + "pp apart)" + (usSide ? " — pick the one you play better." : ".")) + "</p>";
+    }
+    if (banMode && c.gain !== null && c.gain !== undefined) {
+      /* 밴 값 — 상대의 다음 픽 최선이 이 밴으로 어떻게 바뀌는가(승률은 우리 쪽에서 본 값) */
+      const names = function (hs) { return hs.map(ko).join(" · "); };
+      const n = bo.ahead;
+      let s = c.gain >= BAN_MIN
+        ? L("밴 값 " + signed(c.gain * 100, 1) + "%p — 상대가 다음 " + n + "픽을 가장 좋게 고르면 " + esc(names(c.withPicks)) + "(우리 승률 " + pct(1 - c.withP) + ")인데, 밴하면 " + esc(names(c.after)) + "(" + pct(1 - c.afterP) + ")까지만 됩니다.",
+          "Ban value " + signed(c.gain * 100, 1) + "pp — the enemy's best next " + n + (n === 1 ? " pick" : " picks") + " would be " + esc(names(c.withPicks)) + " (our win rate " + pct(1 - c.withP) + "); with this ban the best they can do is " + esc(names(c.after)) + " (" + pct(1 - c.afterP) + ").")
+        : L("밴 값이 거의 없습니다 — 밴해도 상대는 " + esc(josa(names(c.after), "을", "를")) + " 고를 수 있어 우리 승률은 " + pct(1 - c.afterP) + "로 거의 같습니다.",
+          "Almost no ban value — even with this ban the enemy can pick " + esc(names(c.after)) + ", so our win rate stays about " + pct(1 - c.afterP) + ".");
+      if (isTop && bo.flat) s = L("상대에게 좋은 영웅마다 대신할 영웅이 있어 누구를 밴해도 차이가 작습니다. ", "Every strong enemy hero has a replacement, so no ban makes much difference. ") + s;
+      else if (isTop && bo.threat && bo.threat.hero !== c.hero && bo.threat.gain !== null) {
+        s += L(" 상대에게 가장 좋은 " + esc(josa(ko(bo.threat.hero), "은", "는")) + " 밴해도 " + esc(josa(names(bo.threat.after), "이", "가")) + " 남아 밴 값이 " + signed(Math.max(0, bo.threat.gain) * 100, 1) + "%p입니다.",
+          " The enemy's best hero, " + esc(ko(bo.threat.hero)) + ", has a ban value of " + signed(Math.max(0, bo.threat.gain) * 100, 1) + "pp because " + esc(names(bo.threat.after)) + " would still be available.");
+      }
+      html += '<p class="hover-eval">' + s + "</p>";
     }
     if (usSide && liveHovers().length) {
-      const hb = function (en) { return '<button type="button" class="linkbtn" data-hover="' + esc(en) + '" title="바꾸면 좋은 영웅 보기">' + esc(ko(idxOf[en])) + "</button>"; };
+      const hb = function (en) { return '<button type="button" class="linkbtn" data-hover="' + esc(en) + '" title="' + L("바꾸면 좋은 영웅 보기", "See better swaps") + '">' + esc(ko(idxOf[en])) + "</button>"; };
       let s = "";
-      if (r.hov.mates.length) s += "팀 가픽 " + r.hov.mates.map(function (i) { return hb(H[i].en); }).join(" · ") + "도 들어온다고 보고 골랐습니다(확정 픽만이면 지금 " + pct(r.pNow) + ").";
+      if (r.hov.mates.length) s += L("팀 가픽 ", "Chosen assuming team hovers ") + r.hov.mates.map(function (i) { return hb(H[i].en); }).join(" · ") + L("도 들어온다고 보고 골랐습니다(확정 픽만이면 지금 " + pct(r.pNow) + ").", " are picked (with locked picks only, " + pct(r.pNow) + " now).");
       if (r.hov.mine) {
         const mc = wide.find(function (x) { return H[x.hero].en === r.hov.mine; });
         const gap = mc ? (list[0].p - mc.p) * 100 : 0;
         /* 내 영웅 순서에서는 모형 승률이 더 높은 내 가픽이 1위가 아닐 수 있다 — 같은 역할에 내 성적이 더 좋은 영웅(대표)이 있거나, 내 영웅 밖이거나 */
         const rep = mc && mineOnly ? list.find(function (x) { return H[x.hero].role === H[mc.hero].role; }) : null;
         const inPool = !!mc && pool.has(H[mc.hero].en);
-        const rate = function (x) { const m = MINE[H[x.hero].en]; return m && m[0] ? "내 " + m[0] + "판 " + (m[1] / m[0] * 100).toFixed(0) + "%" : "내 기록 없음"; };
-        const tail = !mc ? "" : mc === list[0] ? " — 추천 1위입니다."
-          : mineOnly && !inPool ? " — 내 영웅(" + D.poolMin + "판 이상)이 아니라 추천에서 빠져 있습니다(모형 승률은 추천 1위보다 " + signed(-gap, 1) + "%p)."
-            : mineOnly && rep && rep !== mc ? " — 같은 역할에서는 내 성적이 더 좋은 " + esc(ko(rep.hero)) + "(" + rate(rep) + ")을 앞에 둡니다(" + esc(ko(mc.hero)) + " " + rate(mc) + ", 모형 승률은 " + signed((mc.p - rep.p) * 100, 1) + "%p)."
-              : Math.abs(gap) < 0.05 ? " — 추천 1위와 같습니다." : " — 추천 1위보다 " + gap.toFixed(1) + "%p 낮습니다.";
-        s += " 내 가픽" + (r.hov.guessed ? "(추정)" : r.hov.seat ? "(내 자리)" : "") + " " + hb(r.hov.mine) + tail +
-          (r.hov.guessed ? " 내 가픽이 아니면 판에서 내 가픽 초상을 누르십시오." : "");
+        const rate = function (x) { const m = MINE[H[x.hero].en]; return m && m[0] ? L("내 " + m[0] + "판 ", "my " + m[0] + " games ") + (m[1] / m[0] * 100).toFixed(0) + "%" : L("내 기록 없음", "no record of mine"); };
+        const tail = !mc ? "" : mc === list[0] ? L(" — 추천 1위입니다.", " — it is the #1 recommendation.")
+          : mineOnly && !inPool ? L(" — 내 영웅(" + D.poolMin + "판 이상)이 아니라 추천에서 빠져 있습니다(모형 승률은 추천 1위보다 " + signed(-gap, 1) + "%p).",
+            " — not one of my heroes (" + D.poolMin + "+ games), so it is left out of the recommendations (model win rate is " + signed(-gap, 1) + "pp vs the #1 recommendation).")
+            : mineOnly && rep && rep !== mc ? L(" — 같은 역할에서는 내 성적이 더 좋은 " + esc(ko(rep.hero)) + "(" + rate(rep) + ")을 앞에 둡니다(" + esc(ko(mc.hero)) + " " + rate(mc) + ", 모형 승률은 " + signed((mc.p - rep.p) * 100, 1) + "%p).",
+              " — in the same role, " + esc(ko(rep.hero)) + " (" + rate(rep) + "), where my record is better, is ranked first (" + esc(ko(mc.hero)) + " " + rate(mc) + "; model win rate " + signed((mc.p - rep.p) * 100, 1) + "pp).")
+              : Math.abs(gap) < 0.05 ? L(" — 추천 1위와 같습니다.", " — same as the #1 recommendation.") : L(" — 추천 1위보다 " + gap.toFixed(1) + "%p 낮습니다.", " — " + gap.toFixed(1) + "pp below the #1 recommendation.");
+        s += L(" 내 가픽" + (r.hov.guessed ? "(추정)" : r.hov.seat ? "(내 자리)" : ""), " My hover" + (r.hov.guessed ? " (guess)" : r.hov.seat ? " (my seat)" : "")) + " " + hb(r.hov.mine) + tail +
+          (r.hov.guessed ? L(" 내 가픽이 아니면 판에서 내 가픽 초상을 누르십시오.", " If this is not your hover, click your hover portrait on the board.") : "");
       }
       html += '<p class="hover-eval">' + s + "</p>";
     }
     /* 이유는 큰 것 3줄 + 주의 1줄. 줄마다의 근거 문장은 마우스를 올리면(title) */
     const lines = whyLines(c, usSide, allies);
-    html += (usSide ? "" : '<p class="note">상대에게 좋은 이유</p>') +
+    html += (usSide ? "" : '<p class="note">' + L("상대에게 좋은 이유", "Why it is good for the enemy") + "</p>") +
       (lines.length ? '<ul class="why">' + lines.map(function (x) {
-        return "<li" + (x.warn ? ' class="warn"' : "") + (x.s ? ' title="' + esc(x.s) + '"' : "") + '><span class="k">' + (x.warn ? "주의 · " : "") + esc(x.k) + '</span><span class="v">' + signed(x.pp, 1) + "%p</span></li>";
-      }).join("") + "</ul>" : '<p class="note">0.2%p 넘는 몫이 없습니다 — 후보끼리 차가 작습니다.</p>');
+        return "<li" + (x.warn ? ' class="warn"' : "") + (x.s ? ' title="' + esc(x.s) + '"' : "") + '><span class="k">' + (x.warn ? L("주의 · ", "Caution · ") : "") + esc(x.k) + '</span><span class="v">' + signed(x.pp, 1) + PP_UNIT + "</span></li>";
+      }).join("") + "</ul>" : '<p class="note">' + L("0.2%p 넘는 몫이 없습니다 — 후보끼리 차가 작습니다.", "No factor above 0.2pp — the options are close.") + "</p>");
     /* 내 영웅 순서일 때 이 줄은 추천 1위와 같은 역할의 내 영웅(내 성적 순) — 다른 역할은 아래 '내 영웅 역할별 최고' 줄에 있다 */
     const alts = mineOnly ? list.filter(function (x) { return H[x.hero].role === H[list[0].hero].role; }).slice(0, 5) : list.slice(0, 4);
-    html += '<div class="alts"><span class="lbl">' + (mineOnly ? "같은 역할 내 영웅" : usSide ? "다른 후보" : "다른 영웅") + "</span>" + alts.map(function (x) {
-      const d = ((usSide ? x.p : 1 - x.p) - p0) * 100, m = mineOnly ? MINE[H[x.hero].en] : null;
+    const banVal = banMode && !bo.flat;
+    html += '<div class="alts"><span class="lbl">' + (mineOnly ? L("같은 역할 내 영웅", "My heroes, same role") : usSide ? L("다른 후보", "Other options") : banVal ? L("밴 값(%p)", "Ban value (pp)") : L("다른 영웅", "Other heroes")) + "</span>" + alts.map(function (x) {
+      const d = banVal ? Math.max(0, x.gain || 0) * 100 : ((usSide ? x.p : 1 - x.p) - p0) * 100, m = mineOnly ? MINE[H[x.hero].en] : null;
       return '<button type="button" class="alt" data-focus="' + esc(H[x.hero].en) + '" data-key="' + esc(key) + '" aria-pressed="' + String(x === c) + '">' + pt(x.hero) +
-        (m && m[0] ? '<span class="rl">내 ' + m[0] + "판 " + (m[1] / m[0] * 100).toFixed(0) + "%</span>" : "") + esc(ko(x.hero)) +
+        (m && m[0] ? '<span class="rl">' + L("내 " + m[0] + "판 ", "my " + m[0] + " games ") + (m[1] / m[0] * 100).toFixed(0) + "%</span>" : "") + esc(ko(x.hero)) +
         ' <span class="num">' + signed(d, 1) + "</span></button>";
     }).join("") + "</div>";
     if (mineOnly) {
       /* 내 영웅 밖까지 넓히면 무엇이 좋은가 — 팀원에게 권하거나 견줘 보는 용도(누르면 위 카드에 근거가 뜬다) */
-      html += '<div class="alts"><span class="lbl">모든 영웅 중</span>' + wide.slice(0, 4).map(function (x) {
+      html += '<div class="alts"><span class="lbl">' + L("모든 영웅 중", "Among all heroes") + "</span>" + wide.slice(0, 4).map(function (x) {
         return '<button type="button" class="alt" data-focus="' + esc(H[x.hero].en) + '" data-key="' + esc(key) + '" aria-pressed="' + String(x === c) + '">' + pt(x.hero) + esc(ko(x.hero)) +
           ' <span class="num">' + signed((x.p - p0) * 100, 1) + "</span></button>";
       }).join("") + "</div>";
@@ -1506,11 +1670,11 @@ function makeReader(D) {
       const byRole = ROLES6.map(function (rn) { const ri = D.roles.indexOf(rn); return list.find(function (x) { return H[x.hero].role === ri; }); })
         .filter(Boolean).sort(function (a, b) { return b.p - a.p; });
       if (byRole.length > 1) {
-        html += '<div class="alts"><span class="lbl">' + (mineOnly ? "내 영웅 역할별 최고" : "다른 역할이 필요하면") + "</span>" + byRole.map(function (x) { return chip(x, roleKo(x.hero)); }).join("") + "</div>";
+        html += '<div class="alts"><span class="lbl">' + (mineOnly ? L("내 영웅 역할별 최고", "My best per role") : L("다른 역할이 필요하면", "If another role is needed")) + "</span>" + byRole.map(function (x) { return chip(x, roleName(x.hero)); }).join("") + "</div>";
       }
       const myList = st.poolOnly || mineOnly ? [] : list.filter(function (x) { return pool.has(H[x.hero].en); }).slice(0, 4);
-      if (myList.length) html += '<div class="alts"><span class="lbl">내 영웅 중</span>' + myList.map(function (x) {
-        const mn = MINE[H[x.hero].en]; return chip(x, mn && mn[0] ? "내 " + mn[0] + "판" : "내 풀");
+      if (myList.length) html += '<div class="alts"><span class="lbl">' + L("내 영웅 중", "Among my heroes") + "</span>" + myList.map(function (x) {
+        const mn = MINE[H[x.hero].en]; return chip(x, mn && mn[0] ? L("내 " + mn[0] + "판", "my " + mn[0] + " games") : L("내 풀", "my pool"));
       }).join("") + "</div>";
     }
     box.className = "rec" + (usSide ? "" : " them");
@@ -1520,6 +1684,7 @@ function makeReader(D) {
 
   /* ── 그리기: 가픽 점검 — 누른 가픽을 다른 가픽 · 확정 픽과 함께 보고, 그 자리를 바꾸면 우리 승률이 더 오르는 영웅 ── */
   const SWAP_MIN = 0.3;  // 가픽 대비 이만큼(%p) 안 되면 '바꿀 필요 없음'
+  const PP_UNIT = L("%p", "pp");
   function renderHoverCheck(r) {
     const box = $("hcheck");
     const hv = (st.hovers || []).filter(function (en) { return idxOf[en] !== undefined && !used().has(en); });
@@ -1539,24 +1704,28 @@ function makeReader(D) {
     const same = better.find(function (c) { return H[c.hero].role === H[x].role && pick3.indexOf(c) < 0; });
     if (same) pick3.push(same);
     const slot = (function () { let k = 0; for (let i = 0; i < 5; i++) if (!st.slots.usPick[i]) { if (hv[k] === focusEn) return i; k++; } return -1; })();
-    let html = '<div class="hcheck-head">' + pt(x) + '<div class="who"><span class="rec-kind">가픽 점검</span><b>' + esc(ko(x)) + "</b><small>" + esc(roleKo(x)) +
-      " · 이대로 고르면 우리 예상 승률 " + pct(cx.p) + " · " + (mineHover ? "내 영웅 " : "후보 ") + list.length + "명 중 " + (rank + 1) + "위</small></div>" +
-      (slot >= 0 ? '<button type="button" class="btn" data-row="usPick" data-i="' + slot + '">이 칸 직접 고치기</button>' : "") +
-      '<button type="button" class="btn" id="hcheck-close">닫기</button></div>';
+    let html = '<div class="hcheck-head">' + pt(x) + '<div class="who"><span class="rec-kind">' + L("가픽 점검", "Hover check") + "</span><b>" + esc(ko(x)) + "</b><small>" + esc(roleName(x)) +
+      L(" · 이대로 고르면 우리 예상 승률 " + pct(cx.p) + " · " + (mineHover ? "내 영웅 " : "후보 ") + list.length + "명 중 " + (rank + 1) + "위",
+        " · if picked as is, our expected win rate " + pct(cx.p) + " · #" + (rank + 1) + " among " + list.length + (mineHover ? " of my heroes" : " options")) + "</small></div>" +
+      (slot >= 0 ? '<button type="button" class="btn" data-row="usPick" data-i="' + slot + '">' + L("이 칸 직접 고치기", "Edit this slot") + "</button>" : "") +
+      '<button type="button" class="btn" id="hcheck-close">' + L("닫기", "Close") + "</button></div>";
     const top = list[0], gapTop = (top.p - cx.p) * 100;
     html += better.length
-      ? '<p class="verdict-line">바꾸면 좋은 영웅이 있습니다 — 1위 <b>' + esc(ko(top.hero)) + "</b>로 바꾸면 " + signed(gapTop, 1) + "%p.</p>"
-      : '<p class="verdict-line ok">' + (rank === 0 ? "지금 조합에서 가장 좋은 선택입니다" : "1위 " + esc(ko(top.hero)) + "와 " + gapTop.toFixed(1) + "%p 차이로 거의 같습니다") + " — 바꿀 필요가 없습니다.</p>";
+      ? '<p class="verdict-line">' + L("바꾸면 좋은 영웅이 있습니다 — 1위 <b>" + esc(ko(top.hero)) + "</b>로 바꾸면 " + signed(gapTop, 1) + "%p.",
+        "There are better options — switching to #1 <b>" + esc(ko(top.hero)) + "</b> gives " + signed(gapTop, 1) + "pp.") + "</p>"
+      : '<p class="verdict-line ok">' + L((rank === 0 ? "지금 조합에서 가장 좋은 선택입니다" : "1위 " + esc(ko(top.hero)) + "와 " + gapTop.toFixed(1) + "%p 차이로 거의 같습니다") + " — 바꿀 필요가 없습니다.",
+        (rank === 0 ? "This is the best choice for the current draft" : "Nearly the same as #1 " + esc(ko(top.hero)) + " (" + gapTop.toFixed(1) + "pp apart)") + " — no need to change.") + "</p>";
     const weak = whyLines(cx, true, A).filter(function (l) { return l.warn; })[0];
-    if (weak) html += '<ul class="why"><li class="warn"><span class="k">약한 점 · ' + esc(weak.k) + '</span><span class="v">' + signed(weak.pp, 1) + "%p</span>" + (weak.s ? "<small>" + esc(weak.s) + "</small>" : "") + "</li></ul>";
+    if (weak) html += '<ul class="why"><li class="warn"><span class="k">' + L("약한 점 · ", "Weak point · ") + esc(weak.k) + '</span><span class="v">' + signed(weak.pp, 1) + PP_UNIT + "</span>" + (weak.s ? "<small>" + esc(weak.s) + "</small>" : "") + "</li></ul>";
     if (pick3.length) {
-      html += "<h3>바꾸면 좋은 영웅 <small class=\"note\">(가픽 대비 우리 승률)</small></h3><ul class=\"swap\">" + pick3.map(function (c) {
+      html += "<h3>" + L("바꾸면 좋은 영웅", "Better options") + " <small class=\"note\">" + L("(가픽 대비 우리 승률)", "(our win rate vs the hover)") + "</small></h3><ul class=\"swap\">" + pick3.map(function (c) {
         const w = whyLines(c, true, A).filter(function (l) { return !l.warn; })[0];
-        return "<li>" + pt(c.hero) + "<span>" + esc(ko(c.hero)) + ' <small>' + esc(roleKo(c.hero)) + (c === same ? " · 같은 역할 중 1위" : "") + "</small></span>" +
-          '<span class="v">' + signed((c.p - cx.p) * 100, 1) + "%p</span>" + (w ? "<small>" + esc(w.k) + " " + signed(w.pp, 1) + "%p</small>" : "") + "</li>";
+        return "<li>" + pt(c.hero) + "<span>" + esc(ko(c.hero)) + ' <small>' + esc(roleName(c.hero)) + (c === same ? L(" · 같은 역할 중 1위", " · #1 in the same role") : "") + "</small></span>" +
+          '<span class="v">' + signed((c.p - cx.p) * 100, 1) + PP_UNIT + "</span>" + (w ? "<small>" + esc(w.k) + " " + signed(w.pp, 1) + PP_UNIT + "</small>" : "") + "</li>";
       }).join("") + "</ul>";
     }
-    html += '<p class="note">' + (others.length ? "다른 가픽(" + esc(others.map(ko).join(" · ")) + ")도 그대로 고른다고 보고 " : "확정된 픽만 보고 ") + "계산했습니다. 상대가 아직 고를 영웅은 모릅니다.</p>";
+    html += '<p class="note">' + L((others.length ? "다른 가픽(" + esc(others.map(ko).join(" · ")) + ")도 그대로 고른다고 보고 " : "확정된 픽만 보고 ") + "계산했습니다. 상대가 아직 고를 영웅은 모릅니다.",
+      (others.length ? "Calculated assuming the other hovers (" + esc(others.map(ko).join(" · ")) + ") are picked as is." : "Calculated from locked picks only.") + " The enemy's remaining picks are unknown.") + "</p>";
     box.innerHTML = html;
     box.hidden = false;
   }
@@ -1575,34 +1744,37 @@ function makeReader(D) {
     const healers = allies.filter(function (a) { return H[a].role === HEAL; });
     const call = $("rec-callout");
     call.className = "callout " + side;
-    const where = t ? "지금 칸: <b>" + ROW_KO[t.row] + " " + (t.i + 1) + "</b> · " : "";
-    let text = usSide ? where + "<b>우리 다음 픽</b> — 넣었을 때 우리 팀 예상 승률이 높은 순입니다."
-      : where + "<b>상대에게 좋은 영웅</b> — 상대가 고르면 우리 승률이 가장 떨어지는 순입니다(밴 · 상대 예상 픽 참고).";
-    if (usSide && r.hov.mates.length) text += " 팀 가픽(" + esc(r.hov.mates.map(ko).join(" · ")) + ")도 들어온다고 보고 계산했습니다.";
-    if (healers.length) text += "<br>" + (usSide ? "우리" : "상대") + " 팀에 치유사(<b>" + esc(healers.map(ko).join(", ")) + "</b>)가 이미 있어 다른 치유사는 조합 구성에서 크게 깎입니다.";
+    const where = t ? L("지금 칸: ", "Current slot: ") + "<b>" + ROW_KO[t.row] + " " + (t.i + 1) + "</b> · " : "";
+    let text = usSide ? where + L("<b>우리 다음 픽</b> — 넣었을 때 우리 팀 예상 승률이 높은 순입니다.", "<b>Our next pick</b> — sorted by our expected win rate if picked.")
+      : where + L("<b>상대에게 좋은 영웅</b> — 상대가 고르면 우리 승률이 가장 떨어지는 순입니다(밴 · 상대 예상 픽 참고).", "<b>Good for the enemy</b> — sorted by how much our win rate drops if the enemy picks them (for bans and likely enemy picks).");
+    if (usSide && r.hov.mates.length) text += L(" 팀 가픽(" + esc(r.hov.mates.map(ko).join(" · ")) + ")도 들어온다고 보고 계산했습니다.", " Calculated assuming team hovers (" + esc(r.hov.mates.map(ko).join(" · ")) + ") are picked.");
+    if (healers.length) text += "<br>" + L((usSide ? "우리" : "상대") + " 팀에 치유사(<b>" + esc(healers.map(ko).join(", ")) + "</b>)가 이미 있어 다른 치유사는 조합 구성에서 크게 깎입니다.",
+      (usSide ? "Our" : "The enemy") + " team already has a Healer (<b>" + esc(healers.map(ko).join(", ")) + "</b>), so another Healer loses a lot in team makeup.");
     call.innerHTML = text;
     const cols = COLUMNS.map(function (col) {
       return res.candidates.filter(function (c) { return col.test(c.hero); }).slice().sort(function (a, b) { return col.score(b) - col.score(a); }).slice(0, TABLE_ROWS);
     });
-    let html = '<thead><tr><th class="rk" scope="col">#</th>' + COLUMNS.map(function (col) { return '<th scope="col">' + esc(col.label) + "</th>"; }).join("") + "</tr></thead><tbody>";
+    let html = '<thead><tr><th class="rk" scope="col">#</th>' + COLUMNS.map(function (col) { return '<th scope="col">' + esc(rl(col.label)) + "</th>"; }).join("") + "</tr></thead><tbody>";
     for (let k = 0; k < TABLE_ROWS; k++) {
       html += '<tr><th class="rk" scope="row">' + (k + 1) + "</th>";
       for (const list of cols) {
         const c = list[k];
-        if (!c) { html += '<td><span class="empty">' + (k === 0 ? "후보 없음" : "") + "</span></td>"; continue; }
+        if (!c) { html += '<td><span class="empty">' + (k === 0 ? L("후보 없음", "No options") : "") + "</span></td>"; continue; }
         const en = H[c.hero].en, ourP = usSide ? c.p : 1 - c.p, d = usSide ? c.pp : -c.pp;
         const isOpen = st.detail && st.detail.en === en && st.detail.side === side;
         html += '<td><div class="cell' + (usSide && pool.has(en) ? " mine" : "") + (isOpen ? " open" : "") + '">' +
-          '<button type="button" class="cbtn" data-cell="' + esc(en) + '" data-side="' + side + '" aria-label="' + esc(ko(c.hero) + " 넣기 — 우리 승률 " + pct(ourP)) + '">' +
+          '<button type="button" class="cbtn" data-cell="' + esc(en) + '" data-side="' + side + '" aria-label="' + esc(L(ko(c.hero) + " 넣기 — 우리 승률 " + pct(ourP), "Put in " + ko(c.hero) + " — our win rate " + pct(ourP))) + '">' +
           '<span class="ctop">' + pt(c.hero) + '<span class="cn">' + esc(ko(c.hero)) + '</span></span><span class="cv">' + pct(ourP) + ' <i class="' + (d >= 0 ? "pos" : "neg") + '">' + signed(d, 1) + "</i></span></button>" +
-          '<button type="button" class="info" data-info="' + esc(en) + '" data-side="' + side + '" aria-label="' + esc(ko(c.hero) + " 근거 보기") + '">ⓘ</button></div></td>';
+          '<button type="button" class="info" data-info="' + esc(en) + '" data-side="' + side + '" aria-label="' + esc(L(ko(c.hero) + " 근거 보기", "Reasons for " + ko(c.hero))) + '">ⓘ</button></div></td>';
       }
       html += "</tr>";
     }
     $("rtable").innerHTML = html + "</tbody>";
     renderDetail(r, side);
-    $("rec-foot").textContent = "칸 = 그 영웅을 넣었을 때 우리 팀 예상 승률(작게: 지금 대비 %p). 누르면 지금 칸에 넣고, 길게 누르거나 ⓘ를 누르면 근거를 엽니다. 후보 " +
-      res.candidates.length + "명" + (usSide && st.poolOnly ? "(내 풀만)" : usSide && r.mineOnly ? " — 위 추천 카드는 내 영웅(★ · 밝은 칸) 중에서만 고르고, 같은 역할 안에서는 내 성적이 좋은 영웅을 앞에 둡니다(역할끼리는 모형 승률로만 견줌)" : "") + ".";
+    $("rec-foot").textContent = L("칸 = 그 영웅을 넣었을 때 우리 팀 예상 승률(작게: 지금 대비 %p). 누르면 지금 칸에 넣고, 길게 누르거나 ⓘ를 누르면 근거를 엽니다. 후보 " +
+      res.candidates.length + "명" + (usSide && st.poolOnly ? "(내 풀만)" : usSide && r.mineOnly ? " — 위 추천 카드는 내 영웅(★ · 밝은 칸) 중에서만 고르고, 같은 역할 안에서는 내 성적이 좋은 영웅을 앞에 둡니다(역할끼리는 모형 승률로만 견줌)" : "") + ".",
+      "Cell = our expected win rate if that hero is picked (small: pp vs now). Click to put it in the current slot; long-press or click ⓘ for the reasons. " +
+      res.candidates.length + " options" + (usSide && st.poolOnly ? " (my pool only)" : usSide && r.mineOnly ? " — the recommendation card above chooses only among my heroes (★ · bright cells) and, within a role, puts heroes with a better record of mine first (roles are compared by model win rate only)" : "") + ".");
   }
   function renderDetail(r, side) {
     const box = $("detail");
@@ -1614,92 +1786,99 @@ function makeReader(D) {
     const ex = S.explain(c.hero, allies), mine = MINE[H[c.hero].en];
     const ourP = usSide ? c.p : 1 - c.p;
     const tags = [];
-    if (secondHealer(c, allies)) tags.push('<i class="tag warn">두 번째 치유사</i>');
-    if (ex.laner !== undefined) tags.push('<i class="tag">라인 ' + (ex.laner * 100).toFixed(0) + "%</i>");
-    if (ex.tag) tags.push('<i class="tag">' + (ex.tag === "early" ? "초반형" : "후반형") + "</i>");
-    if (usSide && mine && mine[0] >= D.poolMin) tags.push('<i class="tag">내 ' + mine[0] + "판 " + (mine[1] / mine[0] * 100).toFixed(0) + "%</i>");
+    if (secondHealer(c, allies)) tags.push('<i class="tag warn">' + L("두 번째 치유사", "Second Healer") + "</i>");
+    if (ex.laner !== undefined) tags.push('<i class="tag">' + L("라인 ", "Lane ") + (ex.laner * 100).toFixed(0) + "%</i>");
+    if (ex.tag) tags.push('<i class="tag">' + (ex.tag === "early" ? L("초반형", "Early-game") : L("후반형", "Late-game")) + "</i>");
+    if (usSide && mine && mine[0] >= D.poolMin) tags.push('<i class="tag">' + L("내 " + mine[0] + "판 ", "My " + mine[0] + " games ") + (mine[1] / mine[0] * 100).toFixed(0) + "%</i>");
     const desc = {
-      base: "이 맵 · 모드에서 이 영웅이 원래 얼마나 센가",
-      synergy: (usSide ? "우리" : "상대") + " 팀 영웅과의 짝 — 역할 몫 " + signed(c.terms.synergy_role.pp, 1) + "%p 포함",
-      counter: (usSide ? "상대" : "우리") + " 팀 영웅과의 짝 — 역할 몫 " + signed(c.terms.counter_role.pp, 1) + "%p 포함",
-      comp: "역할 수(같은 역할이 겹치면 깎임) · 영웅 × 아군/적 역할"
+      base: L("이 맵 · 모드에서 이 영웅이 원래 얼마나 센가", "How strong this hero is on this map and mode to begin with"),
+      synergy: L((usSide ? "우리" : "상대") + " 팀 영웅과의 짝 — 역할 몫 " + signed(c.terms.synergy_role.pp, 1) + "%p 포함", "Pairs with " + (usSide ? "our" : "the enemy") + " team's heroes — includes a role share of " + signed(c.terms.synergy_role.pp, 1) + "pp"),
+      counter: L((usSide ? "상대" : "우리") + " 팀 영웅과의 짝 — 역할 몫 " + signed(c.terms.counter_role.pp, 1) + "%p 포함", "Matchups against " + (usSide ? "the enemy" : "our") + " team's heroes — includes a role share of " + signed(c.terms.counter_role.pp, 1) + "pp"),
+      comp: L("역할 수(같은 역할이 겹치면 깎임) · 영웅 × 아군/적 역할", "Role counts (duplicated roles lose value) · hero × allied/enemy roles")
     };
     let vmax = 0.5;
     for (const k of ["base", "synergy", "counter", "comp"]) vmax = Math.max(vmax, Math.abs(c.terms[k].pp));
-    let html = '<div class="dhead"><div class="who">' + pt(c.hero) + "<div><b>" + esc(ko(c.hero)) + "</b><small>" + esc(roleKo(c.hero)) + " · 넣으면 우리 " + pct(ourP) + " " + tags.join("") + "</small></div></div>" +
-      '<button type="button" class="btn" id="detail-close">닫기</button></div>';
-    html += "<h3>" + esc(josa(ko(c.hero), "을", "를")) + " " + (usSide ? "우리가" : "상대가") + " 넣으면 — " + (usSide ? "우리" : "상대") + "에게 무엇이 얼마나</h3><div>" +
+    let html = '<div class="dhead"><div class="who">' + pt(c.hero) + "<div><b>" + esc(ko(c.hero)) + "</b><small>" + esc(roleName(c.hero)) + L(" · 넣으면 우리 " + pct(ourP), " · our " + pct(ourP) + " if picked") + " " + tags.join("") + "</small></div></div>" +
+      '<button type="button" class="btn" id="detail-close">' + L("닫기", "Close") + "</button></div>";
+    html += "<h3>" + L(esc(josa(ko(c.hero), "을", "를")) + " " + (usSide ? "우리가" : "상대가") + " 넣으면 — " + (usSide ? "우리" : "상대") + "에게 무엇이 얼마나",
+      "If " + (usSide ? "we pick " : "the enemy picks ") + esc(ko(c.hero)) + " — what it gives " + (usSide ? "us" : "them") + ", and how much") + "</h3><div>" +
       ["base", "synergy", "counter", "comp"].map(function (k) {
-        return '<div class="trow"><span>' + TERM_KO[k] + "</span>" + bar(c.terms[k].pp, vmax) + '<span class="v">' + signed(c.terms[k].pp, 1) + '%p</span><span class="d">' + esc(desc[k]) + "</span></div>";
+        return '<div class="trow"><span>' + TERM_KO[k] + "</span>" + bar(c.terms[k].pp, vmax) + '<span class="v">' + signed(c.terms[k].pp, 1) + PP_UNIT + '</span><span class="d">' + esc(desc[k]) + "</span></div>";
       }).join("") + "</div>";
     if (secondHealer(c, allies)) {
-      html += '<p class="callout">치유사가 이미 있는 팀에 치유사를 하나 더 넣으면 <b>조합 구성 ' + signed(c.terms.comp.pp, 1) + "%p</b>로 깎입니다. 시너지 " +
-        signed(c.terms.synergy.pp, 1) + "%p를 받아도 순위가 내려가는 까닭입니다.</p>";
+      html += '<p class="callout">' + L("치유사가 이미 있는 팀에 치유사를 하나 더 넣으면 <b>조합 구성 " + signed(c.terms.comp.pp, 1) + "%p</b>로 깎입니다. 시너지 " +
+        signed(c.terms.synergy.pp, 1) + "%p를 받아도 순위가 내려가는 까닭입니다.",
+        "Adding another Healer to a team that already has one costs <b>team makeup " + signed(c.terms.comp.pp, 1) + "pp</b>. That is why it ranks lower even with synergy " + signed(c.terms.synergy.pp, 1) + "pp.") + "</p>";
     }
     const rs = reasonsOf(c, 3);
     if (rs.length) {
-      html += '<h3>근거 — 쌍 효과</h3><div class="reasons">' + rs.map(function (x) {
+      html += "<h3>" + L("근거 — 쌍 효과", "Reasons — pair effects") + '</h3><div class="reasons">' + rs.map(function (x) {
         const two = lead(x.items);
-        return '<div class="' + (x.term === "synergy" ? "s" : "c") + '">' + mark(two[0]) + esc(reasonBody(two[0], c.hero, x.with, x.term)) + ' <span class="num">(' + signed(x.pp, 1) + "%p)</span>" +
+        return '<div class="' + (x.term === "synergy" ? "s" : "c") + '">' + mark(two[0]) + esc(reasonBody(two[0], c.hero, x.with, x.term)) + ' <span class="num">(' + signed(x.pp, 1) + PP_UNIT + ")</span>" +
           (two[1] ? "<small>" + mark(two[1]) + esc(itemText(two[1], c.hero, x.with, x.term)) + "</small>" : "") + "</div>";
       }).join("") + "</div>" +
-        '<p class="note">● 처음 보는 판에서도 다시 확인된 쌍, ○ 약한 쌍입니다. 같은 승패끼리 비교한 효과라 이겨서 늘어나는 결과는 이유로 쓰지 않습니다. 괄호는 그 짝 하나의 승률 몫입니다.</p>';
-    } else html += '<p class="note">0.1%p 넘는 영웅별 쌍 근거가 없습니다.</p>';
+        '<p class="note">' + L("● 처음 보는 판에서도 다시 확인된 쌍, ○ 약한 쌍입니다. 같은 승패끼리 비교한 효과라 이겨서 늘어나는 결과는 이유로 쓰지 않습니다. 괄호는 그 짝 하나의 승률 몫입니다.",
+          "● pair confirmed again on unseen games, ○ weak pair. Effects are compared within the same game result, so stats that grow simply because a team is winning are not used as reasons. The number in parentheses is that pair's share of win rate.") + "</p>";
+    } else html += '<p class="note">' + L("0.1%p 넘는 영웅별 쌍 근거가 없습니다.", "No hero pair reason above 0.1pp.") + "</p>";
     const notes = [];
-    if (ex.laner !== undefined) notes.push("라인 맡을 확률 " + (ex.laner * 100).toFixed(0) + "% — 지금 " + (usSide ? "우리" : "상대") + " 팀에 다른 전사가 " +
-      (allies.some(function (a) { return roleKo(a) === "전사"; }) ? "있을" : "없을") + " 때 이 영웅이 혼자 라인을 맡은 비율입니다. 승률에는 넣지 않습니다.");
-    if (ex.tag) notes.push((ex.tag === "early" ? "초반형" : "후반형") + " — 12분 전에 끝난 판과 25분 넘은 판의 승률 차가 " + signed(ex.elp, 0) + "%p 안팎입니다. 판 길이는 경기 뒤에 아는 값이라 설명으로만 씁니다.");
-    if (usSide && mine) notes.push("내 기록 " + mine[0] + "판 · 승률 " + (mine[1] / mine[0] * 100).toFixed(0) + "% — 모형 승률과 따로 봅니다.");
-    if (notes.length) html += "<h3>참고</h3>" + notes.map(function (n) { return '<p class="note">' + esc(n) + "</p>"; }).join("");
+    const otherTank = allies.some(function (a) { return roleKo(a) === "전사"; });
+    if (ex.laner !== undefined) notes.push(L("라인 맡을 확률 " + (ex.laner * 100).toFixed(0) + "% — 지금 " + (usSide ? "우리" : "상대") + " 팀에 다른 전사가 " +
+      (otherTank ? "있을" : "없을") + " 때 이 영웅이 혼자 라인을 맡은 비율입니다. 승률에는 넣지 않습니다.",
+      "Lane chance " + (ex.laner * 100).toFixed(0) + "% — how often this hero held a lane alone when the team " + (otherTank ? "had another Tank" : "had no other Tank") +
+      ", as " + (usSide ? "our" : "the enemy") + " team does now. Not counted in the win rate."));
+    if (ex.tag) notes.push((ex.tag === "early" ? L("초반형", "Early-game") : L("후반형", "Late-game")) + L(" — 12분 전에 끝난 판과 25분 넘은 판의 승률 차가 " + signed(ex.elp, 0) + "%p 안팎입니다. 판 길이는 경기 뒤에 아는 값이라 설명으로만 씁니다.",
+      " — the win-rate gap between games that ended before 12 min and games over 25 min is about " + signed(ex.elp, 0) + "pp. Game length is only known afterward, so it is used for explanation only."));
+    if (usSide && mine) notes.push(L("내 기록 " + mine[0] + "판 · 승률 " + (mine[1] / mine[0] * 100).toFixed(0) + "% — 모형 승률과 따로 봅니다.", "My record: " + mine[0] + " games · " + (mine[1] / mine[0] * 100).toFixed(0) + "% win rate — shown separately from the model win rate."));
+    if (notes.length) html += "<h3>" + L("참고", "Notes") + "</h3>" + notes.map(function (n) { return '<p class="note">' + esc(n) + "</p>"; }).join("");
     box.innerHTML = html;
     box.hidden = false;
   }
 
   /* ── 그리기: 고르기 · 입력 줄 ── */
   function renderRoleChips(el, current, key) {
-    const opts = [["", "전체"]].concat(ROLES6.map(function (x) { return [x, x]; }));
+    const opts = [["", L("전체", "All")]].concat(ROLES6.map(function (x) { return [x, rl(x)]; }));
     el.innerHTML = opts.map(function (o) { return '<button type="button" class="chip-btn" data-' + key + '="' + esc(o[0]) + '" aria-pressed="' + String(current === o[0]) + '">' + esc(o[1]) + "</button>"; }).join("");
   }
   function renderPicker(t) {
     renderRoleChips($("picker-role"), st.pickerRole, "prole");
     $("pool-edit").checked = !!st.poolEdit;
     document.querySelector(".picker").classList.toggle("editing", !!st.poolEdit);
-    $("picker-note").textContent = st.poolEdit ? "눌러서 내 풀에 넣고 뺍니다(★). 다 고치면 '내 풀 고치기'를 끕니다." :
-      "누르면 지금 칸(밝게 빛나는 칸)에 넣습니다. ★는 내 풀입니다.";
+    $("picker-note").textContent = st.poolEdit ? L("눌러서 내 풀에 넣고 뺍니다(★). 다 고치면 '내 풀 고치기'를 끕니다.", "Click to add to or remove from my pool (★). Turn off 'Edit my pool' when done.") :
+      L("누르면 지금 칸(밝게 빛나는 칸)에 넣습니다. ★는 내 풀입니다.", "Click to put a hero in the current slot (the glowing one). ★ marks my pool.");
     const u = used();
     const order = H.map(function (h, i) { return i; }).filter(function (i) { return !st.pickerRole || roleKo(i) === st.pickerRole; })
-      .sort(function (a, b) { return ko(a).localeCompare(ko(b), "ko"); });
-    const noban = t && !st.poolEdit && t.row.endsWith("Ban") ? '<button type="button" class="hbtn noban" data-noban="1" aria-label="밴 없음 — 이 밴 차례를 건너뜀"><span class="n">밴 없음</span></button>' : "";
+      .sort(function (a, b) { return ko(a).localeCompare(ko(b), EN ? "en" : "ko"); });
+    const noban = t && !st.poolEdit && t.row.endsWith("Ban") ? '<button type="button" class="hbtn noban" data-noban="1" aria-label="' + L("밴 없음 — 이 밴 차례를 건너뜀", "No ban — skip this ban turn") + '"><span class="n">' + L("밴 없음", "No ban") + "</span></button>" : "";
     $("hero-grid").innerHTML = noban + order.map(function (i) {
       const en = H[i].en, isUsed = u.has(en);
       return '<button type="button" class="hbtn' + (isUsed && !st.poolEdit ? " used" : "") + (pool.has(en) ? " star" : "") + '" data-hero="' + esc(en) + '"' +
-        (isUsed && !st.poolEdit ? ' aria-disabled="true"' : "") + ' aria-label="' + esc(ko(i) + (pool.has(en) ? " (내 풀)" : "")) + '">' + pt(i) + '<span class="n">' + esc(ko(i)) + "</span></button>";
+        (isUsed && !st.poolEdit ? ' aria-disabled="true"' : "") + ' aria-label="' + esc(ko(i) + (pool.has(en) ? L(" (내 풀)", " (my pool)") : "")) + '">' + pt(i) + '<span class="n">' + esc(ko(i)) + "</span></button>";
     }).join("");
   }
   function renderBar(t, r) {
     const tgt = $("ib-target");
     tgt.className = "ib-target" + (t && !st.poolEdit ? (t.row.startsWith("us") ? " us" : " them") : "");
-    tgt.textContent = st.poolEdit ? "내 풀 고치기" : (t ? "지금 칸: " + ROW_KO[t.row] + " " + (t.i + 1) : "빈 칸 없음");
+    tgt.textContent = st.poolEdit ? L("내 풀 고치기", "Edit my pool") : (t ? L("지금 칸: ", "Current slot: ") + ROW_KO[t.row] + " " + (t.i + 1) : L("빈 칸 없음", "No empty slot"));
     const q = $("q").value;
     let list, hint;
-    if (q.trim()) { list = search(q).slice(0, 8); hint = list.length ? "" : "맞는 영웅이 없습니다"; }
+    if (q.trim()) { list = search(q).slice(0, 8); hint = list.length ? "" : L("맞는 영웅이 없습니다", "No matching hero"); }
     else if (t && !st.poolEdit) {
       const side = sideFor(t);
       list = (side === "us" ? r.us : r.them).candidates.slice(0, 6).map(function (c) { return c.hero; });
-      hint = side === "us" ? "우리 추천 상위" : "상대에게 좋은 영웅";
+      hint = side === "us" ? L("우리 추천 상위", "Top picks for us") : L("상대에게 좋은 영웅", "Good for the enemy");
     } else { list = []; hint = ""; }
     $("matches").innerHTML = (hint ? '<span class="hint">' + esc(hint) + "</span>" : "") + list.map(function (i) {
       return '<button type="button" class="mchip" data-hero="' + esc(H[i].en) + '">' + pt(i) + esc(ko(i)) + "</button>";
-    }).join("") + (t && !st.poolEdit && t.row.endsWith("Ban") ? '<button type="button" class="mchip noban" data-noban="1">밴 없음</button>' : "");
+    }).join("") + (t && !st.poolEdit && t.row.endsWith("Ban") ? '<button type="button" class="mchip noban" data-noban="1">' + L("밴 없음", "No ban") + "</button>" : "");
   }
 
   /* ── 그리기: 조합 판정 ── */
   const DUR_LABEL = (function () {
     const e = D.durEdges || [];
     if (!e.length) return [];
-    return [e[0] + "분 전"].concat(e.slice(1).map(function (v, k) { return e[k] + "~" + v + "분"; })).concat([e[e.length - 1] + "분 넘게"]);
+    return [L(e[0] + "분 전", "under " + e[0] + " min")].concat(e.slice(1).map(function (v, k) { return L(e[k] + "~" + v + "분", e[k] + "–" + v + " min"); })).concat([L(e[e.length - 1] + "분 넘게", "over " + e[e.length - 1] + " min")]);
   })();
-  function lvText(t) { return t.level >= 3 ? "3명 이상" : t.level + "명"; }
+  function lvText(t) { return t.level >= 3 ? L("3명 이상", "3 or more") : L(t.level + "명", String(t.level)); }
   /* ── 조합 판정 위쪽: 판 요약 · 게임 계획 · 지도 · 내 영웅(사용 메모 11-09) ──
      로짓 = 기본 세기 + 시너지 + 카운터 + 조합 구성으로 정확히 나뉜다(logit()과 같은 항). %p는 기울기 근사. */
   function splitLogit(A, B) {
@@ -1732,11 +1911,12 @@ function makeReader(D) {
   function fmtT(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
   function durBin(sec) { const m = sec / 60; let b = 0; for (const e of D.durEdges || []) if (m >= e) b++; return b; }
   function spotName(mi, xy) {
-    const v = xy[1] < mi.h / 3 ? "위" : (xy[1] > mi.h * 2 / 3 ? "아래" : "가운데");
+    const mid = xy[1] >= mi.h / 3 && xy[1] <= mi.h * 2 / 3;
+    const v = xy[1] < mi.h / 3 ? L("위", "top") : (xy[1] > mi.h * 2 / 3 ? L("아래", "bottom") : L("가운데", "middle"));
     const hzs = mi.spots.map(function (s) { return s[0]; }), spread = Math.max.apply(null, hzs) - Math.min.apply(null, hzs);
     if (spread < mi.w * 0.1) return v;
-    const hz = xy[0] < mi.w * 0.45 ? "왼쪽" : (xy[0] > mi.w * 0.55 ? "오른쪽" : "");
-    return hz ? (v === "가운데" ? hz : hz + " " + v) : v;
+    const hz = xy[0] < mi.w * 0.45 ? L("왼쪽", "left") : (xy[0] > mi.w * 0.55 ? L("오른쪽", "right") : "");
+    return hz ? (mid ? hz : L(hz + " " + v, v + " " + hz)) : v;
   }
   function myHero(A) {
     if (st.me && idxOf[st.me] !== undefined && A.indexOf(idxOf[st.me]) >= 0) return idxOf[st.me];
@@ -1746,16 +1926,18 @@ function makeReader(D) {
   }
   function roleLine(parts) {
     return parts.rc.map(function (t) {
-      const rn = D.roles[t.role];
-      return t.level > t.base ? rn + " " + t.level + "명" : rn + (t.level ? " " + t.level + "명" : " 없음");
+      const rn = rl(D.roles[t.role]);
+      return t.level ? L(rn + " " + t.level + "명", rn + " ×" + t.level) : L(rn + " 없음", "no " + rn);
     }).join(" · ");
   }
+  /* 판 길이 구간의 판정 — 그 구간 승률 pb를 이 판 전체 승률 p와 견준다. 게임 계획의 표와 그래프가 같이 쓴다 */
+  function durCls(pb, p) { return pb >= Math.max(0.5, p) + 0.015 ? "up" : pb < 0.5 || pb <= p - 0.03 ? "down" : ""; }
   function renderReading(r, v) {
     const A = r.A, B = r.B, toP = function (lg) { return lg * v.slope; };
-    const ppTxt = function (x) { return signed(x, 1) + "%p"; };
+    const ppTxt = function (x) { return signed(x, 1) + PP_UNIT; };
     const cls = function (x) { return x >= 0.05 ? "pos" : x <= -0.05 ? "neg" : ""; };
     const diff = v.p - 0.5, down = diff < 0;
-    const tag = Math.abs(diff) < 0.015 ? ["팽팽", ""] : diff > 0 ? [diff >= 0.05 ? "유리" : "조금 유리", "up"] : [diff <= -0.05 ? "불리" : "조금 불리", "down"];
+    const tag = Math.abs(diff) < 0.015 ? [L("팽팽", "Even"), ""] : diff > 0 ? [diff >= 0.05 ? L("유리", "Favored") : L("조금 유리", "Slightly favored"), "up"] : [diff <= -0.05 ? L("불리", "Unfavored") : L("조금 불리", "Slightly unfavored"), "down"];
     const rU = roleLine(v.sides[0].parts), rT = roleLine(v.sides[1].parts);
     /* 자리(역할)별 맞대결(사용 메모 11-12 "왜 불리한지") — 영웅별 몫(heroShare)을 같은 역할끼리 묶어 우리 − 상대. 숫자는 모두 우리 승률 몫(%p) */
     const shU = A.map(function (x) { return heroShare(x, A, B); }), shT = B.map(function (x) { return heroShare(x, B, A); });
@@ -1763,20 +1945,21 @@ function makeReader(D) {
     const mrows = [];
     D.roles.forEach(function (rn, ri) {
       const U = shU.filter(function (h) { return H[h.hero].role === ri; }), T = shT.filter(function (h) { return H[h.hero].role === ri; });
-      if (U.length || T.length) mrows.push({ k: rn, U: U, T: T, pp: toP(sumTot(U) - sumTot(T)) });
+      if (U.length || T.length) mrows.push({ k: rl(rn), U: U, T: T, pp: toP(sumTot(U) - sumTot(T)) });
     });
     const rcd = toP(v.sides[0].parts.rcSum - v.sides[1].parts.rcSum);
-    if (Math.abs(rcd) >= 0.05) mrows.push({ k: "역할 수", rc: true, U: [], T: [], pp: rcd });
+    if (Math.abs(rcd) >= 0.05) mrows.push({ k: L("역할 수", "Role counts"), rc: true, U: [], T: [], pp: rcd });
     mrows.sort(function (a, b) { return down ? a.pp - b.pp : b.pp - a.pp; });
     const namesOf = function (ri, T) { return T.filter(function (i) { return H[i].role === ri; }).map(ko).join(" · "); };
     const atomText = function (q) {
-      const own = q.ours ? A : B, opp = q.ours ? B : A, oppLab = q.ours ? "상대 " : "우리 ", a = q.a, strong = a.v > 0;
-      const what = a.t === "base" ? D.maps[st.map].ko + "에서 원래 " + (strong ? "센" : "약한") + " 영웅"
-        : a.t === "ap" ? josa(ko(a.o), "과", "와") + " " + (strong ? "잘 맞음" : "안 맞음")
-          : a.t === "ep" ? oppLab + ko(a.o) + " 상대로 " + (strong ? "강함" : "약함")
-            : a.t === "hr" ? "같은 팀 " + D.roles[a.r] + "(" + namesOf(a.r, own.filter(function (i) { return i !== q.h; })) + ") 옆에서 " + (strong ? "강함" : "약함")
-              : oppLab + D.roles[a.r] + "(" + namesOf(a.r, opp) + ") 상대로 " + (strong ? "강함" : "약함");
-      return (q.ours ? "우리 " : "상대 ") + ko(q.h) + " — " + what + " " + signed(q.our, 1);
+      const own = q.ours ? A : B, opp = q.ours ? B : A, oppLab = q.ours ? "상대 " : "우리 ", oppEn = q.ours ? "enemy " : "our ", a = q.a, strong = a.v > 0, sw = strong ? "strong" : "weak";
+      const mates = function () { return namesOf(a.r, own.filter(function (i) { return i !== q.h; })); };
+      const what = a.t === "base" ? L(D.maps[st.map].ko + "에서 원래 " + (strong ? "센" : "약한") + " 영웅", "naturally " + sw + " on " + mapNm())
+        : a.t === "ap" ? L(josa(ko(a.o), "과", "와") + " " + (strong ? "잘 맞음" : "안 맞음"), (strong ? "works well with " : "works poorly with ") + ko(a.o))
+          : a.t === "ep" ? L(oppLab + ko(a.o) + " 상대로 " + (strong ? "강함" : "약함"), sw + " against " + oppEn + ko(a.o))
+            : a.t === "hr" ? L("같은 팀 " + D.roles[a.r] + "(" + mates() + ") 옆에서 " + (strong ? "강함" : "약함"), sw + " next to allied " + rl(D.roles[a.r]) + " (" + mates() + ")")
+              : L(oppLab + D.roles[a.r] + "(" + namesOf(a.r, opp) + ") 상대로 " + (strong ? "강함" : "약함"), sw + " against " + oppEn + rl(D.roles[a.r]) + " (" + namesOf(a.r, opp) + ")");
+      return (q.ours ? L("우리 ", "Our ") : L("상대 ", "Enemy ")) + ko(q.h) + " — " + what + " " + signed(q.our, 1);
     };
     const whyOf = function (row) {
       const out = [];
@@ -1791,47 +1974,59 @@ function makeReader(D) {
       out.sort(function (x, y) { return Math.abs(y.our) - Math.abs(x.our); });
       return out.slice(0, 3).map(atomText);
     };
-    const who = function (x) { return x.rc ? "" : "(" + (x.U.map(function (h) { return ko(h.hero); }).join(" · ") || "없음") + " vs " + (x.T.map(function (h) { return ko(h.hero); }).join(" · ") || "없음") + ", " + ppTxt(x.pp) + ")"; };
+    const who = function (x) { return x.rc ? "" : "(" + (x.U.map(function (h) { return ko(h.hero); }).join(" · ") || L("없음", "none")) + " vs " + (x.T.map(function (h) { return ko(h.hero); }).join(" · ") || L("없음", "none")) + ", " + ppTxt(x.pp) + ")"; };
 
     /* 1) 머리 — 승률 · 한 줄 판정 · 양 팀 · 로딩 화면 랭크 */
     const roles = mrows.filter(function (x) { return !x.rc; });
     const best = roles.slice().sort(function (a, b) { return b.pp - a.pp; })[0], worst = roles.slice().sort(function (a, b) { return a.pp - b.pp; })[0];
     let say = "";
-    if (Math.abs(diff) < 0.015) say = "두 조합이 거의 팽팽합니다.";
+    if (Math.abs(diff) < 0.015) say = L("두 조합이 거의 팽팽합니다.", "The two drafts are nearly even.");
     else {
       const parts = [];
-      if (best && best.pp >= 0.3) parts.push("가장 앞서는 자리는 <b>" + esc(best.k) + "</b>" + esc(who(best)));
-      if (worst && worst.pp <= -0.3) parts.push("가장 밀리는 자리는 <b>" + esc(worst.k) + "</b>" + esc(who(worst)));
-      say = parts.length ? parts.join(", ") + "입니다." : "여러 자리에서 조금씩 주고받은 판입니다.";
+      if (best && best.pp >= 0.3) parts.push(L("가장 앞서는 자리는 <b>" + esc(best.k) + "</b>" + esc(who(best)), "Biggest edge: <b>" + esc(best.k) + "</b> " + esc(who(best))));
+      if (worst && worst.pp <= -0.3) parts.push(L("가장 밀리는 자리는 <b>" + esc(worst.k) + "</b>" + esc(who(worst)), "Biggest deficit: <b>" + esc(worst.k) + "</b> " + esc(who(worst))));
+      say = parts.length ? L(parts.join(", ") + "입니다.", parts.join(". ") + ".") : L("여러 자리에서 조금씩 주고받은 판입니다.", "Small edges are traded across several roles.");
     }
     if (v.dur.length) {
       const hi = v.dur.indexOf(Math.max.apply(null, v.dur));
-      if (v.dur[hi] >= 0.53) say += "<br><b>" + esc(DUR_LABEL[hi]) + "</b>에 가장 강하니(" + pct(v.dur[hi]) + ") 그 시간대 오브젝트에서 싸움을 거십시오.";
+      if (v.dur[hi] >= 0.53) say += "<br>" + L("<b>" + esc(DUR_LABEL[hi]) + "</b>에 가장 강하니(" + pct(v.dur[hi]) + ") 그 시간대 오브젝트에서 싸움을 거십시오.",
+        "Strongest in games ending <b>" + esc(DUR_LABEL[hi]) + "</b> (" + pct(v.dur[hi]) + ") — take fights at objectives in that window.");
     }
     let rk = "";
     if (LAST_RANKS) {
       const avg = function (rows) {
         const pts = rows.map(rankPoint).filter(function (p) { return p !== null; });
         const unread = rows.filter(function (x) { return !x || x.league === "?"; }).length;
-        return (pts.length ? "평균 <b>" + esc(rankName(pts.reduce(function (a, b) { return a + b; }, 0) / pts.length)) + "</b>" : "랭크 없음") + (unread ? "(" + unread + "칸 못 읽음)" : "");
+        return (pts.length ? L("평균 <b>", "avg <b>") + esc(rankName(pts.reduce(function (a, b) { return a + b; }, 0) / pts.length)) + "</b>" : L("랭크 없음", "no ranks")) + (unread ? L("(" + unread + "칸 못 읽음)", " (" + unread + " unread)") : "");
       };
-      rk = "로딩 화면 랭크 — 우리 " + avg(LAST_RANKS.us) + " · 상대 " + avg(LAST_RANKS.them);
+      rk = L("로딩 화면 랭크 — 우리 ", "Loading-screen ranks — ours ") + avg(LAST_RANKS.us) + L(" · 상대 ", " · enemy ") + avg(LAST_RANKS.them);
+      /* 칸마다 어느 영웅의 랭크인지 — 앱이 로딩 화면의 영웅 이름을 읽어 보낸 판에서만(이름을 못 읽은 칸은 초상 없이) */
+      const line = function (lab, color, rows) {
+        return '<span class="rkl"><span class="lab" style="color:var(' + color + ')">' + lab + "</span>" + rows.map(function (x) {
+          const h = x && typeof x.hero === "string" ? idxOf[x.hero] : undefined;
+          return '<span class="rkc' + (x && x.me ? " me" : "") + '"' + (h !== undefined ? ' title="' + esc(ko(h)) + '"' : "") + ">" + (h !== undefined ? pt(h) : "") + esc(rankOne(x)) + (x && x.me ? L("(나)", " (me)") : "") + "</span>";
+        }).join("") + "</span>";
+      };
+      const named = function (rows) { return rows.some(function (x) { return x && typeof x.hero === "string" && idxOf[x.hero] !== undefined; }); };
+      if (named(LAST_RANKS.us) || named(LAST_RANKS.them)) rk += line(L("우리", "Ours"), "--us", LAST_RANKS.us) + line(L("상대", "Enemy"), "--them", LAST_RANKS.them);
     }
     $("v-head").innerHTML = '<div><span class="pct ' + tag[1] + '">' + pct(v.p) + '</span><span class="tag ' + tag[1] + '">' + tag[0] + "</span></div>" +
       '<p class="say">' + say + "</p>" +
-      '<div class="teams"><div><span class="lab" style="color:var(--us)">우리</span>' + A.map(function (i) { return pt(i); }).join("") + "</div>" +
-      '<div><span class="lab" style="color:var(--them)">상대</span>' + B.map(function (i) { return pt(i); }).join("") + "</div></div>" +
+      '<div class="teams"><div><span class="lab" style="color:var(--us)">' + L("우리", "Ours") + "</span>" + A.map(function (i) { return pt(i); }).join("") + "</div>" +
+      '<div><span class="lab" style="color:var(--them)">' + L("상대", "Enemy") + "</span>" + B.map(function (i) { return pt(i); }).join("") + "</div></div>" +
       (rk ? '<p class="rank">' + rk + "</p>" : "") +
       (rk && HOST && ENV && ENV.rankShare === null
-        ? '<p class="rank-ask">이 랭크는 지금 보내지 않습니다. 보내면 판의 매칭 균형과 MMR 추정에 쓰입니다(자료가 모이면 제공할 예정입니다). <button type="button" class="btn primary" id="rank-consent-v">보내기 설정…</button></p>'
+        ? '<p class="rank-ask">' + L("이 랭크는 지금 보내지 않습니다. 보내면 판의 매칭 균형과 MMR 추정에 쓰입니다(자료가 모이면 제공할 예정입니다).",
+          "These ranks are not being sent now. If sent, they are used for match-balance and MMR estimates (to be offered once enough data is collected).") +
+          ' <button type="button" class="btn primary" id="rank-consent-v">' + L("보내기 설정…", "Sharing settings…") + "</button></p>"
         : "");
 
     /* 2) 자리별 맞대결 — 줄마다 가장 큰 까닭은 마우스를 올리면 */
-    const faces = function (L) { return L.length ? L.map(function (h) { return pt(h.hero); }).join("") : '<span class="note">없음</span>'; };
-    $("v-duel").innerHTML = "<h2>자리별 맞대결</h2>" + '<div class="duel">' + mrows.map(function (x) {
+    const faces = function (hs) { return hs.length ? hs.map(function (h) { return pt(h.hero); }).join("") : '<span class="note">' + L("없음", "none") + "</span>"; };
+    $("v-duel").innerHTML = "<h2>" + L("자리별 맞대결", "Role matchups") + "</h2>" + '<div class="duel">' + mrows.map(function (x) {
       const why = x.rc ? [] : whyOf(x);
       return '<span class="r">' + esc(x.k) + '</span><span class="vs"' + (why.length ? ' title="' + esc(why.join("\n")) + '"' : "") + ">" +
-        (x.rc ? '<span class="note">' + esc("우리 " + (rU || "기준 구성") + " · 상대 " + (rT || "기준 구성")) + "</span>" : faces(x.U) + "<i>vs</i>" + faces(x.T)) +
+        (x.rc ? '<span class="note">' + esc(L("우리 " + (rU || "기준 구성") + " · 상대 " + (rT || "기준 구성"), "Ours: " + (rU || "baseline makeup") + " · Enemy: " + (rT || "baseline makeup"))) + "</span>" : faces(x.U) + "<i>vs</i>" + faces(x.T)) +
         '</span><b class="' + cls(x.pp) + '">' + signed(x.pp, 1) + "</b>";
     }).join("") + "</div>";
 
@@ -1840,7 +2035,7 @@ function makeReader(D) {
     const steps = [];
     if (mi) {
       const seen = {};
-      for (const c of mi.camps) if (c.first !== null && !seen[c.ko]) { seen[c.ko] = 1; steps.push({ t: c.first, w: c.ko + " 첫 등장", sub: "", cls: "" }); }
+      for (const c of mi.camps) if (c.first !== null && !seen[c.ko]) { seen[c.ko] = 1; steps.push({ t: c.first, w: L(c.ko + " 첫 등장", dn(c) + " first spawn"), sub: "", cls: "" }); }
       if (mi.obj) {
         const n = Math.min(8, Math.ceil(mi.obj.cycles) + 1);
         for (let k = 0; k < n; k++) {
@@ -1848,37 +2043,41 @@ function makeReader(D) {
           if (t > 30 * 60) break;
           const b = durBin(t), pb = v.dur.length ? v.dur[b] : v.p;
           const where = mi.chain ? " — " + spotName(mi, mi.spots[mi.chain[k % mi.chain.length]]) : "";
-          const good = pb >= Math.max(0.5, v.p) + 0.015, bad = pb < 0.5 || pb <= v.p - 0.03;
-          steps.push({ t: t, k: k, w: "오브젝트 " + (k + 1) + "번째 결판" + where, cls: good ? "up" : bad ? "down" : "",
-            sub: good ? "우리 시간대 — 싸움 걸 때" : bad ? "상대 시간대 — 무리하지 않기" : "",
-            tip: v.dur.length ? DUR_LABEL[b] + " 판이면 우리 " + pct(pb) : "" });
+          const cls = durCls(pb, v.p);
+          steps.push({ t: t, k: k, w: L("오브젝트 " + (k + 1) + "번째 결판", "Objective #" + (k + 1)) + where, cls: cls,
+            sub: cls === "up" ? L("우리 시간대 — 싸움 걸 때", "Our window — take the fight") : cls === "down" ? L("상대 시간대 — 무리하지 않기", "Their window — do not overcommit") : "",
+            tip: v.dur.length ? L(DUR_LABEL[b] + " 판이면 우리 " + pct(pb), "Games ending " + DUR_LABEL[b] + ": ours " + pct(pb)) : "" });
         }
       }
     }
     steps.sort(function (a, b) { return a.t - b.t; });
     let shape = "";
     if (v.dur.length) {
-      const maxDev = Math.max(0.03, Math.max.apply(null, v.dur.map(function (p) { return Math.abs(p - 0.5); })));
-      shape = '<div class="dshape" role="img" aria-label="' + esc(v.dur.map(function (p, b) { return DUR_LABEL[b] + " " + pct(p); }).join(", ")) + '">' + v.dur.map(function (p, b) {
-        const op = (0.3 + 0.7 * Math.abs(p - 0.5) / maxDev).toFixed(2);
-        return '<div title="' + esc(DUR_LABEL[b] + " 판이면 우리 " + pct(p)) + '"><b style="background:var(' + (p >= 0.5 ? "--c-us" : "--c-them") + ");opacity:" + op + '"></b>' + esc(DUR_LABEL[b]) + " " + (p * 100).toFixed(0) + "%</div>";
+      /* 막대 높이 = 그 길이로 끝난 판의 우리 승률(구간끼리 견줌), 색 = 아래 표와 같은 판정(durCls) — 표에서 '상대 시간대'인 구간이 그래프에서도 같은 색이다 */
+      const lo = Math.min.apply(null, v.dur), span = Math.max(0.04, Math.max.apply(null, v.dur) - lo);
+      const word = { up: L("우리 시간대", "our window"), down: L("상대 시간대", "their window"), "": L("보통", "neutral") };
+      shape = '<p class="dshape-key">' + L("판이 끝난 시간대별 우리 승률", "Our win rate by game length") + '<i style="background:var(--c-us)"></i>' + word.up + '<i style="background:var(--c-them)"></i>' + word.down + "</p>" +
+        '<div class="dshape" role="img" aria-label="' + esc(v.dur.map(function (p, b) { return DUR_LABEL[b] + " " + pct(p) + " " + word[durCls(p, v.p)]; }).join(", ")) + '">' + v.dur.map(function (p, b) {
+        const cls = durCls(p, v.p), h = Math.round(10 + 34 * (p - lo) / span);
+        return '<div class="' + cls + '" title="' + esc(L(DUR_LABEL[b] + " 판이면 우리 " + pct(p), "Games ending " + DUR_LABEL[b] + ": ours " + pct(p)) + " — " + word[cls]) + '"><b style="height:' + h + 'px"></b>' + esc(DUR_LABEL[b]) + "<em>" + (p * 100).toFixed(0) + "%</em></div>";
       }).join("") + "</div>";
     }
     const sT = v.sides[1].pairs[0];
     const warn = [];
-    v.bad.slice(0, 2).forEach(function (q) { if (q.logit < 0) { const it = lead(q.items)[0]; warn.push(esc(ko(q.y)) + " 조심 — " + esc(reasonBody(it, q.x, q.y, "counter"))); } });
-    if (sT && sT.logit > 0) warn.push("상대 " + esc(ko(sT.x) + " + " + ko(sT.a)) + " 짝이 같이 움직일 때");
-    $("v-plan").innerHTML = "<h2>게임 계획 — 언제 싸울까</h2>" + shape +
+    v.bad.slice(0, 2).forEach(function (q) { if (q.logit < 0) { const it = lead(q.items)[0]; warn.push(L(esc(ko(q.y)) + " 조심 — ", "Watch " + esc(ko(q.y)) + " — ") + esc(reasonBody(it, q.x, q.y, "counter"))); } });
+    if (sT && sT.logit > 0) warn.push(L("상대 " + esc(ko(sT.x) + " + " + ko(sT.a)) + " 짝이 같이 움직일 때", "When enemy " + esc(ko(sT.x) + " + " + ko(sT.a)) + " move together"));
+    $("v-plan").innerHTML = "<h2>" + L("게임 계획 — 언제 싸울까", "Game plan — when to fight") + "</h2>" + shape +
       (steps.length ? '<ol class="steps">' + steps.map(function (s) {
         return '<li' + (s.tip ? ' title="' + esc(s.tip) + '"' : "") + '><span class="t">' + fmtT(s.t) + '</span><span><span class="w ' + s.cls + '">' + esc(s.w) + "</span>" + (s.sub ? "<small>" + esc(s.sub) + "</small>" : "") + "</span></li>";
-      }).join("") + "</ol>" : '<p class="note">이 맵의 오브젝트 시각 자료가 없습니다.</p>') +
-      (warn.length ? '<h3>조심할 것</h3><ul class="maprules">' + warn.map(function (w) { return "<li>" + w + "</li>"; }).join("") + "</ul>" : "");
+      }).join("") + "</ol>" : '<p class="note">' + L("이 맵의 오브젝트 시각 자료가 없습니다.", "No objective timing data for this map.") + "</p>") +
+      (warn.length ? "<h3>" + L("조심할 것", "Watch out for") + '</h3><ul class="maprules">' + warn.map(function (w) { return "<li>" + w + "</li>"; }).join("") + "</ul>" : "");
 
     /* 4) 지도 */
     if (mi && mi.img) {
       const occ = {};
       steps.forEach(function (s) { if (s.k !== undefined && mi.chain) { const id = mi.chain[s.k % mi.chain.length]; (occ[id] = occ[id] || []).push({ n: s.k + 1, cls: s.cls }); } });
-      let svg = '<svg viewBox="0 0 ' + mi.w + " " + mi.h + '" role="img" aria-label="' + esc(D.maps[st.map].ko) + ' 지도 — 오브젝트 · 캠프 위치"><title>원 = 오브젝트(숫자 = 몇 번째, 파랑 = 우리 시간대 · 빨강 = 상대 시간대), 노란 칸 = 캠프(첫 등장 시각), 흰 테 = 핵</title><image href="' + mi.img + '" width="' + mi.w + '" height="' + mi.h + '"/>';
+      let svg = '<svg viewBox="0 0 ' + mi.w + " " + mi.h + '" role="img" aria-label="' + esc(mapNm()) + L(" 지도 — 오브젝트 · 캠프 위치", " map — objective and camp locations") + '"><title>' +
+        L("원 = 오브젝트(숫자 = 몇 번째, 파랑 = 우리 시간대 · 빨강 = 상대 시간대), 노란 칸 = 캠프(첫 등장 시각), 흰 테 = 핵", "Circle = objective (number = order; blue = our window, red = their window), yellow square = camp (first spawn time), white ring = core") + '</title><image href="' + mi.img + '" width="' + mi.w + '" height="' + mi.h + '"/>';
       mi.cores.forEach(function (c) { svg += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="7" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>'; });
       mi.camps.forEach(function (c) {
         svg += '<rect x="' + (c.xy[0] - 5) + '" y="' + (c.xy[1] - 5) + '" width="10" height="10" rx="2" fill="#f2c94c" stroke="#222" stroke-width="1"/>';
@@ -1890,9 +2089,10 @@ function makeReader(D) {
         svg += '<text x="' + s[0] + '" y="' + (s[1] + 4) + '" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">' + (o.length ? o.map(function (x) { return x.n; }).join(",") : "?") + "</text>";
       });
       svg += "</svg>";
-      $("v-map").innerHTML = "<h2>" + esc(D.maps[st.map].ko) + (mi.kind ? ' <small class="note">' + esc(mi.kind) + "</small>" : "") + "</h2>" +
+      const rules = EN && mi.rulesEn && mi.rulesEn.length ? mi.rulesEn : mi.rules;
+      $("v-map").innerHTML = "<h2>" + esc(mapNm()) + (mi.kind ? ' <small class="note">' + esc(EN && mi.kindEn ? mi.kindEn : mi.kind) + "</small>" : "") + "</h2>" +
         '<div class="mapbox">' + svg + "</div>" +
-        (mi.rules.length ? '<ul class="maprules">' + mi.rules.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "");
+        (rules.length ? '<ul class="maprules">' + rules.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "");
       $("v-map").hidden = false;
     } else $("v-map").hidden = true;
 
@@ -1906,52 +2106,74 @@ function makeReader(D) {
     const tl = (D.talents || [])[me], tm = D.talentMeta || {};
     const known = !!st.me && idxOf[st.me] === me;
     const picker = !known || st.mePick
-      ? '<div class="mepick" role="group" aria-label="내 영웅 고르기"><span class="note">' + (known ? "다른 영웅으로 보기:" : "내 영웅을 눌러 고르십시오:") + "</span>" +
+      ? '<div class="mepick" role="group" aria-label="' + L("내 영웅 고르기", "Choose my hero") + '"><span class="note">' + (known ? L("다른 영웅으로 보기:", "View another hero:") : L("내 영웅을 눌러 고르십시오:", "Click your hero:")) + "</span>" +
         A.map(function (x) { return '<button type="button" data-me="' + esc(H[x].en) + '" aria-pressed="' + (x === me) + '" title="' + esc(ko(x)) + '">' + pt(x) + "</button>"; }).join("") + "</div>"
       : "";
-    $("v-me").innerHTML = '<div class="card-head"><div class="mehead">' + pt(me) + "<h2>내 영웅 — " + esc(ko(me)) + (known ? "" : "(추정)") + "</h2></div>" +
-      (known ? '<button type="button" class="linkbtn" id="me-change">' + (st.mePick ? "닫기" : "바꾸기") + "</button>" : "") + "</div>" + picker +
-      (mine && mine[0] ? '<p class="note">내 기록 ' + mine[0] + "판 " + (mine[1] / mine[0] * 100).toFixed(0) + "% 승</p>" : "") +
+    $("v-me").innerHTML = '<div class="card-head"><div class="mehead">' + pt(me) + "<h2>" + L("내 영웅 — ", "My hero — ") + esc(ko(me)) + (known ? "" : L("(추정)", " (guess)")) + "</h2></div>" +
+      (known ? '<button type="button" class="linkbtn" id="me-change">' + (st.mePick ? L("닫기", "Close") : L("바꾸기", "Change")) + "</button>" : "") + "</div>" + picker +
+      (mine && mine[0] ? '<p class="note">' + L("내 기록 " + mine[0] + "판 " + (mine[1] / mine[0] * 100).toFixed(0) + "% 승", "My record: " + mine[0] + " games, " + (mine[1] / mine[0] * 100).toFixed(0) + "% wins") + "</p>" : "") +
       /* 건의 #29: 이 특성은 판 상황과 무관한 일반 빌드 — 위쪽에 이름표로 밝힌다(상황별 추천은 아직 없음) */
-      (tl ? '<p class="note"><b>일반 추천 빌드</b> — 이번 판 조합 · 상대를 보고 고른 것이 아닙니다</p><div class="tal7">' + tl.map(function (t) {
-        const a = t.top[0], b = t.top[1];
-        const tip = a.ko + " " + (a.pr * 100).toFixed(0) + "%" + (a.s ? " — " + a.s : "") + (b ? "\n2위 " + b.ko + " " + (b.pr * 100).toFixed(0) + "%" : "");
+      (tl ? '<p class="note">' + L("<b>일반 추천 빌드</b> — 이번 판 조합 · 상대를 보고 고른 것이 아닙니다", "<b>General build</b> — not chosen for this draft or these opponents") + '</p><div class="tal7">' + tl.map(function (t) {
+        const a = t.top[0], b = t.top[1], sd = EN && a.se ? a.se : a.s;
+        const tip = dn(a) + " " + (a.pr * 100).toFixed(0) + "%" + (sd ? " — " + sd : "") + (b ? L("\n2위 ", "\n#2 ") + dn(b) + " " + (b.pr * 100).toFixed(0) + "%" : "");
         /* 아이콘 모음(page/talent-icons.webp, 48px 칸 · 한 줄 32칸)은 companion 묶음에만 있다 — 앱 창 밖(시험용 한 장 HTML)에서는 글자만 */
         const icon = HOST && typeof a.ic === "number"
           ? '<i class="tal-ic" style="background-position:' + (-34 * (a.ic % 32)) + "px " + (-34 * Math.floor(a.ic / 32)) + 'px"></i>' : "";
-        return '<div title="' + esc(tip) + '"><b>' + t.lv + "</b>" + icon + esc(a.ko) + "</div>";
-      }).join("") + '</div><p class="note">단계마다 가장 많이 고른 특성(' + esc(tm.patch || "") + " 패치 " + (tm.games || 0).toLocaleString() + "판, 픽률) — 마우스를 올리면 설명과 2위</p>"
-        : '<p class="note">이 영웅의 특성 기록이 없습니다(자료 패치 뒤에 나온 영웅).</p>') +
+        return '<div title="' + esc(tip) + '"><b>' + t.lv + "</b>" + icon + esc(dn(a)) + "</div>";
+      }).join("") + '</div><p class="note">' + L("단계마다 가장 많이 고른 특성(" + esc(tm.patch || "") + " 패치 " + (tm.games || 0).toLocaleString() + "판, 픽률) — 마우스를 올리면 설명과 2위" +
+        (tl.some(function (t) { return t.given; }) ? ". 20레벨은 위 10레벨 궁극기를 고른 판에서 센 것입니다" : ""),
+        "Most-picked talent at each tier (patch " + esc(tm.patch || "") + ", " + (tm.games || 0).toLocaleString(LOCALE) + " games, pick rate) — hover for the description and the runner-up" +
+        (tl.some(function (t) { return t.given; }) ? ". Level 20 is counted among games that took the level-10 heroic shown above" : "")) + "</p>"
+        : '<p class="note">' + L("이 영웅의 특성 기록이 없습니다(자료 패치 뒤에 나온 영웅).", "No talent data for this hero (released after the data patch).") + "</p>") +
       '<div class="mepairs">' +
-      (hard.length ? '<div><span class="neg">조심</span> ' + hard.map(function (q) { return one(q.e, q.pp); }).join(" · ") + "</div>" : "") +
-      (easy.length ? '<div><span class="pos">편함</span> ' + easy.map(function (q) { return one(q.e, q.pp); }).join(" · ") + "</div>" : "") +
-      (al[0] && al[0].pp >= 0.1 ? '<div><span class="pos">함께</span> ' + one(al[0].a, al[0].pp) + "</div>" : "") + "</div>";
+      (hard.length ? '<div><span class="neg">' + L("조심", "Careful") + "</span> " + hard.map(function (q) { return one(q.e, q.pp); }).join(" · ") + "</div>" : "") +
+      (easy.length ? '<div><span class="pos">' + L("편함", "Favorable") + "</span> " + easy.map(function (q) { return one(q.e, q.pp); }).join(" · ") + "</div>" : "") +
+      (al[0] && al[0].pp >= 0.1 ? '<div><span class="pos">' + L("함께", "With") + "</span> " + one(al[0].a, al[0].pp) + "</div>" : "") + "</div>";
   }
   /* ── 조합 과부족 카드 — 계산은 COMP 구역, 여기는 문장과 그림. 숫자(…%p)는 2026-11-30 승률 분석(tools/comp_winrate.py)의 구간별 값 ── */
-  const CMP_CLS = { ok: "ok", need: "need", tight: "bad", short: "bad", over: "bad", none: "need", nofront: "need", ref: "ref" };
-  const CMP_CHIP = { ok: "적정", need: "필요", tight: "부족 위험", short: "부족", over: "과다", none: "없음", nofront: "전사 · 투사 없음", ref: "참고" };
-  const CMP_LOW = { wc: "이 구간의 팀은 영웅 세기를 빼고도 1.3~2.4%p 덜 이깁니다.", sus: "이 구간의 팀은 0.8~3.7%p 덜 이깁니다." };
-  function cmpNum(v) { return v >= 100 ? Math.round(v).toLocaleString("ko-KR") : v.toFixed(v < 2 ? 2 : 0); }
+  const CMP_CLS = { ok: "ok", need: "need", tight: "bad", short: "bad", over: "bad", weak: "need", none: "bad", nofront: "need", ref: "ref" };
+  const CMP_CHIP = { ok: L("적정", "OK"), need: L("필요", "Needed"), tight: L("부족 위험", "At risk"), short: L("부족", "Short"), over: L("과다", "Too much"), weak: L("약함", "Weak"), none: L("없음", "None"), nofront: L("전사 · 투사 없음", "No Tank · Bruiser"), ref: L("참고", "Reference") };
+  const AX_EN = { wc: "Wave clear", sus: "Sustained damage", tank: "Tanking", solo: "Solo laning", cc: "CC", heal: "Healing" };
+  function axName(ax) { return EN ? (AX_EN[ax.k] || ax.name) : ax.name; }
+  const CMP_LOW = { wc: L("이 구간의 팀은 영웅 세기를 빼고도 1.3~2.4%p 덜 이깁니다.", "Teams in this range win 1.3–2.4pp less, even after hero strength is taken out."),
+    sus: L("이 구간의 팀은 0.8~3.7%p 덜 이깁니다.", "Teams in this range win 0.8–3.7pp less.") };
+  function cmpNum(v) { return v >= 100 ? Math.round(v).toLocaleString(LOCALE) : v.toFixed(v < 2 ? 2 : 0); }
   function cmpWho(list) { return list.map(function (h) { return ko(h) + " " + cmpNum(CP.hv(h, "tank")); }).join(" · "); }
   function cmpWhy(ax, s, m) {
-    const k = ax.k, c = s.code, mapKo = D.maps[st.map].ko, grp = CP.mapGroup(st.map);
-    if (c === "ref") return s.v < ax.lo ? "다른 팀들의 하위 20%보다 낮습니다. 승률 차이는 확인되지 않은 축입니다." : "승률 차이가 확인되지 않은 축이라 수치만 보여 드립니다.";
+    const k = ax.k, c = s.code, mapKo = mapNm(), grp = CP.mapGroup(st.map);
+    if (c === "ref") return s.v < ax.lo ? L("다른 팀들의 하위 20%보다 낮습니다. 승률 차이는 확인되지 않은 축입니다.", "Lower than the bottom 20% of other teams. No win-rate difference has been confirmed on this axis.")
+      : L("승률 차이가 확인되지 않은 축이라 수치만 보여 드립니다.", "No win-rate difference has been confirmed on this axis, so only the number is shown.");
     if (k === "tank") {
-      if (c === "over") return "전사 · 투사가 셋 이상이거나 나머지 셋도 단단한 조합입니다. 이런 팀은 2.9%p 덜 이깁니다.";
-      if (m.tankSecond < CP.th.tankSecond) return (m.n < 2 ? "단단한 영웅 두 명이 필요합니다. " : "둘째로 단단한 영웅(" + cmpWho(m.tankTop.slice(1)) + ")이 문턱 " + cmpNum(CP.th.tankSecond) + "에 못 미칩니다. ") + "둘째가 없으면 1.4~1.5%p 덜 이깁니다.";
-      if (m.front === 0) return "전사 · 투사가 없습니다. 버티는 두 명(" + cmpWho(m.tankTop) + ")은 있어 평균 승률은 떨어지지 않지만, 상대에 전사 · 투사가 둘 이상인 판에서는 43%였습니다(335판뿐이라 ±2.7%p).";
-      if (m.front === 1) return "전사 · 투사 1명에 버티는 영웅(" + cmpWho(m.tankTop) + ")이 있습니다. 전사 · 투사가 2명일 때 가장 잘 이깁니다(+0.65%p).";
-      return "전사 · 투사 두 명이 갖춰졌습니다.";
+      if (c === "over") return L("전사 · 투사가 셋 이상이거나 나머지 셋도 단단한 조합입니다. 이런 팀은 2.9%p 덜 이깁니다.", "Three or more Tanks · Bruisers, or the other three are sturdy too. Such teams win 2.9pp less.");
+      if (m.tankSecond < CP.th.tankSecond) return L((m.n < 2 ? "단단한 영웅 두 명이 필요합니다. " : "둘째로 단단한 영웅(" + cmpWho(m.tankTop.slice(1)) + ")이 문턱 " + cmpNum(CP.th.tankSecond) + "에 못 미칩니다. ") + "둘째가 없으면 1.4~1.5%p 덜 이깁니다.",
+        (m.n < 2 ? "Two sturdy heroes are needed. " : "The second-sturdiest hero (" + cmpWho(m.tankTop.slice(1)) + ") is below the threshold " + cmpNum(CP.th.tankSecond) + ". ") + "Without a second one, teams win 1.4–1.5pp less.");
+      if (m.front === 0) return L("전사 · 투사가 없습니다. 버티는 두 명(" + cmpWho(m.tankTop) + ")은 있어 평균 승률은 떨어지지 않지만, 상대에 전사 · 투사가 둘 이상인 판에서는 43%였습니다(335판뿐이라 ±2.7%p).",
+        "No Tank or Bruiser. Two heroes who can hold (" + cmpWho(m.tankTop) + ") are there, so the average win rate does not drop, but in games where the enemy had two or more Tanks · Bruisers it was 43% (only 335 games, ±2.7pp).");
+      if (m.front === 1) return L("전사 · 투사 1명에 버티는 영웅(" + cmpWho(m.tankTop) + ")이 있습니다. 전사 · 투사가 2명일 때 가장 잘 이깁니다(+0.65%p).",
+        "One Tank · Bruiser plus heroes who can hold (" + cmpWho(m.tankTop) + "). Teams win most with two Tanks · Bruisers (+0.65pp).");
+      return L("전사 · 투사 두 명이 갖춰졌습니다.", "Two Tanks · Bruisers are in place.");
     }
     if (k === "solo") {
-      if (c === "over") return "혼자 서는 영웅이 둘 이상이면 2.0%p 덜 이깁니다." + (grp === "small" ? " " + mapKo + "처럼 혼자 설 일이 적은 맵에서는 3.1%p입니다." : "");
-      if (c === "ok") return "혼자 서는 영웅이 한 명(" + m.solos.map(ko).join(" · ") + ") 있습니다.";
-      return "혼자 서는 영웅이 한 명일 때 가장 잘 이깁니다(없으면 0.5%p 손해)." + (grp === "big" ? " " + josa(mapKo, "은", "는") + " 혼자 설 일이 많은 맵이라 1.4%p입니다." : "");
+      if (c === "over") return L("혼자 서는 영웅이 둘 이상이면 2.0%p 덜 이깁니다." + (grp === "small" ? " " + mapKo + "처럼 혼자 설 일이 적은 맵에서는 3.1%p입니다." : ""),
+        "With two or more solo laners, teams win 2.0pp less." + (grp === "small" ? " On maps with little solo laning, like " + mapKo + ", it is 3.1pp." : ""));
+      if (c === "ok") return L("혼자 서는 영웅이 한 명(" + m.solos.map(ko).join(" · ") + " — 혼자 떨어져 있던 시간 " + Math.round(CP.hv(m.solos[0], "alone") * 100) + "%) 있습니다.",
+        "There is one solo laner (" + m.solos.map(ko).join(" · ") + " — " + Math.round(CP.hv(m.solos[0], "alone") * 100) + "% of the time spent apart from the team).");
+      const share = function (h) { return ko(h) + " " + Math.round(CP.hv(h, "alone") * 100) + "%"; };
+      const min = Math.round(CP.th.soloMin * 100);
+      if (c === "weak") return L("혼자 서는 영웅(실제 판에서 혼자 떨어져 있던 시간 " + min + "% 이상)은 없지만 가까운 영웅(" + m.soloNear.map(share).join(" · ") + ")이 있습니다. 이런 팀은 한 명 있는 팀보다 1%p쯤 덜 이기고, 가까운 영웅도 없는 팀(3.4%p 손해)과는 다릅니다.",
+        "No solo laner (" + min + "% or more of the time spent apart from the team in real games), but there are heroes close to it (" + m.soloNear.map(share).join(" · ") + "). Such teams win about 1pp less than teams with one, and are not like teams with no close hero either (3.4pp loss).");
+      return L((m.rem ? "혼자 떨어져 있던 시간이 " + (min - 10) + "%를 넘는 영웅이 아직 없습니다. 남은 " + m.rem + "픽에서 한 명이 필요합니다 — 끝까지 없는 팀은 3.4%p 덜 이깁니다."
+        : "혼자 떨어져 있던 시간이 " + (min - 10) + "%를 넘는 영웅이 없습니다. 이런 팀은 3.4%p 덜 이깁니다.") +
+        (grp === "big" ? " " + josa(mapKo, "은", "는") + " 혼자 설 일이 많은 맵입니다." : ""),
+        (m.rem ? "No hero yet spends more than " + (min - 10) + "% of the time apart from the team. One is needed in the remaining " + m.rem + (m.rem === 1 ? " pick" : " picks") + " — teams that end without one win 3.4pp less."
+        : "No hero spends more than " + (min - 10) + "% of the time apart from the team. Such teams win 3.4pp less.") +
+        (grp === "big" ? " " + mapKo + " is a map with a lot of solo laning." : ""));
     }
-    if (c === "over") return "딜러가 몰린 조합입니다. 이 구간의 팀은 1.2~2.0%p 덜 이깁니다.";
-    if (c === "short") return "문턱 " + cmpNum(ax.lo) + "에 " + cmpNum(s.need) + " 모자랍니다. " + CMP_LOW[k];
-    if (c === "need" || c === "tight") return "남은 " + m.rem + "픽에서 " + cmpNum(s.need) + " 더 필요합니다(영웅 한 명 보통 " + cmpNum(D.comp.med[k]) + ")." + (c === "tight" ? " 빠듯합니다. " + CMP_LOW[k] : "");
-    return "문턱을 넘었습니다.";
+    if (c === "over") return L("딜러가 몰린 조합입니다. 이 구간의 팀은 1.2~2.0%p 덜 이깁니다.", "Damage dealers are stacked. Teams in this range win 1.2–2.0pp less.");
+    if (c === "short") return L("문턱 " + cmpNum(ax.lo) + "에 " + cmpNum(s.need) + " 모자랍니다. ", cmpNum(s.need) + " short of the threshold " + cmpNum(ax.lo) + ". ") + CMP_LOW[k];
+    if (c === "need" || c === "tight") return L("남은 " + m.rem + "픽에서 " + cmpNum(s.need) + " 더 필요합니다(영웅 한 명 보통 " + cmpNum(D.comp.med[k]) + ")." + (c === "tight" ? " 빠듯합니다. " + CMP_LOW[k] : ""),
+      cmpNum(s.need) + " more is needed in the remaining " + m.rem + (m.rem === 1 ? " pick" : " picks") + " (one hero is typically " + cmpNum(D.comp.med[k]) + ")." + (c === "tight" ? " It is tight. " + CMP_LOW[k] : ""));
+    return L("문턱을 넘었습니다.", "Above the threshold.");
   }
   function cmpHex(m, j, mt) {
     const R = 124, n = CP.axes.length;
@@ -1970,16 +2192,17 @@ function makeReader(D) {
       const p = at(i, rs[i]), l = at(i, 1.13), cls = CMP_CLS[j[ax.k].code];
       const anchor = Math.abs(l[0]) < 8 ? "middle" : l[0] > 0 ? "start" : "end";
       s += '<circle class="' + cls + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.5"/>' +
-        '<text class="axl" x="' + l[0].toFixed(1) + '" y="' + (l[1] - 2).toFixed(1) + '" text-anchor="' + anchor + '">' + esc(ax.name) + "</text>" +
+        '<text class="axl" x="' + l[0].toFixed(1) + '" y="' + (l[1] - 2).toFixed(1) + '" text-anchor="' + anchor + '">' + esc(EN && ax.k === "sus" ? "Sustained dmg" : axName(ax)) + "</text>" +
         '<text class="axv ' + cls + '" x="' + l[0].toFixed(1) + '" y="' + (l[1] + 13).toFixed(1) + '" text-anchor="' + anchor + '">' + esc(CMP_CHIP[j[ax.k].code]) + "</text>";
     });
-    return '<svg viewBox="-178 -162 356 324" role="img" aria-label="' + (mt ? "우리 조합과 상대 조합 육각형" : "우리 조합 육각형") + '">' + s + "</svg>";
+    return '<svg viewBox="' + L("-178 -162 356 324", "-178 -162 384 324") + '" role="img" aria-label="' + (mt ? L("우리 조합과 상대 조합 육각형", "Hexagon chart of our team and the enemy team") : L("우리 조합 육각형", "Hexagon chart of our team")) + '">' + s + "</svg>";
   }
   function cmpRows(m, j) {
     return CP.axes.map(function (ax) {
       const s = j[ax.k], cls = CMP_CLS[s.code];
-      const val = ax.k === "solo" ? "혼자 서는 영웅 " + m.solos.length + "명" : ax.k === "tank" ? "센 2명 " + cmpNum(m.tank) + " · 전사 · 투사 " + m.front + "명" : cmpNum(s.v);
-      return '<div class="cmp-row ' + cls + '"><div class="nm">' + esc(ax.name) + '<span class="cmp-chip ' + cls + '">' + esc(CMP_CHIP[s.code]) + '</span></div><div class="val">' + esc(val) +
+      const val = ax.k === "solo" ? L("혼자 서는 영웅 " + m.solos.length + "명", "Solo laners: " + m.solos.length)
+        : ax.k === "tank" ? L("센 2명 " + cmpNum(m.tank) + " · 전사 · 투사 " + m.front + "명", "Top 2: " + cmpNum(m.tank) + " · Tanks · Bruisers: " + m.front) : cmpNum(s.v);
+      return '<div class="cmp-row ' + cls + '"><div class="nm">' + esc(axName(ax)) + '<span class="cmp-chip ' + cls + '">' + esc(CMP_CHIP[s.code]) + '</span></div><div class="val">' + esc(val) +
         '</div><div class="why">' + esc(cmpWhy(ax, s, m)) + "</div></div>";
     }).join("");
   }
@@ -1987,10 +2210,10 @@ function makeReader(D) {
   function cmpFill(T, m, j, cands, key) {
     let html = "";
     for (const ax of CP.axes) {
-      if (["need", "tight"].indexOf(j[ax.k].code) < 0) continue;
+      if (["need", "tight", "weak"].indexOf(j[ax.k].code) < 0) continue;
       const hit = cands.filter(function (x) { return CP.fills(ax.k, T, x.hero, m, j); }).slice(0, 4);
       if (!hit.length) continue;
-      html += '<div class="alts"><span class="lbl">' + esc(ax.name) + " 채울 영웅</span>" + hit.map(function (x) {
+      html += '<div class="alts"><span class="lbl">' + L(esc(axName(ax)) + " 채울 영웅", "Heroes for " + esc(axName(ax))) + "</span>" + hit.map(function (x) {
         const body = pt(x.hero) + esc(ko(x.hero)) + ' <span class="num">' + signed(x.pp, 1) + "</span>";
         return key ? '<button type="button" class="alt" data-focus="' + esc(H[x.hero].en) + '" data-key="' + esc(key) + '" aria-pressed="false">' + body + "</button>"
           : '<span class="alt">' + body + "</span>";
@@ -2000,41 +2223,50 @@ function makeReader(D) {
   }
   /* 카드 머리의 예상 승률 — 육각형과 같은 자리에서 승률을 같이 본다(사용자 11-30). 팀 가픽이 있으면 그것까지 들어온 승률을 덧붙인다 */
   function cmpP(r) {
-    const withHov = r.hov.mates.length && Math.abs(r.us.pWithout - r.pNow) >= 0.0005;
-    return '<div class="cmp-p"><span>지금 우리 예상 승률</span><b>' + pct(r.pNow) + '</b><span class="gbar"><i style="width:' + (r.pNow * 100).toFixed(1) + '%"></i></span>' +
-      (withHov ? "<span>팀 가픽까지 들어오면 " + pct(r.us.pWithout) + "</span>" : "") + "</div>";
+    const mates = r.hov.mates, withHov = mates.length && Math.abs(r.us.pWithout - r.pNow) >= 0.0005;
+    /* 육각형 · 축 판정에 든 영웅을 그대로 적는다 — 확정 픽 + 팀 가픽(내 가픽은 지금 고르는 자리라 넣지 않는다) */
+    const who = r.A2.length ? '<div class="cmp-who"><span>' + L("아래 육각형에 든 영웅", "Heroes in the hexagon below") + "</span>" + r.A.map(function (h) { return pt(h); }).join("") +
+      mates.map(function (h) { return '<span class="hv">' + pt(h) + esc(ko(h)) + L(" 가픽", " hover") + "</span>"; }).join("") +
+      (r.hov.mine ? "<span>" + L("· 내 가픽 " + esc(josa(ko(idxOf[r.hov.mine]), "은", "는")) + " 넣지 않았습니다", "· my hover " + esc(ko(idxOf[r.hov.mine])) + " is not included") + "</span>" : "") + "</div>" : "";
+    return '<div class="cmp-p"><span>' + L("지금 우리 예상 승률", "Our expected win rate now") + (mates.length ? L("(확정 픽만)", " (locked picks only)") : "") + "</span><b>" + pct(r.pNow) + '</b><span class="gbar"><i style="width:' + (r.pNow * 100).toFixed(1) + '%"></i></span>' +
+      (withHov ? "<span>" + L("팀 가픽(" + esc(mates.map(ko).join(" · ")) + ")까지 들어오면 " + pct(r.us.pWithout), "With team hovers (" + esc(mates.map(ko).join(" · ")) + ") in: " + pct(r.us.pWithout)) + "</span>" : "") + "</div>" + who;
   }
   function cmpHtml(T, cands, key, B, head) {
     const m = CP.measure(T), j = CP.judge(m), mt = B && B.length ? CP.measure(B) : null;
     const fill = cands && m.rem ? cmpFill(T, m, j, cands, key) : "";
     return '<div class="cmp">' + (head || "") + '<div class="cmp-top">' + cmpHex(m, j, mt) + '<div class="cmp-rows">' + cmpRows(m, j) + "</div></div>" +
-      (fill ? '<div class="cmp-fill">' + fill + '<p class="note">숫자는 넣었을 때 우리 예상 승률의 변화(%p)입니다' + (key ? " — 누르면 위 추천 칸에 근거가 뜹니다." : ".") + "</p></div>" : "") +
-      '<div class="cmp-legend"><span><i style="background:var(--cband);border:1px solid var(--cbl)"></i>적정 구간</span>' +
-      '<span><i style="background:var(--c-us)"></i>우리 팀</span>' + (mt ? '<span><i style="background:var(--c-them);opacity:.45"></i>상대 팀(' + B.length + "명)</span>" : "") +
-      "<span>라인 클리어 = 센 3명 · 탱킹 = 센 2명 · 지속 피해 · CC · 치유 = 팀 합</span></div>" +
-      '<p class="note">우리 리플레이 ' + D.comp.games.toLocaleString("ko-KR") + "판(빠른 대전 + 등급전)에서 영웅 세기와 상대 영웅을 뺀 뒤 남는 승률 차이입니다. 예상 승률에는 아직 들어 있지 않습니다.</p></div>";
+      (fill ? '<div class="cmp-fill">' + fill + '<p class="note">' + L("숫자는 넣었을 때 우리 예상 승률의 변화(%p)입니다" + (key ? " — 누르면 위 추천 칸에 근거가 뜹니다." : "."),
+        "Numbers are the change in our expected win rate (pp) when the hero is added" + (key ? " — click one to see its reasons in the recommendation above." : ".")) + "</p></div>" : "") +
+      '<div class="cmp-legend"><span><i style="background:var(--cband);border:1px solid var(--cbl)"></i>' + L("적정 구간", "OK range") + "</span>" +
+      '<span><i style="background:var(--c-us)"></i>' + L("우리 팀", "Our team") + "</span>" + (mt ? '<span><i style="background:var(--c-them);opacity:.45"></i>' + L("상대 팀(" + B.length + "명)", "Enemy team (" + B.length + ")") + "</span>" : "") +
+      "<span>" + L("라인 클리어 = 센 3명 · 탱킹 = 센 2명 · 지속 피해 · CC · 치유 = 팀 합", "Wave clear = top 3 · Tanking = top 2 · Sustained damage · CC · Healing = team total") + "</span></div>" +
+      '<p class="note">' + L("우리 리플레이 " + D.comp.games.toLocaleString(LOCALE) + "판(빠른 대전 + 등급전)에서 영웅 세기와 상대 영웅을 뺀 뒤 남는 승률 차이입니다. 예상 승률에는 아직 들어 있지 않습니다.",
+        "Win-rate differences left after taking out hero strength and enemy heroes, from " + D.comp.games.toLocaleString(LOCALE) + " of our replays (Quick Match + Storm League). They are not yet part of the expected win rate.") + "</p></div>";
   }
   function renderComp(t, r) {
     const box = $("comp-box");
     if (!CP) { box.hidden = true; return; }
     box.hidden = false;
     const T = r.A2;
-    $("comp-sub").textContent = T.length ? T.length + "명" + (r.hov.mates.length ? "(팀 가픽 포함)" : "") + " · 남은 픽 " + (5 - T.length) : "우리 픽이 들어오면 채워집니다";
+    $("comp-sub").textContent = T.length ? L(T.length + "명" + (r.hov.mates.length ? "(팀 가픽 포함)" : "") + " · 남은 픽 " + (5 - T.length), T.length + (T.length === 1 ? " hero" : " heroes") + (r.hov.mates.length ? " (team hovers included)" : "") + " · picks left: " + (5 - T.length))
+      : L("우리 픽이 들어오면 채워집니다", "Fills in as our picks come in");
     const ours = t && t.row === "usPick" && sideFor(t) === "us";
     $("comp-body").innerHTML = T.length || r.B.length ? cmpHtml(T, usTable(r).candidates, ours ? t.row + ":" + t.i + ":us" : "", r.B, cmpP(r))
-      : '<p class="note">라인 클리어 · 지속 피해 · 탱킹 · 혼자 서기가 모자라거나 넘치는지를 우리 픽에 맞춰 보여 드립니다.</p>';
+      : '<p class="note">' + L("라인 클리어 · 지속 피해 · 탱킹 · 혼자 서기가 모자라거나 넘치는지를 우리 픽에 맞춰 보여 드립니다.", "Shows whether wave clear, sustained damage, tanking and solo laning are short or excessive for our picks.") + "</p>";
   }
 
   function renderVerdict(r) {
     renderReading(r, S.verdict(r.A, r.B, st.map, st.mode));
     const vc = $("v-comp");
     vc.hidden = !CP;
-    if (CP) vc.innerHTML = "<h2>조합 과부족 <small>우리 팀 · 상대 팀은 흐리게</small></h2>" + cmpHtml(r.A, null, "", r.B, cmpP(r));
+    if (CP) vc.innerHTML = "<h2>" + L("조합 과부족", "Team balance") + " <small>" + L("우리 팀 · 상대 팀은 흐리게", "Our team · enemy team faded") + "</small></h2>" + cmpHtml(r.A, null, "", r.B, cmpP(r));
   }
 
   function renderFoot() {
-    $("foot-data").textContent = "모형 B-0.1" + (D.baseSrc ? "(영웅 기본 세기 = " + D.baseSrc.name + " " + D.baseSrc.patch + " 등급전 승률" + (D.pairSrc ? " · 영웅 쌍 = " + D.pairSrc.name + " " + D.pairSrc.patch + " 맞대결 표" : "") + ", " + D.baseSrc.read + " 읽음)" : "") + " · 자료 " + D.built + " 만듦 · 맵 " + D.maps.length + "곳 · 영웅 " + nH + "명" +
-      (Object.keys(MINE).length ? " · 내 기록 " + (D.mineAsOf || "") + "까지 + 그 뒤 판 뒤 평가" : "") + ". 지금 칸은 알려진 등급전 순서(밴 3 · 픽 5씩)로 넘어가며, 실제와 다르면 칸을 직접 누릅니다.";
+    $("foot-data").textContent = L("모형 B-0.1" + (D.baseSrc ? "(영웅 기본 세기 = " + D.baseSrc.name + " " + D.baseSrc.patch + " 등급전 승률" + (D.pairSrc ? " · 영웅 쌍 = " + D.pairSrc.name + " " + D.pairSrc.patch + " 맞대결 표" : "") + ", " + D.baseSrc.read + " 읽음)" : "") + " · 자료 " + D.built + " 만듦 · 맵 " + D.maps.length + "곳 · 영웅 " + nH + "명" +
+      (Object.keys(MINE).length ? " · 내 기록 " + (D.mineAsOf || "") + "까지 + 그 뒤 판 뒤 평가" : "") + ". 지금 칸은 알려진 등급전 순서(밴 3 · 픽 5씩)로 넘어가며, 실제와 다르면 칸을 직접 누릅니다.",
+      "Model B-0.1" + (D.baseSrc ? " (hero base strength = " + D.baseSrc.name + " " + D.baseSrc.patch + " Storm League win rates" + (D.pairSrc ? " · hero pairs = " + D.pairSrc.name + " " + D.pairSrc.patch + " matchup table" : "") + ", read " + D.baseSrc.read + ")" : "") + " · data built " + D.built + " · " + D.maps.length + " maps · " + nH + " heroes" +
+      (Object.keys(MINE).length ? " · my record through " + (D.mineAsOf || "") + " + post-game reviews since" : "") + ". The current slot follows the known Storm League order (3 bans · 5 picks each); if the game differs, click the slot yourself.");
   }
   function render() {
     const verdictMode = st.view === "verdict" && picksFull();
@@ -2050,8 +2282,8 @@ function makeReader(D) {
     const t = st.poolEdit ? null : activeSlot();
     postOverlay(t, r);
     if (verdictMode) {
-      $("now-turn").textContent = "밴픽 끝"; $("now-turn").className = "turn";
-      $("now-ctx").textContent = D.maps[st.map].ko + " · " + (st.first === "us" ? "우리 선픽" : "상대 선픽");
+      $("now-turn").textContent = L("밴픽 끝", "Draft done"); $("now-turn").className = "turn";
+      $("now-ctx").textContent = mapNm() + " · " + (st.first === "us" ? L("우리 선픽", "We pick first") : L("상대 선픽", "Enemy picks first"));
       renderVerdict(r); return;
     }
     renderBoard(t); renderGauge(r); renderNow(t, r); renderHoverCheck(r); renderComp(t, r); renderRecs(t, r); renderPicker(t); renderBar(t, r);
@@ -2060,49 +2292,56 @@ function makeReader(D) {
   /* ── 게임 화면 위 요약 카드(사용자 11-14 "밴픽 요약부터 만들자") — 밴픽 도우미 프로그램이 밴픽 화면 위에 겹쳐 그릴 내용만 보낸다.
      추천 카드와 같은 계산에서 뽑는다: 차례 · 지금 승률, 추천 1위, 다른 역할의 대표(우리 픽) 또는 그다음 후보, 내 가픽 한 줄.
      클릭은 게임으로 통과하므로 누르는 요소는 없다 — 자세한 근거 · 고치기는 이 창에서. */
-  const ROLE_SHORT = { "전사": "전사", "투사": "투사", "근접 암살자": "근접", "원거리 암살자": "원거리", "치유사": "치유사", "지원가": "지원가" };
+  const ROLE_SHORT = { "전사": L("전사", "Tank"), "투사": L("투사", "Bruiser"), "근접 암살자": L("근접", "Melee"), "원거리 암살자": L("원거리", "Ranged"), "치유사": L("치유사", "Healer"), "지원가": L("지원가", "Support") };
   let lastOverlay = "";
   function overlaySummary(t, r) {
     const base = { type: "overlay", screen: "draft", draftId: st.hostDraft || null };
     if (picksFull()) {
       const v = S.verdict(r.A, r.B, r.mp, r.mode);
-      return Object.assign(base, { side: "us", head: D.maps[st.map].ko + " · 밴픽 끝", kind: "우리 예상 승률", big: pct(v.p), rows: [], lines: ["자세한 조합 판정은 도우미 창에 있습니다"] });
+      return Object.assign(base, { side: "us", head: mapNm() + L(" · 밴픽 끝", " · Draft done"), kind: L("우리 예상 승률", "Our expected win rate"), big: pct(v.p), rows: [], lines: [L("자세한 조합 판정은 도우미 창에 있습니다", "The full draft verdict is in the companion window")] });
     }
     const side = sideFor(t), usSide = side === "us";
-    const list = t ? (usSide ? r.us : r.them).candidates : [];
+    const banMode = !usSide && !!t && t.row === "usBan";
+    const list = !t ? [] : banMode ? banOrder(r).list : (usSide ? r.us : r.them).candidates;
     if (!t || !list.length) return { type: "overlay", screen: "none" };
+    if (waitingThem(t)) {
+      const left = st.slots.themPick.filter(function (x) { return !x; }).length;
+      return Object.assign(base, { side: "them", head: mapNm() + L(" · 우리 픽 끝", " · Our picks done"), kind: L("지금 우리 예상 승률", "Our expected win rate now"), big: pct(r.pNow), rows: [],
+        lines: [L("상대 픽 " + left + "개 남음 — 가장 아픈 픽 ", "Enemy picks left: " + left + " — most painful: ") + list.slice(0, 2).map(function (x) { return ko(x.hero); }).join(" · ")] });
+    }
     const mineOnly = usSide && r.mineOnly;
     const wide = mineOnly ? r.usAll.candidates : list;
     const p0 = usSide ? r.us.pWithout : r.pNow;
     const n = stepNo(t);
     const our = function (x) { return usSide ? x.p : 1 - x.p; };
     const item = function (x, tag) { return { en: H[x.hero].en, ko: ko(x.hero), tag: tag || "", p: pct(our(x)), d: signed((our(x) - p0) * 100, 1) }; };
-    const top = item(list[0], roleKo(list[0].hero));
+    const top = item(list[0], roleName(list[0].hero));
     const mt = MINE[top.en];
-    if (usSide && mt && mt[0] >= D.poolMin) top.note = "내 " + mt[0] + "판 " + (mt[1] / mt[0] * 100).toFixed(0) + "%";
-    if (!usSide) top.note = "상대가 고르면 우리 승률";
+    if (usSide && mt && mt[0] >= D.poolMin) top.note = L("내 " + mt[0] + "판 ", "Mine: " + mt[0] + " games ") + (mt[1] / mt[0] * 100).toFixed(0) + "%";
+    if (!usSide) top.note = banMode && !banOrder(r).flat ? L("밴 값 " + signed(list[0].gain * 100, 1) + "%p", "Ban value " + signed(list[0].gain * 100, 1) + "pp") : L("상대가 고르면 우리 승률", "Our win rate if the enemy picks");
     const rows = [], lines = [];
     if (usSide) {
       const reps = ROLES6.map(function (rn) { const ri = D.roles.indexOf(rn); return list.find(function (x) { return H[x.hero].role === ri; }); })
         .filter(function (x) { return x && H[x.hero].role !== H[list[0].hero].role; }).sort(function (a, b) { return b.p - a.p; }).slice(0, 3);
-      if (reps.length) rows.push({ label: "다른 역할", show: "p", items: reps.map(function (x) { return item(x, ROLE_SHORT[roleKo(x.hero)] || roleKo(x.hero)); }) });
-      if (mineOnly) rows.push({ label: "모든 영웅", show: "d", items: wide.slice(0, 3).map(function (x) { return item(x); }) });
+      if (reps.length) rows.push({ label: L("다른 역할", "Other roles"), show: "p", items: reps.map(function (x) { return item(x, ROLE_SHORT[roleKo(x.hero)] || roleName(x.hero)); }) });
+      if (mineOnly) rows.push({ label: L("모든 영웅", "All heroes"), show: "d", items: wide.slice(0, 3).map(function (x) { return item(x); }) });
       if (r.hov.mine) {
         const mc = wide.find(function (x) { return H[x.hero].en === r.hov.mine; });
         const rep = mc && mineOnly ? list.find(function (x) { return H[x.hero].role === H[mc.hero].role; }) : null;
         const gap = mc ? (list[0].p - mc.p) * 100 : 0, name = mc ? ko(mc.hero) : "";
-        if (mc) lines.push("내 가픽 " + name + (mc === list[0] ? " = 추천 1위"
-          : mineOnly && !pool.has(H[mc.hero].en) ? ": 내 영웅(" + D.poolMin + "판 이상)이 아님"
-            : mineOnly && rep && rep !== mc ? ": 내 성적은 " + ko(rep.hero) + " 쪽이 좋음"
-              : Math.abs(gap) < 0.05 ? " = 추천 1위와 같음" : ": 1위보다 " + gap.toFixed(1) + "%p 낮음"));
+        if (mc) lines.push(L("내 가픽 ", "My hover ") + name + (mc === list[0] ? L(" = 추천 1위", " = top recommendation")
+          : mineOnly && !pool.has(H[mc.hero].en) ? L(": 내 영웅(" + D.poolMin + "판 이상)이 아님", ": not one of my heroes (" + D.poolMin + "+ games)")
+            : mineOnly && rep && rep !== mc ? L(": 내 성적은 " + ko(rep.hero) + " 쪽이 좋음", ": my record is better on " + ko(rep.hero))
+              : Math.abs(gap) < 0.05 ? L(" = 추천 1위와 같음", " = same as the top recommendation") : L(": 1위보다 " + gap.toFixed(1) + "%p 낮음", ": " + gap.toFixed(1) + "pp below the top")));
       }
     } else {
-      rows.push({ label: t.row === "usBan" ? "다른 밴" : "그다음", show: "p", items: list.slice(1, 4).map(function (x) { return item(x); }) });
+      if (banMode && !banOrder(r).flat) rows.push({ label: L("밴 값", "Ban value"), show: "d", items: list.slice(1, 4).map(function (x) { return Object.assign(item(x), { d: signed(Math.max(0, x.gain || 0) * 100, 1) }); }) });
+      else rows.push({ label: t.row === "usBan" ? L("다른 밴", "Other bans") : L("그다음", "Next"), show: "p", items: list.slice(1, 4).map(function (x) { return item(x); }) });
     }
     return Object.assign(base, {
       side: t.row.startsWith("us") ? "us" : "them",
-      head: (t.row.startsWith("us") ? "우리 " : "상대 ") + (t.row.endsWith("Ban") ? "밴" : "픽") + " 차례" + (n ? " " + n + "/" + D.order.length : "") + " · 지금 " + pct(r.pNow),
-      kind: usSide ? (mineOnly ? "추천 픽 · 내 영웅 중" : "추천 픽") : t.row === "usBan" ? "추천 밴" : t.row === "themPick" ? "상대가 고를 만한 영웅" : "상대에게 좋은 영웅",
+      head: L((t.row.startsWith("us") ? "우리 " : "상대 ") + (t.row.endsWith("Ban") ? "밴" : "픽") + " 차례", (t.row.startsWith("us") ? "Our " : "Enemy ") + (t.row.endsWith("Ban") ? "ban" : "pick")) + (n ? " " + n + "/" + D.order.length : "") + L(" · 지금 ", " · now ") + pct(r.pNow),
+      kind: usSide ? (mineOnly ? L("추천 픽 · 내 영웅 중", "Recommended pick · my heroes") : L("추천 픽", "Recommended pick")) : t.row === "usBan" ? L("추천 밴", "Recommended ban") : t.row === "themPick" ? L("상대가 고를 만한 영웅", "Likely enemy picks") : L("상대에게 좋은 영웅", "Good for the enemy"),
       top: top, rows: rows, lines: lines,
     });
   }
@@ -2136,10 +2375,11 @@ function makeReader(D) {
     if (el.dataset.cell) { if (lpFired) { lpFired = false; return; } place(el.dataset.cell); return; }
     if (el.dataset.info) { openDetail(el.dataset.info, el.dataset.side); return; }
     if (el.dataset.hover) { st.hoverFocus = st.hoverFocus === el.dataset.hover ? null : el.dataset.hover; render(); if (st.hoverFocus) $("hcheck").scrollIntoView({ block: "nearest" }); return; }
+    if (el.dataset.seat) { st.seatOwn = el.dataset.seat === "auto" ? null : Number(el.dataset.seat); applySeat(); commit(); return; }
     if (el.dataset.row) { tapSlot(el.dataset.row, Number(el.dataset.i)); return; }
     if (el.dataset.me) { st.me = el.dataset.me; st.meOwn = true; st.mePick = false; commit(); return; }
     if (el.dataset.noban) { place(NOBAN); return; }
-    if (el.dataset.hero) { if (el.getAttribute("aria-disabled") === "true") { toast(ko(idxOf[el.dataset.hero]) + " — 이미 판에 있습니다"); return; } place(el.dataset.hero); return; }
+    if (el.dataset.hero) { if (el.getAttribute("aria-disabled") === "true") { toast(ko(idxOf[el.dataset.hero]) + L(" — 이미 판에 있습니다", " — already on the board")); return; } place(el.dataset.hero); return; }
     if (el.dataset.prole !== undefined) { st.pickerRole = el.dataset.prole; commit(); return; }
     if (el.dataset.focus) { st.focus = { en: el.dataset.focus, key: el.dataset.key }; render(); return; }
     switch (el.id) {
@@ -2163,6 +2403,7 @@ function makeReader(D) {
       case "open-info": openPanel("info"); break;
       case "drawer-x": openPanel(null); break;
       case "fb-tip-close": closeFbTip(); break;
+      case "lang-btn": setLang(EN ? "ko" : "en"); break;
       case "theme-btn": setTheme(THEMES[(THEMES.indexOf(themeNow()) + 1) % THEMES.length]); break;
       case "pool-edit-acct": openPanel(null); st.view = "draft"; st.poolEdit = true; commit(); break;
       case "me-change": st.mePick = !st.mePick; render(); break;
@@ -2211,14 +2452,14 @@ function makeReader(D) {
   async function saveMemo() {
     if (HOST) {
       const t = $("memo-text").value.trim();
-      if (!t) { memoStatus("메모를 적어 주십시오."); return; }
+      if (!t) { memoStatus(L("메모를 적어 주십시오.", "Write a note first.")); return; }
       hostPost({ type: "note", createdAt: new Date().toISOString(), text: t, app: "b-draft-companion", state: memoState() });
-      $("memo-text").value = ""; memoStatus("저장했습니다(프로그램 기록 폴더 logs/notes.jsonl).");
+      $("memo-text").value = ""; memoStatus(L("저장했습니다(프로그램 기록 폴더 logs/notes.jsonl).", "Saved (app log folder, logs/notes.jsonl)."));
       return;
     }
     if (!db) return;
     const text = $("memo-text").value.trim();
-    if (!text) { memoStatus("메모를 적어 주십시오."); return; }
+    if (!text) { memoStatus(L("메모를 적어 주십시오.", "Write a note first.")); return; }
     const btn = $("memo-save");
     btn.disabled = true;
     const doc = { createdAt: new Date().toISOString(), text: text, app: "b-draft-tool v2.3", state: memoState() };
@@ -2226,24 +2467,24 @@ function makeReader(D) {
     try {
       try { await attempt(); }
       catch (e) { if (e && e.code === "unavailable") { await new Promise(function (res) { setTimeout(res, 400 + Math.random() * 600); }); await attempt(); } else throw e; }
-      $("memo-text").value = ""; memoStatus("저장했습니다.");
+      $("memo-text").value = ""; memoStatus(L("저장했습니다.", "Saved."));
     } catch (e) {
       const c = e && e.code;
-      memoStatus(c === "quota_exceeded" ? "저장 공간이 찼습니다. 오래된 메모를 지운 뒤 다시 저장해 주십시오." :
-        c === "invalid_argument" || c === "not_granted" ? "이 화면에서는 메모를 저장할 수 없습니다." : "저장하지 못했습니다. 잠시 뒤 다시 눌러 주십시오.");
+      memoStatus(c === "quota_exceeded" ? L("저장 공간이 찼습니다. 오래된 메모를 지운 뒤 다시 저장해 주십시오.", "Storage is full. Delete old notes, then save again.") :
+        c === "invalid_argument" || c === "not_granted" ? L("이 화면에서는 메모를 저장할 수 없습니다.", "Notes cannot be saved on this screen.") : L("저장하지 못했습니다. 잠시 뒤 다시 눌러 주십시오.", "Could not save. Try again in a moment."));
     } finally { btn.disabled = false; }
   }
   const delArmed = {};
   let lastSnap = null;
   function renderNotes(snap) {
     const el = $("memo-list");
-    if (snap.empty) { el.innerHTML = '<li class="note">아직 저장한 메모가 없습니다. 위에 적고 저장하면 여기에 쌓입니다.</li>'; return; }
+    if (snap.empty) { el.innerHTML = '<li class="note">' + L("아직 저장한 메모가 없습니다. 위에 적고 저장하면 여기에 쌓입니다.", "No saved notes yet. Write one above and save it; it will be listed here.") + "</li>"; return; }
     el.innerHTML = snap.docs.map(function (d) {
       const v = d.data() || {}, s = v.state || {};
-      const when = v.createdAt ? new Date(v.createdAt).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+      const when = v.createdAt ? new Date(v.createdAt).toLocaleString(LOCALE, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
       const nm = function (arr) { return (arr || []).map(function (en) { return idxOf[en] !== undefined ? ko(idxOf[en]) : en; }).join(" · ") || "-"; };
-      const ctx = (s.mapKo || "") + " · " + (s.mode || "") + " · 우리 " + nm(s.us && s.us.picks) + " / 상대 " + nm(s.them && s.them.picks);
-      return '<li><span class="when"><span>' + esc(when) + '</span><button type="button" class="linkbtn" data-del="' + esc(d.id) + '">' + (delArmed[d.id] ? "한 번 더 누르면 지움" : "지우기") + "</button></span>" +
+      const ctx = (s.mapKo || "") + " · " + (s.mode || "") + L(" · 우리 ", " · Ours ") + nm(s.us && s.us.picks) + L(" / 상대 ", " / Enemy ") + nm(s.them && s.them.picks);
+      return '<li><span class="when"><span>' + esc(when) + '</span><button type="button" class="linkbtn" data-del="' + esc(d.id) + '">' + (delArmed[d.id] ? L("한 번 더 누르면 지움", "Click again to delete") : L("지우기", "Delete")) + "</button></span>" +
         '<span class="txt">' + esc(v.text || "") + '</span><span class="ctx">' + esc(ctx) + "</span></li>";
     }).join("");
   }
@@ -2257,12 +2498,12 @@ function makeReader(D) {
       return;
     }
     clearTimeout(delArmed[id]); delete delArmed[id];
-    db.collection("notes").doc(id).delete().catch(function () { memoStatus("지우지 못했습니다. 잠시 뒤 다시 눌러 주십시오."); });
+    db.collection("notes").doc(id).delete().catch(function () { memoStatus(L("지우지 못했습니다. 잠시 뒤 다시 눌러 주십시오.", "Could not delete. Try again in a moment.")); });
   });
   async function initDb() {
     if (HOST) {
       $("memo-on").hidden = false; $("memo-off").hidden = true;
-      $("memo-list").innerHTML = '<li class="note">저장한 메모는 프로그램 기록 폴더(logs/notes.jsonl)에 쌓입니다.</li>';
+      $("memo-list").innerHTML = '<li class="note">' + L("저장한 메모는 프로그램 기록 폴더(logs/notes.jsonl)에 쌓입니다.", "Saved notes go to the app log folder (logs/notes.jsonl).") + "</li>";
       return;
     }
     try { db =(window.claude && typeof window.claude.use === "function") ? await window.claude.use("db") : null; } catch (e) { db = null; }
@@ -2270,8 +2511,8 @@ function makeReader(D) {
     $("memo-on").hidden = false; $("memo-off").hidden = true;
     try {
       db.collection("notes").orderBy("createdAt", "desc").limit(20).onSnapshot(function (snap) { lastSnap = snap; renderNotes(snap); },
-        function (err) { memoStatus("메모 목록을 불러오지 못했습니다(" + (err && err.code) + ")."); });
-    } catch (e) { memoStatus("메모 목록을 불러오지 못했습니다."); }
+        function (err) { memoStatus(L("메모 목록을 불러오지 못했습니다(" + (err && err.code) + ").", "Could not load the notes list (" + (err && err.code) + ").")); });
+    } catch (e) { memoStatus(L("메모 목록을 불러오지 못했습니다.", "Could not load the notes list.")); }
   }
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function acctStatus(t) { $("acct-status").textContent = t || ""; }
@@ -2290,58 +2531,60 @@ function makeReader(D) {
       $("acct-name").textContent = ME.name || "";
       let n = 0, w = 0;
       for (const en of Object.keys(ME.mine || {})) { n += ME.mine[en][0]; w += ME.mine[en][1]; }
-      $("acct-sum").textContent = "등급전 · 빠른 대전 " + n + "판" + (n ? " " + (w / n * 100).toFixed(0) + "%" : "") +
-        " · " + new Date(ME.at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) + " 기준";
+      const at = new Date(ME.at).toLocaleString(LOCALE, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      $("acct-sum").textContent = L("등급전 · 빠른 대전 " + n + "판", "Storm League · Quick Match: " + n + " games") + (n ? " " + (w / n * 100).toFixed(0) + "%" : "") +
+        " · " + L(at + " 기준", "as of " + at);
       $("acct-site").href = SITE + "/my/" + ME.handle;
       renderAcctPool();
     }
   }
   /* 내 영웅 풀 — 추천의 '내 풀'과 같은 목록(직접 고친 목록, 없으면 내 기록 D.poolMin판 이상), 판 수 순 */
-  const LS_THEME = "bdt.theme.v1", THEMES = ["system", "dark", "light"], THEME_KO = { system: "시스템 따라", dark: "어둡게", light: "밝게" };
+  const LS_THEME = "bdt.theme.v1", THEMES = ["system", "dark", "light"], THEME_KO = { system: L("시스템 따라", "follow system"), dark: L("어둡게", "dark"), light: L("밝게", "light") };
   function themeNow() { const v = lsGet(LS_THEME); return THEMES.indexOf(v) >= 0 ? v : "system"; }
   function setTheme(v) {
     if (v === "system") { document.documentElement.removeAttribute("data-theme"); lsSet(LS_THEME, "system"); }
     else { document.documentElement.setAttribute("data-theme", v); lsSet(LS_THEME, v); }
-    const b = $("theme-btn"); b.title = b.ariaLabel = "화면 모드: " + THEME_KO[v] + " (누르면 바뀜)";
+    const b = $("theme-btn"); b.title = b.ariaLabel = L("화면 모드: " + THEME_KO[v] + " (누르면 바뀜)", "Display mode: " + THEME_KO[v] + " (click to change)");
   }
   function renderAcctPool() {
     if (!pool) return;
     const list = Array.from(pool).filter(function (en) { return idxOf[en] !== undefined; })
-      .sort(function (a, b) { return ((MINE[b] || [0])[0] - (MINE[a] || [0])[0]) || ko(idxOf[a]).localeCompare(ko(idxOf[b]), "ko"); });
-    $("acct-pool-h").textContent = "내 영웅 풀 " + list.length + "명" + (poolSaved ? " — 직접 고친 목록" : " — 내 기록 " + D.poolMin + "판 이상");
+      .sort(function (a, b) { return ((MINE[b] || [0])[0] - (MINE[a] || [0])[0]) || ko(idxOf[a]).localeCompare(ko(idxOf[b]), EN ? "en" : "ko"); });
+    $("acct-pool-h").textContent = L("내 영웅 풀 " + list.length + "명" + (poolSaved ? " — 직접 고친 목록" : " — 내 기록 " + D.poolMin + "판 이상"),
+      "My hero pool: " + list.length + (poolSaved ? " — edited by hand" : " — " + D.poolMin + "+ games in my record"));
     $("acct-pool").innerHTML = list.length ? list.map(function (en) {
       const i = idxOf[en], m = MINE[en];
-      return "<div>" + pt(i) + "<span><b>" + esc(ko(i)) + "</b><small>" + (m && m[0] ? m[0] + "판 " + (m[1] / m[0] * 100).toFixed(0) + "%" : "기록 없음") + "</small></span></div>";
-    }).join("") : '<p class="note">아직 풀에 든 영웅이 없습니다. \'내 풀 고치기\'로 직접 넣을 수 있습니다.</p>';
+      return "<div>" + pt(i) + "<span><b>" + esc(ko(i)) + "</b><small>" + (m && m[0] ? L(m[0] + "판 ", m[0] + " games ") + (m[1] / m[0] * 100).toFixed(0) + "%" : L("기록 없음", "No record")) + "</small></span></div>";
+    }).join("") : '<p class="note">' + L("아직 풀에 든 영웅이 없습니다. '내 풀 고치기'로 직접 넣을 수 있습니다.", "No heroes in the pool yet. Add them with 'Edit my pool'.") + "</p>";
   }
   async function acctSearch() {
     const q = $("acct-q").value.trim();
     const list = $("acct-results");
     list.replaceChildren();
-    if (!q) { acctStatus("닉네임을 적어 주십시오."); return; }
-    acctStatus("찾는 중입니다.");
+    if (!q) { acctStatus(L("닉네임을 적어 주십시오.", "Enter a nickname.")); return; }
+    acctStatus(L("찾는 중입니다.", "Searching."));
     try {
       const r = await siteJson("/analytics/users/search?name=" + encodeURIComponent(q));
-      if (!r.ok) { acctStatus(r.status === 429 ? "요청이 많습니다. 잠시 뒤 다시 찾아 주십시오." : "찾지 못했습니다. 잠시 뒤 다시 시도해 주십시오."); return; }
+      if (!r.ok) { acctStatus(r.status === 429 ? L("요청이 많습니다. 잠시 뒤 다시 찾아 주십시오.", "Too many requests. Search again in a moment.") : L("찾지 못했습니다. 잠시 뒤 다시 시도해 주십시오.", "The search failed. Try again in a moment.")); return; }
       const rows = (r.body && r.body.results || []).filter(function (x) { return HANDLE_RE.test(x.handle || ""); });
-      if (!rows.length) { acctStatus("이 닉네임의 전적이 없습니다. 리플레이가 사이트에 올라와야 찾을 수 있습니다."); return; }
-      acctStatus("내 계정을 고르십시오.");
+      if (!rows.length) { acctStatus(L("이 닉네임의 전적이 없습니다. 리플레이가 사이트에 올라와야 찾을 수 있습니다.", "No record for this nickname. It can be found only after replays are uploaded to the site.")); return; }
+      acctStatus(L("내 계정을 고르십시오.", "Choose your account."));
       for (const x of rows.slice(0, 10)) {
         const li = el("li"), b = el("button", "btn acct-row");
         b.type = "button"; b.dataset.handle = x.handle; b.dataset.name = String(x.last_name || "");
-        b.append(el("b", "", String(x.last_name || "")), el("span", "note", " " + (x.total_games | 0) + "판 · " +
+        b.append(el("b", "", String(x.last_name || "")), el("span", "note", " " + (x.total_games | 0) + L("판 · ", " games · ") +
           (x.total_games ? ((x.wins | 0) / x.total_games * 100).toFixed(0) : "0") + "%"));
         li.append(b); list.append(li);
       }
-    } catch (e) { acctStatus("사이트에 연결하지 못했습니다. 인터넷 연결을 확인해 주십시오."); }
+    } catch (e) { acctStatus(L("사이트에 연결하지 못했습니다. 인터넷 연결을 확인해 주십시오.", "Could not reach the site. Check your internet connection.")); }
   }
   async function fetchMine(handle, name) {
-    acctStatus("내 전적을 불러오는 중입니다.");
+    acctStatus(L("내 전적을 불러오는 중입니다.", "Loading my record."));
     try {
       const modes = ["등급전", "빠른 대전"];
       const res = await Promise.all(modes.map(function (gt) { return siteJson("/analytics/users/" + handle + "?game_type=" + encodeURIComponent(gt)); }));
       if (res.some(function (r) { return !r.ok; })) {
-        acctStatus(res.some(function (r) { return r.status === 404; }) ? "이 계정을 찾지 못했습니다. 다시 골라 주십시오." : "불러오지 못했습니다. 잠시 뒤 다시 시도해 주십시오.");
+        acctStatus(res.some(function (r) { return r.status === 404; }) ? L("이 계정을 찾지 못했습니다. 다시 골라 주십시오.", "This account was not found. Choose again.") : L("불러오지 못했습니다. 잠시 뒤 다시 시도해 주십시오.", "Could not load. Try again in a moment."));
         return;
       }
       const mine = {};
@@ -2356,7 +2599,7 @@ function makeReader(D) {
       loadMine(); renderAcct(); render();
       SITE30 = null; renderUp();
       if (ENV && ENV.uploader === false) countSite30(handle);
-    } catch (e) { acctStatus("사이트에 연결하지 못했습니다. 인터넷 연결을 확인해 주십시오."); }
+    } catch (e) { acctStatus(L("사이트에 연결하지 못했습니다. 인터넷 연결을 확인해 주십시오.", "Could not reach the site. Check your internet connection.")); }
   }
   if (D.public) {
     $("acct-search").addEventListener("click", acctSearch);
@@ -2380,15 +2623,18 @@ function makeReader(D) {
     if (!D.public || !ENV || ENV.uploader !== false) { box.hidden = true; return; }
     const m = ME && SITE30 && SITE30.handle === ME.handle ? SITE30 : null;
     /* 두 수는 범위가 다르다(이 PC = 모든 계정 · AI 대전 포함, 사이트 = 고른 계정 · AI 대전 제외) — 비율('N판 중 M판')로 쓰지 않는다 */
-    $("acct-up-text").textContent = "이 PC의 최근 30일 리플레이 " + ENV.local30 + "개(모든 계정 · AI 대전 포함)" +
-      (m ? " · 이 계정의 사이트 반영 " + m.n + "판" + (m.capped ? " 이상" : "") : "") + " — 업로더를 설치하면 게임이 끝날 때마다 자동으로 반영됩니다";
+    $("acct-up-text").textContent = L("이 PC의 최근 30일 리플레이 " + ENV.local30 + "개(모든 계정 · AI 대전 포함)" +
+      (m ? " · 이 계정의 사이트 반영 " + m.n + "판" + (m.capped ? " 이상" : "") : "") + " — 업로더를 설치하면 게임이 끝날 때마다 자동으로 반영됩니다",
+      "Replays on this PC from the last 30 days: " + ENV.local30 + " (all accounts · Versus A.I. included)" +
+      (m ? " · on the site for this account: " + m.n + (m.capped ? "+" : "") + " games" : "") + " — with the uploader installed, each game is added automatically when it ends");
     box.hidden = false;
   }
   function renderRankShare() {
     const box = $("acct-rank");
     if (!HOST || !ENV || ENV.rankShare === undefined) { box.hidden = true; return; }
-    $("acct-rank-text").textContent = "로딩 화면 랭크 보내기: " +
-      (ENV.rankShare === true ? "켜짐" : ENV.rankShare === false ? "꺼짐" : "아직 고르지 않음 — 보내면 매칭 균형과 MMR 추정에 쓰입니다(자료가 모이면 제공할 예정입니다)");
+    $("acct-rank-text").textContent = L("로딩 화면 랭크 보내기: ", "Send loading-screen ranks: ") +
+      (ENV.rankShare === true ? L("켜짐", "On") : ENV.rankShare === false ? L("꺼짐", "Off")
+        : L("아직 고르지 않음 — 보내면 매칭 균형과 MMR 추정에 쓰입니다(자료가 모이면 제공할 예정입니다)", "not chosen yet — if sent, they are used for match balance and MMR estimates (to be offered once enough data is collected)"));
     box.hidden = false;
   }
   async function countSite30(handle) {
@@ -2450,36 +2696,36 @@ function makeReader(D) {
   }
   async function fbSend() {
     let t = $("fb-text").value.trim();
-    if (!t) { fbStatus("내용을 적어 주십시오."); return; }
+    if (!t) { fbStatus(L("내용을 적어 주십시오.", "Write your message first.")); return; }
     if ($("fb-attach").checked) t = t + String.fromCharCode(10, 10) + fbAttachText();
     if (fbDiagText()) t = t + String.fromCharCode(10, 10) + fbDiagText();
     t = t.slice(0, 2000);
-    const btn = $("fb-send"); btn.disabled = true; fbStatus("보내는 중입니다.");
+    const btn = $("fb-send"); btn.disabled = true; fbStatus(L("보내는 중입니다.", "Sending."));
     try {
       const r = await siteJson("/feedback", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ inbox_key: fbKey(), message: t, targets: [], page_url: "companion" }) });
-      if (r.ok && r.body && r.body.success) { $("fb-text").value = ""; $("fb-attach").checked = false; fbPreview(); fbStatus("보냈습니다. 답변은 '답변 확인'에서 볼 수 있습니다."); }
-      else fbStatus((r.body && r.body.error) ? String(r.body.error) : r.status === 429 ? "요청이 많습니다. 잠시 뒤 다시 보내 주십시오." : "보내지 못했습니다. 잠시 뒤 다시 시도해 주십시오.");
-    } catch (e) { fbStatus("사이트에 연결하지 못했습니다. 인터넷 연결을 확인해 주십시오."); }
+      if (r.ok && r.body && r.body.success) { $("fb-text").value = ""; $("fb-attach").checked = false; fbPreview(); fbStatus(L("보냈습니다. 답변은 '답변 확인'에서 볼 수 있습니다.", "Sent. Replies appear under 'Check replies'.")); }
+      else fbStatus((r.body && r.body.error) ? String(r.body.error) : r.status === 429 ? L("요청이 많습니다. 잠시 뒤 다시 보내 주십시오.", "Too many requests. Send again in a moment.") : L("보내지 못했습니다. 잠시 뒤 다시 시도해 주십시오.", "Could not send. Try again in a moment."));
+    } catch (e) { fbStatus(L("사이트에 연결하지 못했습니다. 인터넷 연결을 확인해 주십시오.", "Could not reach the site. Check your internet connection.")); }
     finally { btn.disabled = false; }
   }
-  const FB_ST = { open: "답변 대기", answered: "답변 있음", resolved: "해결됨", closed: "닫힘" };
+  const FB_ST = { open: L("답변 대기", "Awaiting reply"), answered: L("답변 있음", "Replied"), resolved: L("해결됨", "Resolved"), closed: L("닫힘", "Closed") };
   async function fbInbox() {
     const box = $("fb-inbox");
-    box.hidden = false; box.replaceChildren(el("li", "note", "불러오는 중입니다."));
+    box.hidden = false; box.replaceChildren(el("li", "note", L("불러오는 중입니다.", "Loading.")));
     try {
       const r = await siteJson("/feedback/inbox?key=" + encodeURIComponent(fbKey()));
-      if (!r.ok) { box.replaceChildren(el("li", "note", r.body && r.body.error ? String(r.body.error) : "답변을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주십시오.")); return; }
+      if (!r.ok) { box.replaceChildren(el("li", "note", r.body && r.body.error ? String(r.body.error) : L("답변을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주십시오.", "Could not load replies. Try again in a moment."))); return; }
       const th = r.body && r.body.threads || [];
-      if (!th.length) { box.replaceChildren(el("li", "note", "보낸 건의가 없습니다.")); return; }
+      if (!th.length) { box.replaceChildren(el("li", "note", L("보낸 건의가 없습니다.", "No feedback sent yet."))); return; }
       box.replaceChildren();
       for (const t of th.slice(0, 20)) {
         const li = el("li");
-        li.append(el("span", "when", (FB_ST[t.status] || "답변 대기") + " · " + String(t.created_at || "").slice(0, 16).replace("T", " ")));
-        for (const m of (t.messages || [])) li.append(el("span", "txt", (m.sender === "admin" ? "운영자: " : "나: ") + String(m.body || "")));
+        li.append(el("span", "when", (FB_ST[t.status] || FB_ST.open) + " · " + String(t.created_at || "").slice(0, 16).replace("T", " ")));
+        for (const m of (t.messages || [])) li.append(el("span", "txt", (m.sender === "admin" ? L("운영자: ", "Operator: ") : L("나: ", "Me: ")) + String(m.body || "")));
         box.append(li);
       }
-    } catch (e) { box.replaceChildren(el("li", "note", "사이트에 연결하지 못했습니다. 인터넷 연결을 확인해 주십시오.")); }
+    } catch (e) { box.replaceChildren(el("li", "note", L("사이트에 연결하지 못했습니다. 인터넷 연결을 확인해 주십시오.", "Could not reach the site. Check your internet connection."))); }
   }
   if (D.public) {
     $("fb-box").hidden = false;
@@ -2509,10 +2755,10 @@ function makeReader(D) {
     if (HOST) { readerOff(""); $("reader-off").hidden = true; return; }
     let s = null;
     try { s = (window.claude && typeof window.claude.use === "function") ? await window.claude.use("sample") : null; } catch (e) { s = null; }
-    if (!s) { readerOff("밴픽 화면 읽기는 claude.ai에서 연 화면에서만 됩니다."); return; }
+    if (!s) { readerOff(L("밴픽 화면 읽기는 claude.ai에서 연 화면에서만 됩니다.", "Reading a draft screenshot works only when this page is opened in claude.ai.")); return; }
     let caps = null;
     try { caps = await s.limits(); } catch (e) { caps = null; }
-    if (!caps || !caps.images) { readerOff("이 화면에서는 이미지를 보낼 수 없어 밴픽 화면 읽기를 숨겼습니다."); return; }
+    if (!caps || !caps.images) { readerOff(L("이 화면에서는 이미지를 보낼 수 없어 밴픽 화면 읽기를 숨겼습니다.", "Images cannot be sent from this screen, so draft screenshot reading is hidden.")); return; }
     sample = s; imgCaps = caps.images;
     if (imgCaps.mediaTypes && imgCaps.mediaTypes.length) $("read-file").accept = imgCaps.mediaTypes.join(",");
     $("reader").hidden = false; $("reader-off").hidden = true;
@@ -2527,8 +2773,8 @@ function makeReader(D) {
   }
   async function readImage(file) {
     if (!sample || !file) return;
-    if (imgCaps.mediaTypes && imgCaps.mediaTypes.length && imgCaps.mediaTypes.indexOf(file.type) < 0) { setReadStatus("이 이미지 형식은 읽을 수 없습니다. PNG · JPEG 스크린샷을 붙여넣어 주십시오."); return; }
-    if (imgCaps.maxInputBytes && file.size > imgCaps.maxInputBytes) { setReadStatus("이미지가 너무 큽니다. 화면 스크린샷 한 장을 붙여넣어 주십시오."); return; }
+    if (imgCaps.mediaTypes && imgCaps.mediaTypes.length && imgCaps.mediaTypes.indexOf(file.type) < 0) { setReadStatus(L("이 이미지 형식은 읽을 수 없습니다. PNG · JPEG 스크린샷을 붙여넣어 주십시오.", "This image format cannot be read. Paste a PNG or JPEG screenshot.")); return; }
+    if (imgCaps.maxInputBytes && file.size > imgCaps.maxInputBytes) { setReadStatus(L("이미지가 너무 큽니다. 화면 스크린샷 한 장을 붙여넣어 주십시오.", "The image is too large. Paste a single screenshot.")); return; }
     if (readCtl) readCtl.abort();
     lastFile = file;
     if (thumbUrl) URL.revokeObjectURL(thumbUrl);
@@ -2537,9 +2783,9 @@ function makeReader(D) {
     $("read-again").hidden = true; $("read-stop").hidden = false;
     const ctl = new AbortController(), t0 = performance.now(), myTier = tier, before = boardNow();
     readCtl = ctl;
-    setReadStatus("읽는 중…");
+    setReadStatus(L("읽는 중…", "Reading…"));
     clearInterval(readTimer);
-    readTimer = setInterval(function () { setReadStatus("읽는 중… " + Math.round((performance.now() - t0) / 1000) + "초"); }, 1000);
+    readTimer = setInterval(function () { setReadStatus(L("읽는 중… " + Math.round((performance.now() - t0) / 1000) + "초", "Reading… " + Math.round((performance.now() - t0) / 1000) + "s")); }, 1000);
     try {
       const raw = await sample.json(READ_PROMPT, { images: [file], modelTier: myTier, signal: ctl.signal });
       if (readCtl !== ctl) return;
@@ -2562,23 +2808,24 @@ function makeReader(D) {
       const wasFull = picksFull();
       st.hist.push({ batch: a.changes.map(function (ch) { return { row: ch.row, i: ch.i, prev: ch.prev }; }), map: st.map, mode: st.mode, unsure: st.unsure.slice() });
       st.slots = a.slots; st.unsure = a.unsure;
-      if (v.map !== null && v.map !== st.map) { st.map = v.map; extra.push("맵을 " + D.maps[v.map].ko + "(으)로 바꿨습니다"); }
-      if (!ranked() && c.usBan + c.themBan + c.themPick > 0) { st.mode = 1; extra.push("등급전으로 바꿨습니다"); }
+      if (v.map !== null && v.map !== st.map) { st.map = v.map; extra.push(L("맵을 " + mapNm(v.map) + "(으)로 바꿨습니다", "map changed to " + mapNm(v.map))); }
+      if (!ranked() && c.usBan + c.themBan + c.themPick > 0) { st.mode = 1; extra.push(L("등급전으로 바꿨습니다", "switched to Storm League")); }
       st.sel = null; st.detail = null; st.example = false;
       if (!wasFull && picksFull()) st.view = "verdict";
       else if (st.view === "verdict" && !picksFull()) st.view = "draft";
       commit();
     }
-    const sec = (ms / 1000).toFixed(1) + "초";
-    let line = nothing ? "밴픽 칸을 찾지 못했습니다 · " + sec
-      : "읽음: 우리 밴 " + c.usBan + " · 픽 " + c.usPick + " / 상대 밴 " + c.themBan + " · 픽 " + c.themPick + " · 확실하지 않음 " + c.unsure + " · " + sec;
+    const sec = (ms / 1000).toFixed(1) + L("초", "s");
+    let line = nothing ? L("밴픽 칸을 찾지 못했습니다 · ", "No draft slots found · ") + sec
+      : L("읽음: 우리 밴 " + c.usBan + " · 픽 " + c.usPick + " / 상대 밴 " + c.themBan + " · 픽 " + c.themPick + " · 확실하지 않음 " + c.unsure + " · ",
+        "Read: our bans " + c.usBan + " · picks " + c.usPick + " / enemy bans " + c.themBan + " · picks " + c.themPick + " · unsure " + c.unsure + " · ") + sec;
     if (extra.length) line += " · " + extra.join(" · ");
-    if (v.unknown.length) line += " · 목록 밖 이름 " + v.unknown.length + "(" + v.unknown.join(", ") + ") — 그 칸은 그대로";
-    if (v.dups.length) line += " · 두 번 나온 이름 " + v.dups.length + "(" + v.dups.join(", ") + ") — 뒤의 것은 버림";
-    if (v.extra.length) line += " · 칸 수를 넘은 이름 " + v.extra.length + "(버림)";
-    if (v.hovering.length) line += " · 고르는 중: " + v.hovering.map(function (h) { return h.idx === null ? h.raw : ko(h.idx); }).join(", ");
-    if (v.note) line += " · 메모: " + v.note;
-    if (c.unsure) line += " · '?' 칸은 눌러서 고칩니다";
+    if (v.unknown.length) line += L(" · 목록 밖 이름 " + v.unknown.length + "(" + v.unknown.join(", ") + ") — 그 칸은 그대로", " · names not in the list: " + v.unknown.length + " (" + v.unknown.join(", ") + ") — those slots are unchanged");
+    if (v.dups.length) line += L(" · 두 번 나온 이름 " + v.dups.length + "(" + v.dups.join(", ") + ") — 뒤의 것은 버림", " · names seen twice: " + v.dups.length + " (" + v.dups.join(", ") + ") — the later one is dropped");
+    if (v.extra.length) line += L(" · 칸 수를 넘은 이름 " + v.extra.length + "(버림)", " · names beyond the slot count: " + v.extra.length + " (dropped)");
+    if (v.hovering.length) line += L(" · 고르는 중: ", " · hovering: ") + v.hovering.map(function (h) { return h.idx === null ? h.raw : ko(h.idx); }).join(", ");
+    if (v.note) line += L(" · 메모: ", " · note: ") + v.note;
+    if (c.unsure) line += L(" · '?' 칸은 눌러서 고칩니다", " · click a '?' slot to fix it");
     setReadStatus(line);
     logRead({ ok: true, tier: myTier, ms: ms, boardBefore: before, boardAfter: boardNow(),
       result: { map: v.map === null ? null : { ko: D.maps[v.map].ko, en: D.maps[v.map].en }, mapRaw: v.mapRaw, ourSide: v.ourSide,
@@ -2589,17 +2836,17 @@ function makeReader(D) {
   function failRead(code, ms, myTier, before) {
     $("read-stop").hidden = true;
     if (code === "cancelled") { setReadStatus(""); return; }
-    if (HIDE_CODES.indexOf(code) >= 0) { readerOff("이 화면에서는 밴픽 화면 읽기를 쓸 수 없어 숨겼습니다."); logRead({ ok: false, code: code, tier: myTier, ms: ms, boardBefore: before }); return; }
+    if (HIDE_CODES.indexOf(code) >= 0) { readerOff(L("이 화면에서는 밴픽 화면 읽기를 쓸 수 없어 숨겼습니다.", "Draft screenshot reading is not available on this screen, so it is hidden.")); logRead({ ok: false, code: code, tier: myTier, ms: ms, boardBefore: before }); return; }
     let msg, again = false;
     switch (code) {
-      case "rate_limited": msg = "요청이 많습니다. 잠시 뒤에 다시 붙여넣어 주십시오."; break;
-      case "session_expired": msg = "로그인이 끝났습니다. 다시 로그인한 뒤 붙여넣어 주십시오."; break;
-      case "image_rejected": msg = "이 이미지는 읽을 수 없습니다. 다른 이미지(PNG · JPEG 스크린샷)를 붙여넣어 주십시오."; break;
-      case "refused": msg = "이 이미지는 읽지 않았습니다."; break;
-      case "empty_completion": msg = "읽은 내용이 없습니다. 밴픽 화면 전체가 보이게 다시 찍어 붙여넣어 주십시오."; break;
-      case "invalid_request": case "prompt_too_large": case "transform_error": case "queue_overflow": msg = "읽기를 시작하지 못했습니다(페이지 문제 — " + code + ")."; break;
-      case "invalid_json": msg = "답을 판 상태로 읽지 못했습니다. '다시 읽기'를 눌러 주십시오."; again = true; break;
-      default: msg = "읽는 중에 연결이 끊겼습니다. '다시 읽기'를 눌러 주십시오."; again = true; break;
+      case "rate_limited": msg = L("요청이 많습니다. 잠시 뒤에 다시 붙여넣어 주십시오.", "Too many requests. Paste again in a moment."); break;
+      case "session_expired": msg = L("로그인이 끝났습니다. 다시 로그인한 뒤 붙여넣어 주십시오.", "Your sign-in has ended. Sign in again, then paste."); break;
+      case "image_rejected": msg = L("이 이미지는 읽을 수 없습니다. 다른 이미지(PNG · JPEG 스크린샷)를 붙여넣어 주십시오.", "This image cannot be read. Paste a different image (PNG or JPEG screenshot)."); break;
+      case "refused": msg = L("이 이미지는 읽지 않았습니다.", "This image was not read."); break;
+      case "empty_completion": msg = L("읽은 내용이 없습니다. 밴픽 화면 전체가 보이게 다시 찍어 붙여넣어 주십시오.", "Nothing was read. Take the screenshot again with the whole draft screen visible, then paste."); break;
+      case "invalid_request": case "prompt_too_large": case "transform_error": case "queue_overflow": msg = L("읽기를 시작하지 못했습니다(페이지 문제 — " + code + ").", "Could not start reading (page problem — " + code + ")."); break;
+      case "invalid_json": msg = L("답을 판 상태로 읽지 못했습니다. '다시 읽기'를 눌러 주십시오.", "The answer could not be read as a board. Click 'Read again'."); again = true; break;
+      default: msg = L("읽는 중에 연결이 끊겼습니다. '다시 읽기'를 눌러 주십시오.", "The connection dropped while reading. Click 'Read again'."); again = true; break;
     }
     setReadStatus(msg);
     $("read-again").hidden = !again;
@@ -2630,13 +2877,13 @@ function makeReader(D) {
     if (!sample || !hasFiles(e)) return;
     e.preventDefault();
     const f = pickImage(Array.from(e.dataTransfer.files || []));
-    if (f) readImage(f); else setReadStatus("이미지 파일을 놓아 주십시오.");
+    if (f) readImage(f); else setReadStatus(L("이미지 파일을 놓아 주십시오.", "Drop an image file."));
   });
   $("read-file").addEventListener("change", function (e) { const f = pickImage(Array.from(e.target.files || [])); e.target.value = ""; if (f) readImage(f); });
 
   /* ── 자동 읽기(밴픽 도우미 프로그램 창 안) — 받은 판 상태로 사용자가 고치지 않은 칸만 바꾼다 ── */
   function hostPost(m) { if (!HOST) return; try { HOST.postMessage(m); } catch (e) { /* 창이 닫히는 중 */ } }
-  function hostStatus(text) { const b = $("host-badge"); b.textContent = "자동 읽기 · " + text; b.hidden = false; }
+  function hostStatus(text) { const b = $("host-badge"); b.textContent = L("자동 읽기 · ", "Auto-read · ") + text; b.hidden = false; }
   /* 번역한 채팅(중국어 → 한국어) — 최근 8줄, 새 줄이 위. 밴픽부터 게임 끝까지 이어지고, 판이 끝나면 프로그램이 chat-reset으로 비운다. */
   const chatLines = [];
   function renderChat() {
@@ -2669,11 +2916,11 @@ function makeReader(D) {
       const li = document.createElement("li");
       li.className = (z.error ? "err" : "") + (k ? " old" : "");
       const zh = document.createElement("span"); zh.className = "zh";
-      zh.textContent = z.pending ? "옮기는 중…" : z.error || z.zh;
+      zh.textContent = z.pending ? L("옮기는 중…", "Translating…") : z.error || z.zh;
       li.append(zh);
-      if (z.zh) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.dataset.copy = String(z.id); b.textContent = z.copied ? "복사됨" : "복사"; li.append(b); }
+      if (z.zh) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.dataset.copy = String(z.id); b.textContent = z.copied ? L("복사됨", "Copied") : L("복사", "Copy"); li.append(b); }
       const sub = document.createElement("span"); sub.className = "sub";
-      sub.textContent = "보낸 말: " + z.ko + (z.back ? " · 다시 옮기면: " + z.back : "");
+      sub.textContent = L("보낸 말: ", "Sent: ") + z.ko + (z.back ? L(" · 다시 옮기면: ", " · translated back: ") + z.back : "");
       li.append(sub);
       return li;
     }));
@@ -2699,8 +2946,8 @@ function makeReader(D) {
   async function copyZh(id) {
     const z = zhLines.find(function (x) { return x.id === id; });
     if (!z || !z.zh) return;
-    try { await navigator.clipboard.writeText(z.zh); z.copied = true; renderZh(); toast("복사했습니다 — 게임 채팅에 Ctrl+V"); }
-    catch (e) { toast("복사하지 못했습니다"); }
+    try { await navigator.clipboard.writeText(z.zh); z.copied = true; renderZh(); toast(L("복사했습니다 — 게임 채팅에 Ctrl+V", "Copied — press Ctrl+V in game chat")); }
+    catch (e) { toast(L("복사하지 못했습니다", "Could not copy")); }
   }
   $("ko-in").addEventListener("keydown", function (e) {
     if (e.isComposing || e.keyCode === 229) return;
@@ -2709,7 +2956,7 @@ function makeReader(D) {
   $("zh-list").addEventListener("click", function (e) { const b = e.target.closest("button[data-copy]"); if (b) copyZh(Number(b.dataset.copy)); });
   /* ── 판 뒤 평가(사용 메모 11-09) — 프로그램이 리플레이를 읽어 보낸 결과(postgame.py)에 B-0.1 예상을 실제 조합으로 다시 붙인다.
      판마다 한 줄을 이 화면 저장소(LS_PG)에 쌓아 '예상이 맞은 비율'을 보여 준다. 새 밴픽이 시작되면 카드를 닫는다. */
-  const STAT_KO = { HeroDamage: "영웅 피해", DamageSoaked: "받아낸 피해", Healing: "치유", Deaths: "죽음", Takedowns: "처치 관여", ExperienceContribution: "경험치 기여" };
+  const STAT_KO = { HeroDamage: L("영웅 피해", "Hero damage"), DamageSoaked: L("받아낸 피해", "Damage soaked"), Healing: L("치유", "Healing"), Deaths: L("죽음", "Deaths"), Takedowns: L("처치 관여", "Takedowns"), ExperienceContribution: L("경험치 기여", "XP contribution") };
   let pgShown = null;
   function pgHistory() { try { const a = JSON.parse(lsGet(LS_PG) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function pgPredict(d) {
@@ -2723,7 +2970,7 @@ function makeReader(D) {
   function onPostGame(d) {
     if (!d || typeof d !== "object") return;
     const box = $("pg-box");
-    if (!d.ok) { box.hidden = false; box.innerHTML = '<div class="card-head"><h2>지난 판 평가</h2><button type="button" class="btn" id="pg-close">닫기</button></div><p class="note">이 판은 평가하지 못했습니다 — ' + esc(d.error || "") + "</p>"; return; }
+    if (!d.ok) { box.hidden = false; box.innerHTML = '<div class="card-head"><h2>' + L("지난 판 평가", "Last game review") + '</h2><button type="button" class="btn" id="pg-close">' + L("닫기", "Close") + '</button></div><p class="note">' + L("이 판은 평가하지 못했습니다 — ", "This game could not be reviewed — ") + esc(d.error || "") + "</p>"; return; }
     const pr = pgPredict(d);
     const hist = pgHistory();
     if (!hist.some(function (x) { return x.file === d.file; })) {
@@ -2737,55 +2984,62 @@ function makeReader(D) {
   }
   function renderPostGame(d, pr, hist) {
     const box = $("pg-box");
-    const mapKo = (D.maps.find(function (m) { return m.en === d.map; }) || {}).ko || d.map;
-    const res = d.won ? '<b class="pos">승리</b>' : '<b class="neg">패배</b>';
-    let pred = '<p class="note">이 판 영웅 중 모형에 없는 영웅이 있어 예상 승률을 다시 내지 못했습니다.</p>';
+    const pgMap = D.maps.find(function (m) { return m.en === d.map; }), mapKo = pgMap ? dn(pgMap) : d.map;
+    const res = d.won ? '<b class="pos">' + L("승리", "Win") + "</b>" : '<b class="neg">' + L("패배", "Loss") + "</b>";
+    let pred = '<p class="note">' + L("이 판 영웅 중 모형에 없는 영웅이 있어 예상 승률을 다시 내지 못했습니다.", "A hero in this game is not in the model, so the expected win rate could not be recomputed.") + "</p>";
     if (pr) {
       const fav = pr.p >= 0.5, hit = fav === !!d.won, close = Math.abs(pr.p - 0.5) < 0.015;
-      pred = '<ul class="why2"><li><span class="k">밴픽 예상</span><span>실제 조합으로 다시 낸 우리 예상 승률 <b>' + pct(pr.p) + "</b> → " + res +
-        (close ? " (팽팽한 판이었습니다)" : hit ? " — 예상대로" : " — 예상과 반대") + "</span><b></b></li>" +
-        (pr.pDur !== null ? '<li><span class="k">판 길이</span><span>' + fmtT(d.durS) + " — " + DUR_LABEL[pr.bin] + " 판에서 우리 조합 승률 " + pct(pr.pDur) + (Math.abs(pr.pDur - pr.p) >= 0.02 ? (pr.pDur > pr.p ? "(우리에게 맞는 길이)" : "(상대에게 맞는 길이)") : "") + "</span><b></b></li>" : "") + "</ul>";
+      pred = '<ul class="why2"><li><span class="k">' + L("밴픽 예상", "Draft forecast") + "</span><span>" + L("실제 조합으로 다시 낸 우리 예상 승률 ", "Our expected win rate, recomputed with the actual teams: ") + "<b>" + pct(pr.p) + "</b> → " + res +
+        (close ? L(" (팽팽한 판이었습니다)", " (it was an even game)") : hit ? L(" — 예상대로", " — as forecast") : L(" — 예상과 반대", " — against the forecast")) + "</span><b></b></li>" +
+        (pr.pDur !== null ? '<li><span class="k">' + L("판 길이", "Game length") + "</span><span>" + fmtT(d.durS) + " — " + L(DUR_LABEL[pr.bin] + " 판에서 우리 조합 승률 " + pct(pr.pDur), "our team's win rate in games of this length (" + DUR_LABEL[pr.bin] + "): " + pct(pr.pDur)) +
+          (Math.abs(pr.pDur - pr.p) >= 0.02 ? (pr.pDur > pr.p ? L("(우리에게 맞는 길이)", " (a length that suits us)") : L("(상대에게 맞는 길이)", " (a length that suits the enemy)")) : "") + "</span><b></b></li>" : "") + "</ul>";
     }
     const sc = hist.filter(function (x) { return x.p !== null && x.p !== undefined; });
     let calib = "";
     if (sc.length >= 2) {
       const fav = sc.filter(function (x) { return x.p >= 0.515; }), unf = sc.filter(function (x) { return x.p <= 0.485; });
       const w = function (a) { return a.filter(function (x) { return x.won; }).length; };
-      calib = '<p class="note">쌓인 ' + sc.length + "판: 우리가 유리하다고 본 판 " + fav.length + "판 중 " + w(fav) + "승" + (fav.length ? "(" + (w(fav) / fav.length * 100).toFixed(0) + "%)" : "") +
-        " · 불리하다고 본 판 " + unf.length + "판 중 " + w(unf) + "승" + (unf.length ? "(" + (w(unf) / unf.length * 100).toFixed(0) + "%)" : "") +
-        ". 판 수가 적을 땐 우연이 큽니다(모형의 실제 폭은 몇 %p).</p>";
+      const pf = fav.length ? "(" + (w(fav) / fav.length * 100).toFixed(0) + "%)" : "", pu = unf.length ? "(" + (w(unf) / unf.length * 100).toFixed(0) + "%)" : "";
+      calib = '<p class="note">' + L("쌓인 " + sc.length + "판: 우리가 유리하다고 본 판 " + fav.length + "판 중 " + w(fav) + "승" + pf +
+        " · 불리하다고 본 판 " + unf.length + "판 중 " + w(unf) + "승" + pu +
+        ". 판 수가 적을 땐 우연이 큽니다(모형의 실제 폭은 몇 %p).",
+        sc.length + " games so far: " + w(fav) + " wins in the " + fav.length + " games where we were favored" + (pf ? " " + pf : "") +
+        " · " + w(unf) + " wins in the " + unf.length + " games where we were not" + (pu ? " " + pu : "") +
+        ". With few games, chance dominates (the model's real edge is a few pp).") + "</p>";
     }
-    const bandKo = { high: '<b class="pos">위쪽</b>', mid: "보통", low: '<b class="neg">아래쪽</b>' };
+    const bandKo = { high: '<b class="pos">' + L("위쪽", "High") + "</b>", mid: L("보통", "Typical"), low: '<b class="neg">' + L("아래쪽", "Low") + "</b>" };
     const rows = (d.axes || []).map(function (a) {
-      return "<tr><td>" + esc(STAT_KO[a.stat] || a.stat) + (a.inv ? " <small>(적을수록 좋음)</small>" : "") + '</td><td class="num">' + a.pm.toFixed(a.pm < 10 ? 2 : 0) + '</td><td class="num">' + a.med.toFixed(a.med < 10 ? 2 : 0) +
+      return "<tr><td>" + esc(STAT_KO[a.stat] || a.stat) + (a.inv ? " <small>" + L("(적을수록 좋음)", "(lower is better)") + "</small>" : "") + '</td><td class="num">' + a.pm.toFixed(a.pm < 10 ? 2 : 0) + '</td><td class="num">' + a.med.toFixed(a.med < 10 ? 2 : 0) +
         "</td><td>" + bandKo[a.band] + "</td></tr>";
     }).join("");
-    const kda = d.kda && d.kda.every(function (x) { return x !== null && x !== undefined; }) ? " · 단독 처치 " + d.kda[0] + " / 죽음 " + d.kda[1] + " / 도움 " + d.kda[2] : "";
+    const kda = d.kda && d.kda.every(function (x) { return x !== null && x !== undefined; }) ? L(" · 단독 처치 " + d.kda[0] + " / 죽음 " + d.kda[1] + " / 도움 " + d.kda[2], " · Kills " + d.kda[0] + " / Deaths " + d.kda[1] + " / Assists " + d.kda[2]) : "";
     const meIdx = idxOf[d.me];
-    box.innerHTML = '<div class="card-head"><h2>지난 판 평가 — ' + esc(mapKo) + " · " + res + " · " + fmtT(d.durS) + '</h2><button type="button" class="btn" id="pg-close">닫기</button></div>' +
-      '<div class="megrid"><div><h3>밴픽</h3>' + pred + calib + "</div>" +
-      "<div><h3>내 플레이 — " + (meIdx !== undefined ? pt(meIdx) : "") + esc(meIdx !== undefined ? ko(meIdx) : d.me) + (d.role ? ' <small class="note">' + esc(d.role) + "</small>" : "") + "</h3>" +
-      (d.rating ? '<p class="note">점수 <b>' + d.rating.score.toFixed(1) + "</b> / 10 (" + esc(d.rating.tier) + ")" + kda + " — 사이트 경기 상세와 같은 계산(같은 영웅 판들의 분당 분포)</p>" : '<p class="note">점수를 낼 만큼 판이 길지 않거나 분포 자료가 없습니다' + kda + ".</p>") +
-      (rows ? '<table class="tal pgt"><thead><tr><th>지표(분당)</th><th>나</th><th>같은 영웅 중앙값</th><th>위치</th></tr></thead><tbody>' + rows + "</tbody></table>" +
-        '<p class="note">위쪽 = 같은 영웅 판들의 상위 25% 밖, 아래쪽 = 하위 25% 밖. 비교 대상은 모든 점수대입니다.</p>' : "") + "</div></div>";
+    box.innerHTML = '<div class="card-head"><h2>' + L("지난 판 평가 — ", "Last game review — ") + esc(mapKo) + " · " + res + " · " + fmtT(d.durS) + '</h2><button type="button" class="btn" id="pg-close">' + L("닫기", "Close") + "</button></div>" +
+      '<div class="megrid"><div><h3>' + L("밴픽", "Draft") + "</h3>" + pred + calib + "</div>" +
+      "<div><h3>" + L("내 플레이 — ", "My play — ") + (meIdx !== undefined ? pt(meIdx) : "") + esc(meIdx !== undefined ? ko(meIdx) : d.me) + (d.role ? ' <small class="note">' + esc(d.role) + "</small>" : "") + "</h3>" +
+      (d.rating ? '<p class="note">' + L("점수 ", "Score ") + "<b>" + d.rating.score.toFixed(1) + "</b> / 10 (" + esc(d.rating.tier) + ")" + kda + L(" — 사이트 경기 상세와 같은 계산(같은 영웅 판들의 분당 분포)", " — same calculation as the site's match detail (per-minute distribution across games on the same hero)") + "</p>"
+        : '<p class="note">' + L("점수를 낼 만큼 판이 길지 않거나 분포 자료가 없습니다", "The game was too short to score, or there is no distribution data") + kda + ".</p>") +
+      (rows ? '<table class="tal pgt"><thead><tr><th>' + L("지표(분당)", "Stat (per min)") + "</th><th>" + L("나", "Me") + "</th><th>" + L("같은 영웅 중앙값", "Same-hero median") + "</th><th>" + L("위치", "Standing") + "</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        '<p class="note">' + L("위쪽 = 같은 영웅 판들의 상위 25% 밖, 아래쪽 = 하위 25% 밖. 비교 대상은 모든 점수대입니다.", "High = beyond the top-25% line of games on the same hero, Low = beyond the bottom-25% line. The comparison covers all skill levels.") + "</p>" : "") + "</div></div>";
     box.hidden = false;
   }
   /* 로딩 화면 랭크(앱이 읽어 보냄) — 리그 · 단계를 한 줄 점수로(브론즈 5 = 1 … 브론즈 1 = 5, 실버 5 = 6 …) 바꿔 팀 평균을 낸다. 숫자 없는 칸은 평균에서 뺀다. */
-  const LEAGUE_KO = { bronze: "브론즈", silver: "실버", gold: "골드", platinum: "플래티넘", diamond: "다이아몬드", master: "마스터" };
+  const LEAGUE_KO = { bronze: L("브론즈", "Bronze"), silver: L("실버", "Silver"), gold: L("골드", "Gold"), platinum: L("플래티넘", "Platinum"), diamond: L("다이아몬드", "Diamond"), master: L("마스터", "Master") };
   const LEAGUE_ORDER = ["bronze", "silver", "gold", "platinum", "diamond", "master"];
   function rankPoint(r) { const k = LEAGUE_ORDER.indexOf(r && r.league); return k < 0 || !r.division ? null : k * 5 + (6 - r.division); }
   function rankName(p) { const q = Math.max(1, Math.round(p)), k = Math.min(LEAGUE_ORDER.length - 1, Math.floor((q - 1) / 5)); return LEAGUE_KO[LEAGUE_ORDER[k]] + " " + (6 - (q - k * 5)); }
+  function rankOne(r) { return r && r.league === "unranked" ? L("티어 없음", "Unranked") : rankPoint(r) === null ? "?" : LEAGUE_KO[r.league] + " " + r.division; }
   function rankText(rows) {
     const pts = rows.map(rankPoint).filter(function (p) { return p !== null; });
-    const each = rows.map(function (r) { return r && r.league === "unranked" ? "티어 없음" : rankPoint(r) === null ? "?" : LEAGUE_KO[r.league] + " " + r.division; }).join(" · ");
-    return each + (pts.length ? " (평균 " + rankName(pts.reduce(function (a, b) { return a + b; }, 0) / pts.length) + ")" : "");
+    const each = rows.map(function (r) { const h = r && typeof r.hero === "string" ? idxOf[r.hero] : undefined; return (h !== undefined ? ko(h) + " " : "") + rankOne(r); }).join(" · ");
+    return each + (pts.length ? L(" (평균 ", " (avg ") + rankName(pts.reduce(function (a, b) { return a + b; }, 0) / pts.length) + ")" : "");
   }
   /* 로딩 화면 랭크는 밴픽이 끝난 뒤 들어온다 — 판정 머리에 평균으로(칸별 목록은 마우스를 올리면) */
   function onRanks(m) {
     LAST_RANKS = m && Array.isArray(m.us) && Array.isArray(m.them) ? { us: m.us.slice(0, 5), them: m.them.slice(0, 5) } : null;
     render();
     const rk = document.querySelector("#v-head .rank");
-    if (rk && LAST_RANKS) rk.title = "우리: " + rankText(LAST_RANKS.us) + "\n상대: " + rankText(LAST_RANKS.them);
+    if (rk && LAST_RANKS) rk.title = L("우리: ", "Ours: ") + rankText(LAST_RANKS.us) + "\n" + L("상대: ", "Enemy: ") + rankText(LAST_RANKS.them);
   }
   function onHost(m) {
     if (!m || typeof m !== "object") return;
@@ -2805,7 +3059,7 @@ function makeReader(D) {
       $("pg-box").hidden = true;
       st.hostDraft = m.draftId; st.slots = emptySlots(); st.hist = []; st.unsure = []; st.hovers = []; st.own = {}; st.hoverFocus = null;
       st.mapOwn = false; st.firstOwn = false; st.sel = null; st.detail = null; st.example = false; st.view = "draft"; st.mode = 1;
-      st.seats = []; st.meSeat = null; st.meOwn = false;
+      st.seats = []; st.meSeat = null; st.meOwn = false; st.seatOwn = null; st.hostMe = null; st.side = "auto";
       changed = true;
     }
     /* 우리 다섯 자리(화면 위 → 아래)의 픽 · 가픽 · 희망 역할과 내 자리 — 내 자리의 픽이 확정되면 조합 판정의 '내 영웅'으로 쓴다(직접 고른 뒤엔 그대로) */
@@ -2814,10 +3068,12 @@ function makeReader(D) {
       return { hero: typeof o.hero === "string" && idxOf[o.hero] !== undefined ? o.hero : null, locked: !!o.locked,
         wish: (Array.isArray(o.wish) ? o.wish : []).filter(function (w) { return typeof w === "string"; }).slice(0, 2) };
     });
-    const meSeat = Number.isInteger(m.me) && m.me >= 0 && m.me < seats.length ? m.me : null;
-    if (meSeat !== st.meSeat || JSON.stringify(seats) !== JSON.stringify(st.seats || [])) { st.seats = seats; st.meSeat = meSeat; changed = true; }
-    const ms = mySeat();
-    if (ms && ms.locked && ms.hero && !st.meOwn && st.me !== ms.hero) { st.me = ms.hero; changed = true; }
+    const hostMe = Number.isInteger(m.me) && m.me >= 0 && m.me < seats.length ? m.me : null;
+    if (hostMe !== st.hostMe || JSON.stringify(seats) !== JSON.stringify(st.seats || [])) {
+      const was = st.me;
+      st.seats = seats; st.hostMe = hostMe; applySeat(); changed = true;
+      if (st.me !== was) changed = true;
+    }
     if (typeof m.map === "string" && !st.mapOwn) {
       const mi = D.maps.findIndex(function (x) { return x.en === m.map; });
       if (mi >= 0 && mi !== st.map) { st.map = mi; changed = true; }
@@ -2879,13 +3135,14 @@ function makeReader(D) {
     $("example").hidden = !!HOST;
     renderFoot();
     $("open-acct").hidden = !D.public;
+    applyLang();
     setTheme(themeNow());
     render();
     showFbTip();
     if (finePointer && !HOST && st.view !== "verdict") $("q").focus({ preventScroll: true });
     initDb();
     initSample();
-    hostPost({ type: "ready" });
+    hostPost({ type: "ready", lang: LANG });
   }
   const hot = window.claude && window.claude.hot;
   if (hot && typeof hot.snapshot === "function") { try { hot.snapshot(function () { return { st: st }; }); } catch (e) { /* 미리보기 등 */ } }

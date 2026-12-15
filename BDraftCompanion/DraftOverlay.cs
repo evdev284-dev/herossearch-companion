@@ -80,7 +80,7 @@ internal sealed class DraftOverlay : Form
         StartPosition = FormStartPosition.Manual;
         AutoScaleMode = AutoScaleMode.None;
         Bounds = new Rectangle(0, 0, 1, 1);
-        Text = "밴픽 도우미 요약 겹침";
+        Text = Lang.T("밴픽 도우미 요약 겹침", "Draft helper summary overlay");
         _timer.Tick += (_, _) => Sync();
         _ = Handle;
         _timer.Start();

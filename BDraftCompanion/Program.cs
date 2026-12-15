@@ -54,7 +54,7 @@ static class Program
         {
             // --ranks HOME OUT.json IMG… — 저장 화면에서 로딩 화면 랭크만 읽어 결과를 쓴다(점검용)
             var lr = new LoadingRanks(Home.Load(args[1]).AssetDir);
-            var res = args.Skip(3).Select(img => new { img, ranks = lr.Read(Frame.Load(img)) }).ToList();
+            var res = Images(args.Skip(3)).Select(img => new { img, ranks = lr.Read(Frame.Load(img)) }).ToList();
             File.WriteAllText(args[2], System.Text.Json.JsonSerializer.Serialize(res, Json.Options));
             return 0;
         }
@@ -63,12 +63,24 @@ static class Program
             // --loading HOME OUT.json IMG… — 저장 화면에서 로딩 화면 영웅 이름 · 내 카드만 읽어 결과를 쓴다(점검용)
             var home = Home.Load(args[1]);
             var lr = new LoadingRanks(home.AssetDir);
-            var lh = new LoadingHeroes(new MapOcr(home.Maps), home.Heroes);
-            var res = args.Skip(3).Select(img =>
+            var ocr = new MapOcr(home.Maps);
+            var lh = new LoadingHeroes(ocr, home.Heroes);
+            var res = Images(args.Skip(3)).Select(img =>
             {
                 var fr = Frame.Load(img);
-                var map = lr.IsLoading(fr) ? new MapOcr(home.Maps).Read(fr, GameWatcher.LoadingMap(fr)) : default;
-                return new { img, title = Math.Round(lr.TitleScore(fr), 3), map = map.Map, mapText = map.Text, heroes = lr.IsLoading(fr) ? lh.Read(fr, LoadingRanks.UsLeft(fr)) : null };
+                var loading = lr.IsLoading(fr);
+                var map = loading ? ocr.Read(fr, GameWatcher.LoadingMap(fr)) : default;
+                return new
+                {
+                    img,
+                    title = Math.Round(lr.TitleScore(fr), 3),
+                    shape = Math.Round(lr.TitleShape(fr), 3),
+                    cards = Math.Round(LoadingRanks.CardScore(fr), 1),
+                    loading,
+                    map = map.Map,
+                    mapText = map.Text,
+                    heroes = loading ? lh.Read(fr, LoadingRanks.UsLeft(fr)) : null,
+                };
             }).ToList();
             File.WriteAllText(args[2], System.Text.Json.JsonSerializer.Serialize(res, Json.Options));
             return 0;
@@ -82,6 +94,7 @@ static class Program
 
         // 이미 떠 있으면 그 앱을 끝내고 이어받는다(새 exe로 바꿔 켤 때 · 같은 exe를 다시 눌렀을 때 · 새 자료를 받으려 스스로 다시 켤 때)
         ApplicationConfiguration.Initialize();
+        Lang.Init(Settings.Load(Path.Combine(DataDir(opts), "settings.json")).Lang);
         var restarted = args.Contains(RestartedFlag);
         var mutex = SingleInstance.Acquire(TimeSpan.FromSeconds(15)) ?? (restarted ? null : AskToReplaceOlder());
         if (mutex is null)
@@ -94,7 +107,7 @@ static class Program
             {
                 return 1;
             }
-            var dataDir = opts.HomeDir is null ? Home.ResolveDataDir(Path.GetFullPath(AppContext.BaseDirectory)) : Path.GetFullPath(opts.HomeDir);
+            var dataDir = DataDir(opts);
             Directory.CreateDirectory(dataDir);
             var seed = SeedContent(dataDir);
             var update = UpdateContent(dataDir);
@@ -111,10 +124,18 @@ static class Program
         }
     }
 
+    private static string DataDir(Options opts) =>
+        opts.HomeDir is null ? Home.ResolveDataDir(Path.GetFullPath(AppContext.BaseDirectory)) : Path.GetFullPath(opts.HomeDir);
+
+    /// <summary>점검용 그림 목록 — '@파일'은 한 줄에 경로 하나인 목록 파일.</summary>
+    internal static IEnumerable<string> Images(IEnumerable<string> args) =>
+        args.SelectMany(a => a.StartsWith('@') ? File.ReadAllLines(a[1..]).Where(l => l.Trim().Length > 0).Select(l => l.Trim()) : new[] { a });
+
     /// <summary>떠 있는 앱이 '끝내 달라'를 듣지 못하는 예전 판일 때 — 한 번 묻고, 그렇다고 하면 그 프로세스를 닫는다.</summary>
     private static Mutex? AskToReplaceOlder()
     {
-        var r = MessageBox.Show("이전 버전의 HerosSearch Companion이 실행 중입니다. 이전 버전을 끝내고 이 버전으로 바꿀까요?",
+        var r = MessageBox.Show(Lang.T("이전 버전의 HerosSearch Companion이 실행 중입니다. 이전 버전을 끝내고 이 버전으로 바꿀까요?",
+                "An earlier version of HerosSearch Companion is running. Close it and switch to this version?"),
             "HerosSearch Companion", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         if (r != DialogResult.Yes)
         {
@@ -183,8 +204,10 @@ static class Program
         {
         }
         var r = MessageBox.Show(
-            "HerosSearch Companion의 추천 창에는 Microsoft Edge WebView2 런타임이 필요합니다.\n이 PC에서 찾지 못했습니다.\n\n" +
-            "Microsoft의 받는 곳을 열까요? 설치한 뒤 이 앱을 다시 켜 주십시오.",
+            Lang.T("HerosSearch Companion의 추천 창에는 Microsoft Edge WebView2 런타임이 필요합니다.\n이 PC에서 찾지 못했습니다.\n\n" +
+                "Microsoft의 받는 곳을 열까요? 설치한 뒤 이 앱을 다시 켜 주십시오.",
+                "The HerosSearch Companion window needs the Microsoft Edge WebView2 Runtime.\nIt was not found on this PC.\n\n" +
+                "Open Microsoft's download page? Start this app again after installing it."),
             "HerosSearch Companion", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
         if (r == DialogResult.Yes)
         {
@@ -250,7 +273,7 @@ internal sealed class Options
             switch (args[i])
             {
                 case "--home": o.HomeDir = next; i++; break;
-                case "--image": o.Images.Add(next); i++; break;
+                case "--image": o.Images.AddRange(Program.Images(new[] { next })); i++; break;
                 case "--out": o.OutPath = next; i++; break;
             }
         }

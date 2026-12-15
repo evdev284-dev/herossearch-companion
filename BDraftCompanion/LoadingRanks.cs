@@ -16,9 +16,21 @@ internal sealed class LoadingRanks
     private static readonly (string Name, float R, float G, float B)[] LeagueColors =
     {
         ("bronze", 157, 103, 77), ("bronze", 173, 119, 93), ("silver", 208, 215, 232), ("gold", 239, 219, 124), ("unranked", 160, 105, 211),
+        // 플래티넘 = 라벤더 테두리(2026-12-13, 사용자가 플래티넘이 있었다고 한 12-12 파멸의 탑 판 + 같은 색의 11-21 · 12-11 판). 화면이 밝아지는 중의 값과 다 밝아진 값.
+        ("platinum", 244, 233, 250), ("platinum", 214, 203, 225), ("platinum", 202, 191, 213), ("platinum", 177, 166, 194),
     };
+    /// <summary>실버(푸른 회색, 초록 ≥ 빨강)와 플래티넘(라벤더, 초록 &lt; 빨강)은 밝기가 겹쳐 색 거리로는 갈리지 않는다 — 둘 중 하나로 붙으면 색조로 가른다.
+    /// 저장된 로딩 화면 73판: 실버 181칸은 초록 − 빨강이 약 +8, 플래티넘 6칸은 약 −11.</summary>
+    private const float PlatinumMaxGreenMinusRed = -2;
+
+    /// <summary>머리 윤곽 닮음(<see cref="TitleShape"/>) · 카드 열 닮음(<see cref="CardScore"/>)의 문턱 — 둘 다 넘어야 로딩 화면.</summary>
+    internal const double ShapeMin = 0.6, CardMin = 15;
+    /// <summary>머리 윤곽을 찾아 볼 범위(위 · 아래 · 좌우, 1920×1080 픽셀) — 알터랙 고개는 머리가 6픽셀 위에 있다.</summary>
+    private const int ShapeUp = 10, ShapeDown = 4, ShapeSide = 3;
+    private const int EdgeTrim = 2;
 
     private readonly float[,]? _title;
+    private readonly float[,]? _titleEdges;
     private readonly float[][,] _digits;
 
     public bool Ready => _title is not null && _digits.Length == 5;
@@ -26,6 +38,7 @@ internal sealed class LoadingRanks
     public LoadingRanks(string assetDir)
     {
         _title = LoadGray(Path.Combine(assetDir, "rank_title.png"));
+        _titleEdges = _title is null ? null : Edges(_title);
         var d = new List<float[,]>();
         for (var k = 1; k <= 5; k++)
         {
@@ -51,7 +64,7 @@ internal sealed class LoadingRanks
     public Result? Read(Frame f)
     {
         var ts = TitleScore(f);
-        if (ts < TitleMin)
+        if (ts < TitleMin && !LooksLikeLoading(f))
         {
             return null;
         }
@@ -91,7 +104,7 @@ internal sealed class LoadingRanks
     /// <summary>로딩 화면 머리('전장:') 닮음 — 16:9가 아니거나 틀이 없으면 0. 모든 모드의 로딩 화면에 있다.</summary>
     public double TitleScore(Frame f)
     {
-        if (_title is null || Math.Abs(f.Width * 9.0 / f.Height - 16) > 0.2)
+        if (_title is null || !Wide(f))
         {
             return 0;
         }
@@ -99,7 +112,61 @@ internal sealed class LoadingRanks
         return Ncc(Gray(f, s, TitleBox.X0, TitleBox.Y0, TitleBox.X1 - TitleBox.X0, TitleBox.Y1 - TitleBox.Y0), _title);
     }
 
-    public bool IsLoading(Frame f) => TitleScore(f) >= TitleMin;
+    /// <summary>
+    /// 로딩 화면인가. 머리 틀(밝기 그대로)이 맞으면 로딩 화면이다. 머리 글자 색 · 바탕 · 높이는 맵마다 달라 틀이 안 맞는 맵이 있다
+    /// (알터랙 고개 — 옅은 보라 글자 · 밝은 하늘 · 6픽셀 위, 닮음 0.08) — 그때는 글자 윤곽과 카드 열로 가린다.
+    /// </summary>
+    public bool IsLoading(Frame f) => TitleScore(f) >= TitleMin || LooksLikeLoading(f);
+
+    private bool LooksLikeLoading(Frame f) => CardScore(f) >= CardMin && TitleShape(f) >= ShapeMin;
+
+    private static bool Wide(Frame f) => Math.Abs(f.Width * 9.0 / f.Height - 16) <= 0.2;
+
+    /// <summary>
+    /// 머리('전장:') 글자 윤곽 닮음: 밝기 기울기 크기끼리의 상관을 머리 자리 둘레에서 옮겨 가며 잰 가장 높은 값. 글자 색 · 바탕 밝기와 무관하다.
+    /// 저장 화면 8,927장: 로딩 화면 0.97 이상(알터랙 고개 0.79) · 그 밖은 0.3 아래.
+    /// </summary>
+    public double TitleShape(Frame f)
+    {
+        if (_titleEdges is null || !Wide(f))
+        {
+            return 0;
+        }
+        var s = f.Width / RefW;
+        int tw = TitleBox.X1 - TitleBox.X0, th = TitleBox.Y1 - TitleBox.Y0;
+        var area = Edges(Gray(f, s, TitleBox.X0 - ShapeSide, TitleBox.Y0 - ShapeUp, tw + 2 * ShapeSide, th + ShapeUp + ShapeDown));
+        var best = 0.0;
+        for (var dy = 0; dy <= ShapeUp + ShapeDown; dy++)
+        {
+            for (var dx = 0; dx <= 2 * ShapeSide; dx++)
+            {
+                best = Math.Max(best, Ncc(area, _titleEdges, dy + EdgeTrim, dx + EdgeTrim, EdgeTrim, EdgeTrim, th - 2 * EdgeTrim, tw - 2 * EdgeTrim));
+            }
+        }
+        return best;
+    }
+
+    /// <summary>
+    /// 카드 열 닮음: 양쪽 다섯 줄의 카드 아래 경계가 한쪽은 모두 파랑, 반대쪽은 모두 빨강일 때 그 치우침(빨강 − 파랑)의 가장 작은 값. 16:9가 아니면 0.
+    /// 저장 화면 8,927장: 로딩 화면 20.8 이상 · 그 밖은 '대전 시작' 초읽기 화면(왼쪽 파랑 · 오른쪽 빨강 띠)이 18.0까지 — 이것만으로는 가르지 않는다.
+    /// </summary>
+    public static double CardScore(Frame f)
+    {
+        if (!Wide(f))
+        {
+            return 0;
+        }
+        var s = f.Width / RefW;
+        double usLeft = double.MaxValue, usRight = double.MaxValue;
+        foreach (var y in Ys)
+        {
+            var (lr, _, lb) = MeanRgb(f, s, 20, y + 108, 280, 6);
+            var (rr, _, rb) = MeanRgb(f, s, 1620, y + 108, 280, 6);
+            usLeft = Math.Min(usLeft, Math.Min(lb - lr, rr - rb));
+            usRight = Math.Min(usRight, Math.Min(lr - lb, rb - rr));
+        }
+        return Math.Max(usLeft, usRight);
+    }
 
     /// <summary>우리 팀이 왼쪽인가 — 우리 팀 카드 테두리는 파랑, 상대는 빨강.</summary>
     public static bool UsLeft(Frame f)
@@ -120,6 +187,10 @@ internal sealed class LoadingRanks
             {
                 best = (c.Name, d);
             }
+        }
+        if (best.Item1 is "silver" or "platinum")
+        {
+            best = (g - r < PlatinumMaxGreenMinusRed ? "platinum" : "silver", best.Item2);
         }
         return best.Item2 <= LeagueMax ? best : ("?", best.Item2);
     }
@@ -150,6 +221,21 @@ internal sealed class LoadingRanks
             {
                 f.Sample((x + i) * s, (y + j) * s, out var b, out var g, out var r);
                 o[j, i] = r * 0.299f + g * 0.587f + b * 0.114f;
+            }
+        }
+        return o;
+    }
+
+    /// <summary>밝기 기울기 크기(가운데 차분, 가장자리 한 줄은 0).</summary>
+    private static float[,] Edges(float[,] g)
+    {
+        int h = g.GetLength(0), w = g.GetLength(1);
+        var o = new float[h, w];
+        for (var j = 1; j < h - 1; j++)
+        {
+            for (var i = 1; i < w - 1; i++)
+            {
+                o[j, i] = MathF.Sqrt(MathF.Pow(g[j, i + 1] - g[j, i - 1], 2) + MathF.Pow(g[j + 1, i] - g[j - 1, i], 2));
             }
         }
         return o;

@@ -102,6 +102,58 @@ internal sealed class DraftTracker
     /// <summary>밴픽이 끝나 가는가(확정 픽 8개 이상) — 이때 화면이 사라지면 로딩 화면으로 넘어가는 것으로 본다.</summary>
     public bool NearEnd => LockedCount("usPick") + LockedCount("themPick") >= 8;
 
+    /// <summary>확정한 칸이 아직 없다 — 이때 밴픽 화면을 놓쳤다 다시 잡으면 같은 판인지 칸으로는 알 수 없다(<see cref="SeeMap"/>).</summary>
+    public bool NothingLocked => LockedTotal() == 0;
+
+    /// <summary>
+    /// 밴픽 화면에서 읽은 맵 이름. 모르던 맵이면 받는다. 아는 맵과 다르면: 확정한 칸이 없을 때는 새 판을 연다
+    /// (첫 밴 전에 판이 깨지고 곧 다른 판이 잡힌 것 — 칸이 모두 빈칸이라 <see cref="Regressed"/>로는 안 갈린다),
+    /// 확정한 칸이 있으면 같은 판이므로 그대로 둔다. 판 상태가 바뀌었으면 true.
+    /// </summary>
+    public bool SeeMap(string map, DateTime now)
+    {
+        if (Map == map)
+        {
+            return false;
+        }
+        if (Map is not null)
+        {
+            if (Phase != "draft" || !NothingLocked)
+            {
+                return false;
+            }
+            StartNew(now);
+            _lastDraftSeen = now;
+        }
+        Map = map;
+        return true;
+    }
+
+    /// <summary>로딩 화면 머리의 맵 이름 = 지금 들어가는 판의 맵. 이 판의 로딩 화면일 때(밴픽을 본 지 LoadingSameDraft 안)만 바로잡는다. 바뀌었으면 true.</summary>
+    public bool SetMapFromLoading(string map, DateTime now)
+    {
+        if (Phase == "idle" || now - _lastDraftSeen > LoadingSameDraft || Map == map)
+        {
+            return false;
+        }
+        Map = map;
+        return true;
+    }
+
+    /// <summary>
+    /// 로딩 화면이 이 판의 것일 때(밴픽을 본 지 LoadingSameDraft 안) 두 팀의 영웅 — 우리 = 자리의 픽 · 가픽, 상대 = 확정 픽. 아니면 null.
+    /// </summary>
+    public (IReadOnlyList<string> Us, IReadOnlyList<string> Them)? Teams(DateTime now)
+    {
+        if (Phase == "idle" || now - _lastDraftSeen > LoadingSameDraft)
+        {
+            return null;
+        }
+        List<string> Row(string row, bool lockedOnly) => Enumerable.Range(0, RowLen[row]).Select(i => Get(row + ":" + i))
+            .Where(s => s.Value is not null && (s.Locked || !lockedOnly)).Select(s => s.Value!).ToList();
+        return (Row("usPick", false), Row("themPick", true));
+    }
+
     /// <summary>한 장을 반영한다. 판 상태가 바뀌었으면 true.</summary>
     public bool Update(FrameRead read, DateTime now)
     {
@@ -258,6 +310,7 @@ internal sealed class DraftTracker
         if (!same)
         {
             StartNew(now);
+            _lastDraftSeen = now;
             changed = true;
         }
         if (Phase != "done")

@@ -42,6 +42,8 @@ internal sealed class CompanionContext : ApplicationContext
     private readonly ContentStore.Result? _update;
     private string _latestApp;
     private bool _restartPending;
+    /// <summary>트레이 메뉴 항목과 그 글자(두 언어) — 언어가 바뀌면 다시 적는다.</summary>
+    private readonly List<(ToolStripMenuItem Item, LText Text)> _labels = new();
 
     public CompanionContext(Home home, ContentStore.Result? update = null, string? seed = null, bool quiet = false)
     {
@@ -77,14 +79,15 @@ internal sealed class CompanionContext : ApplicationContext
 
         _newAppItem = new ToolStripMenuItem { Visible = false };
         _newAppItem.Click += (_, _) => OpenSite(ContentStore.DownloadPage);
-        var openItem = new ToolStripMenuItem("추천 창 열기");
+        var openItem = MenuItem("추천 창 열기", "Open the recommendation window");
         openItem.Click += (_, _) => OpenWindow();
-        _pauseItem = new ToolStripMenuItem("읽기 멈춤") { CheckOnClick = true, Checked = _settings.Paused };
+        _pauseItem = MenuItem("읽기 멈춤", "Pause reading", check: _settings.Paused);
         _pauseItem.Click += (_, _) => { _settings.Paused = _pauseItem.Checked; _settings.Save(); };
-        _saveItem = new ToolStripMenuItem("밴픽 화면 저장(정확도 대조용)") { CheckOnClick = true, Checked = _settings.SaveFrames };
+        _saveItem = MenuItem("밴픽 화면 저장(정확도 대조용)", "Save draft screens (for accuracy checks)", check: _settings.SaveFrames);
         _saveItem.Click += (_, _) => { _settings.SaveFrames = _saveItem.Checked; _settings.Save(); };
         _chat = new ChatTranslator(home, _settings, _log);
-        var chatItem = new ToolStripMenuItem("채팅 번역(중국어 → 한국어)") { CheckOnClick = true, Checked = _settings.ChatTranslate, Enabled = _chat.Installed };
+        var chatItem = MenuItem("채팅 번역(중국어 → 한국어)", "Chat translation (Chinese → Korean)", check: _settings.ChatTranslate);
+        chatItem.Visible = _chat.Installed;
         chatItem.Click += (_, _) =>
         {
             _settings.ChatTranslate = chatItem.Checked;
@@ -99,7 +102,9 @@ internal sealed class CompanionContext : ApplicationContext
             }
         };
         _overlay = new ChatOverlay(_log);
-        var overlayItem = new ToolStripMenuItem("번역을 게임 화면 위에도 띄우기") { CheckOnClick = true, Checked = _settings.ChatOverlay, Enabled = _chat.Installed && _overlay.Excluded };
+        var overlayItem = MenuItem("번역을 게임 화면 위에도 띄우기", "Also show translations over the game screen", check: _settings.ChatOverlay);
+        overlayItem.Visible = _chat.Installed;
+        overlayItem.Enabled = _overlay.Excluded;
         overlayItem.Click += (_, _) =>
         {
             _settings.ChatOverlay = overlayItem.Checked;
@@ -109,15 +114,16 @@ internal sealed class CompanionContext : ApplicationContext
                 _overlay.Clear();
             }
         };
-        var draftOverlayItem = new ToolStripMenuItem("밴픽 요약을 게임 화면 위에 띄우기") { CheckOnClick = true, Checked = _settings.DraftOverlay };
+        var draftOverlayItem = MenuItem("밴픽 요약을 게임 화면 위에 띄우기", "Show the draft summary over the game screen", check: _settings.DraftOverlay);
         draftOverlayItem.Click += (_, _) => { _settings.DraftOverlay = draftOverlayItem.Checked; _settings.Save(); };
-        var autoItem = new ToolStripMenuItem("Windows 시작 시 자동 실행") { CheckOnClick = true, Checked = Autostart.IsEnabled() };
+        var autoItem = MenuItem("Windows 시작 시 자동 실행", "Start with Windows", check: Autostart.IsEnabled());
         autoItem.Click += (_, _) => Autostart.Set(autoItem.Checked);
-        _rankItem = new ToolStripMenuItem("로딩 화면 랭크 보내기…") { Checked = _settings.RankShare == true };
+        _rankItem = MenuItem("로딩 화면 랭크 보내기…", "Send loading-screen ranks…");
+        _rankItem.Checked = _settings.RankShare == true;
         _rankItem.Click += (_, _) => ShowRankConsent();
-        var folderItem = new ToolStripMenuItem("기록 폴더 열기");
+        var folderItem = MenuItem("기록 폴더 열기", "Open the log folder");
         folderItem.Click += (_, _) => OpenFolder(home.Dir);
-        var exitItem = new ToolStripMenuItem("종료");
+        var exitItem = MenuItem("종료", "Exit");
         exitItem.Click += (_, _) => ExitThread();
 
         var menu = new ContextMenuStrip();
@@ -136,6 +142,7 @@ internal sealed class CompanionContext : ApplicationContext
         _chat.Status += text => _ui.Post(_ => _window.PostChatStatus(text), null);
         _window.ChineseRequested += (id, text) => _ = SendChinese(id, text);
         _window.RankConsentRequested += () => _ui.Post(_ => ShowRankConsent(), null);   // 메시지 처리 밖에서 모달을 띄운다
+        _window.LanguageChanged += ApplyLang;
         var watcher = new GameWatcher(home, _settings, _log, _chat, _outbox);
         _watcher = watcher;
         _watcher.Board += json => _ui.Post(_ => OnBoard(json), null);
@@ -173,7 +180,9 @@ internal sealed class CompanionContext : ApplicationContext
         }
         if (!quiet)
         {
-            Balloon(NoOverlayMatters ? "켜졌습니다. " + NoOverlayNotice : "켜졌습니다. 밴픽 화면이 나오면 추천 창이 뜹니다.");
+            Balloon(NoOverlayMatters
+                ? Lang.T("켜졌습니다. ", "The app is running. ") + NoOverlayNotice
+                : Lang.T("켜졌습니다. 밴픽 화면이 나오면 추천 창이 뜹니다.", "The app is running. The recommendation window opens when the draft screen appears."));
         }
         _log.Write("overlay-support", new { supported = OverlaySupported, os = Environment.OSVersion.Version.ToString() });
         if (NoOverlayMatters)
@@ -186,6 +195,37 @@ internal sealed class CompanionContext : ApplicationContext
             _ui.Post(_ => AskRankOnFirstRun(), null);
         }
     }
+
+    /// <summary>두 언어 글자를 가진 트레이 메뉴 항목. check를 주면 누를 때마다 켜고 끄는 항목.</summary>
+    private ToolStripMenuItem MenuItem(string ko, string en, bool? check = null)
+    {
+        var text = new LText(ko, en);
+        var item = new ToolStripMenuItem(text.ToString());
+        if (check is { } on)
+        {
+            item.CheckOnClick = true;
+            item.Checked = on;
+        }
+        _labels.Add((item, text));
+        return item;
+    }
+
+    /// <summary>앱의 언어가 바뀌었다(페이지의 KO/EN 버튼) — 트레이 메뉴와 추천 창 맨 위 안내를 새 언어로 다시 적는다.</summary>
+    private void ApplyLang()
+    {
+        foreach (var (item, text) in _labels)
+        {
+            item.Text = text.ToString();
+        }
+        if (_newAppItem.Visible)
+        {
+            _newAppItem.Text = NewAppText;
+        }
+        _window.SetNotice(Notice());
+        _log.Write("lang", new { lang = Lang.Code });
+    }
+
+    private string NewAppText => Lang.T($"새 버전 받기({_latestApp})…", $"Get the new version ({_latestApp})…");
 
     /// <summary>첫 실행: 랭크 보내기를 아직 고르지 않았으면 추천 창을 열고 그 위에 동의 창을 바로 띄운다
     /// (등급전 로딩 화면을 읽은 뒤에만 묻던 때는 동의 창까지 닿는 사람이 거의 없었다). 게임 중이면 게임을 끈 뒤로 미룬다.</summary>
@@ -225,12 +265,13 @@ internal sealed class CompanionContext : ApplicationContext
         {
             return;
         }
-        _newAppItem.Text = $"새 버전 받기({_latestApp})…";
+        _newAppItem.Text = NewAppText;
         if (_settings.NotifiedApp != _latestApp)
         {
             _settings.NotifiedApp = _latestApp;
             _settings.Save();
-            Balloon($"새 버전 {_latestApp}이 나왔습니다. 트레이 메뉴의 '새 버전 받기'에서 받을 수 있습니다.");
+            Balloon(Lang.T($"새 버전 {_latestApp}이 나왔습니다. 트레이 메뉴의 '새 버전 받기'에서 받을 수 있습니다.",
+                $"Version {_latestApp} is out. Get it from 'Get the new version' in the tray menu."));
         }
     }
 
@@ -280,7 +321,9 @@ internal sealed class CompanionContext : ApplicationContext
     }
 
     /// <summary>추천 창 맨 위에 늘 보일 자료 안내(새 앱 필요 · 새 앱 있음 · 받기 실패). 문제없으면 null.</summary>
-    internal const string NoOverlayNotice = "이 PC의 Windows는 채팅 번역을 게임 화면 위에 띄우지 못합니다(Windows 10 2004 이상 필요). 번역은 추천 창에서 확인해 주십시오.";
+    internal static string NoOverlayNotice => Lang.T(
+        "이 PC의 Windows는 채팅 번역을 게임 화면 위에 띄우지 못합니다(Windows 10 2004 이상 필요). 번역은 추천 창에서 확인해 주십시오.",
+        "Windows on this PC cannot show chat translations over the game screen (Windows 10 version 2004 or later is required). Read the translations in the recommendation window.");
 
     /// <summary>캡처에서 빠지는 창을 이 Windows가 지원하는가 — 안 되면 채팅 번역 겹침이 꺼진다(밴픽 요약 카드는 읽는 칸과 겹치지 않아 그대로 뜬다).</summary>
     private bool OverlaySupported => _overlay.Excluded && _draftOverlay.Excluded;
@@ -310,18 +353,21 @@ internal sealed class CompanionContext : ApplicationContext
     {
         if (update?.NeedsNewApp == true)
         {
-            return "새 버전의 HerosSearch Companion이 필요합니다. 트레이 메뉴의 '새 버전 받기' 또는 hots.herossearch.com/companion에서 받아 주십시오.";
+            return Lang.T("새 버전의 HerosSearch Companion이 필요합니다. 트레이 메뉴의 '새 버전 받기' 또는 hots.herossearch.com/companion에서 받아 주십시오.",
+                "A newer version of HerosSearch Companion is required. Get it from 'Get the new version' in the tray menu or at hots.herossearch.com/companion.");
         }
         var notes = new List<string>();
         if (ContentStore.Older(ContentStore.AppVersion, latestApp))
         {
-            notes.Add($"새 버전 {latestApp}이 나왔습니다(지금 {ContentStore.AppVersion}). 트레이 메뉴의 '새 버전 받기'에서 받을 수 있습니다.");
+            notes.Add(Lang.T($"새 버전 {latestApp}이 나왔습니다(지금 {ContentStore.AppVersion}). 트레이 메뉴의 '새 버전 받기'에서 받을 수 있습니다.",
+                $"Version {latestApp} is out (this is {ContentStore.AppVersion}). Get it from 'Get the new version' in the tray menu."));
         }
         if (update is not null && (update.Status.StartsWith("받기 실패") || update.Status.StartsWith("거부")))
         {
+            var day = $"{home.ContentVersion / 100000000}-{home.ContentVersion / 1000000 % 100:00}-{home.ContentVersion / 10000 % 100:00}";
             notes.Add(home.ContentVersion > 0
-                ? $"최신 추천 자료를 받지 못해 {home.ContentVersion / 100000000}-{home.ContentVersion / 1000000 % 100:00}-{home.ContentVersion / 10000 % 100:00} 판으로 추천합니다."
-                : "추천 자료를 받지 못해 설치 때의 자료로 추천합니다.");
+                ? Lang.T($"최신 추천 자료를 받지 못해 {day} 판으로 추천합니다.", $"The latest recommendation data could not be downloaded, so the {day} data is used.")
+                : Lang.T("추천 자료를 받지 못해 설치 때의 자료로 추천합니다.", "The recommendation data could not be downloaded, so the data installed with the app is used."));
         }
         return notes.Count == 0 ? null : string.Join(" ", notes);
     }

@@ -58,7 +58,7 @@ internal sealed class MapOcr
 
     /// <summary>
     /// 읽은 글자와 가장 닮은 이름(영문 키, 닮음 0~1). 글자가 이름과 같으면 1, 이름을 품으면 1(더 긴 이름이 이김 — '줄진'이 '줄'을 품음),
-    /// 아니면 1 − 편집 거리 / 긴 쪽 길이.
+    /// 아니면 1 − 편집 거리 / 긴 쪽 길이. 한 글자 이름(초 · 갈)은 품는 것으로 치지 않는다 — 잘못 읽은 글자에 그 글자가 섞여 있기 쉽다.
     /// </summary>
     internal static (string? En, double Score) BestName(string text, IEnumerable<(string En, string Ko)> names)
     {
@@ -73,7 +73,7 @@ internal sealed class MapOcr
             {
                 continue;
             }
-            var score = t.Contains(k, StringComparison.Ordinal) ? 1.0 : Similar(t, k);
+            var score = Score(t, k);
             if (score > bestScore || (score == bestScore && score >= 1.0 && k.Length > bestLen))
             {
                 bestScore = score;
@@ -83,6 +83,15 @@ internal sealed class MapOcr
         }
         return (best, bestScore);
     }
+
+    /// <summary>읽은 글자와 이름 하나의 닮음(0~1) — <see cref="BestName"/>과 같은 셈.</summary>
+    internal static double NameScore(string text, string name)
+    {
+        var (t, k) = (Squash(text), Squash(name));
+        return t.Length == 0 || k.Length == 0 ? 0 : Score(t, k);
+    }
+
+    private static double Score(string t, string k) => k.Length >= 2 && t.Contains(k, StringComparison.Ordinal) ? 1.0 : Similar(t, k);
 
     private static string Squash(string s) => new(s.Where(c => !char.IsWhiteSpace(c)).ToArray());
 

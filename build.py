@@ -17,7 +17,7 @@
     2. python tools/b_draft_companion/publish.py pack --home E:/hots/companion-public-build [--latest-app X.Y.Z — 새 exe를 같이 낼 때만]
     3. python tools/b_draft_companion/publish.py seed                       (exe에 넣을 첫 자료)
     4. python tools/b_draft_companion/build.py --exe-only --home E:/hots/companion-release
-    5. python tools/b_draft_companion/publish.py stage                      (미니PC로 보낼 zip + 사용자 터미널 명령)
+    5. python tools/b_draft_companion/publish.py stage                      (미니PC로 보낼 폴더 + 보내고 적용할 명령 — docs/minipc-migration.md §11)
 """
 import argparse
 import base64
@@ -149,13 +149,21 @@ def ensure_utf8_head(path):
         f.write(HEAD + csp + html)
 
 
+# 추천 모형에는 없지만 밴픽 화면에는 나오는 영웅(hero_info.hero_id) — 판독(초상 틀 · 이름)에만 넣는다.
+# 페이지는 이 영문 키를 밴 칸에서만 받는다(b_draft_tool.html의 EXTRA_BAN과 같은 목록).
+# 목록은 assets/heroes.json이 아니라 heroes_extra.json에 따로 쓴다 — 같은 묶음을 받는 1.0.2 이하 앱은 읽은 글자가 이름을 품기만 하면
+# 그 영웅으로 보아서, 한 글자 이름(초 · 갈)이 heroes.json에 들면 '갈아타스'(잘아타스를 잘못 읽은 글자)가 갈이 된다.
+READ_ONLY_HEROES = ("Cho", "Gall")
+
+
 def hero_rows(page_heroes, replays_db):
-    """페이지 영웅(en) → (hero_id, en, ko). hero_info에 없는 영웅은 따로 돌려준다."""
+    """페이지 영웅(en) → [(hero_id, en, ko)] · 판독 전용 영웅(READ_ONLY_HEROES) 목록 · hero_info에 없는 페이지 영웅."""
     con = sqlite3.connect(f"file:{replays_db}?mode=ro", uri=True)
     try:
-        by_en = {en: hid for hid, en in con.execute("SELECT hero_id, name_en FROM hero_info")}
+        info = {hid: (en, ko) for hid, en, ko in con.execute("SELECT hero_id, name_en, name_ko FROM hero_info")}
     finally:
         con.close()
+    by_en = {en: hid for hid, (en, _ko) in info.items()}
     rows, missing = [], []
     for h in page_heroes:
         hid = by_en.get(h["en"])
@@ -163,7 +171,9 @@ def hero_rows(page_heroes, replays_db):
             rows.append({"id": hid, "en": h["en"], "ko": h["ko"]})
         else:
             missing.append(h["en"])
-    return rows, missing
+    have = {r["id"] for r in rows}
+    extra = [{"id": hid, "en": info[hid][0], "ko": info[hid][1]} for hid in READ_ONLY_HEROES if hid in info and hid not in have]
+    return rows, extra, missing
 
 
 REPLAY_STAMP = re.compile(r"^(\d{4}-\d{2}-\d{2}) (\d{2})\.(\d{2})\.(\d{2}) ")
@@ -272,8 +282,10 @@ def main(argv=None):
 
     n_icons, no_icon = write_talent_icons(D, a.static, os.path.join(home, "page"))
 
-    heroes, missing = hero_rows(D["heroes"], a.replays_db)
+    heroes, extra, missing = hero_rows(D["heroes"], a.replays_db)
     json.dump(heroes, open(os.path.join(assets, "heroes.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    json.dump(extra, open(os.path.join(assets, "heroes_extra.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    heroes = heroes + extra
     json.dump(D["maps"], open(os.path.join(assets, "maps.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     for name in os.listdir(os.path.join(HERE, "assets")):
         shutil.copy2(os.path.join(HERE, "assets", name), os.path.join(assets, name))

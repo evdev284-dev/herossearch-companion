@@ -46,7 +46,10 @@ internal sealed class Home
         var remote = Settings.Load(SettingsPath).RemoteContent ? ContentStore.Installed(ContentDir, ManifestKey.SpkiBase64) : null;
         ContentRoot = remote is null ? InstallDir : ContentDir;
         ContentVersion = remote?.Version ?? 0;
+        // heroes_extra.json = 추천에는 없고 판독에만 쓰는 영웅(초 · 갈). 한 글자 이름을 안전하게 견주는 앱부터 읽도록 heroes.json과 따로 온다.
         var heroes = ReadList<HeroName>(Path.Combine(AssetDir, "heroes.json"));
+        var known = heroes.Select(h => h.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        heroes.AddRange(ReadList<HeroName>(Path.Combine(AssetDir, "heroes_extra.json")).Where(h => known.Add(h.Id)));
         HeroIdToEn = heroes.ToDictionary(h => h.Id, h => h.En, StringComparer.OrdinalIgnoreCase);
         Heroes = heroes;
         Maps = ReadList<MapName>(Path.Combine(AssetDir, "maps.json"));
@@ -153,6 +156,8 @@ internal sealed class Settings
     public bool RankFirstAsked { get; set; }
     /// <summary>'새 버전 있음' 풍선을 띄운 마지막 앱 버전 — 버전마다 한 번만 알린다.</summary>
     public string? NotifiedApp { get; set; }
+    /// <summary>앱 글자의 언어(ko · en) — 추천 페이지의 KO/EN 버튼을 따라 저장한다. null = 아직 고른 적 없음(Windows 표시 언어를 따른다).</summary>
+    public string? Lang { get; set; }
 
     [JsonIgnore]
     public string Path { get; private set; } = "";

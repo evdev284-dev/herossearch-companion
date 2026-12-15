@@ -67,8 +67,18 @@ internal sealed class GameWatcher : IDisposable
     /// <summary>한 로딩 화면을 다 읽은 뒤 이만큼은 다시 읽지 않는다(로딩 화면은 길어야 1분 남짓).</summary>
     private static readonly TimeSpan LoadingCooldown = TimeSpan.FromMinutes(3);
     private DateTime _loadingNext = DateTime.MinValue;
+    /// <summary>로딩 화면에서 읽은 맵은 이만큼 다시 읽지 않고 쓴다(로딩 화면 하나의 길이).</summary>
+    private static readonly TimeSpan LoadingMapHold = TimeSpan.FromSeconds(90);
+    private DateTime _loadingMapUntil = DateTime.MinValue;
+    private string? _loadingMap;
+    /// <summary>확정한 칸 없이 밴픽 화면을 놓쳤다 다시 잡으면 맵 이름을 이만큼 다시 읽어 본다(다른 판일 수 있다 — DraftTracker.SeeMap).</summary>
+    private const int MapRecheckTries = 3;
+    private int _mapRecheck;
     private int _loadingSeen;
     private LoadingHeroes.Result? _loadingAcc;
+    /// <summary>다 읽은 로딩 화면 카드와 페이지로 보낸 랭크(판 번호와 함께) — 랭크가 카드보다 먼저 읽히면 카드를 다 읽은 뒤 영웅을 붙여 다시 보낸다.</summary>
+    private (string? DraftId, LoadingHeroes.Result Cards)? _cards;
+    private (string DraftId, LoadingRanks.Result Rk)? _sentRanks;
 
     public event Action<string>? Board;
 
@@ -77,7 +87,7 @@ internal sealed class GameWatcher : IDisposable
 
     /// <summary>랭크를 읽었는데 보낼지 아직 묻지 않았다(rankShare = null) — 게임 위에 묻지 않고 UI 쪽이 나중에 묻는다.</summary>
     public event Action? RankConsentNeeded;
-    public event Action<string>? Status;
+    public event Action<LText>? Status;
 
     /// <summary>한 장 읽을 때마다: 게임 창 그림 영역(화면 좌표) · 게임 창 · 밴픽 화면인가 — 요약 카드를 띄우고 내리는 데 쓴다.</summary>
     public event Action<Rectangle, IntPtr, bool>? Screen;
@@ -142,11 +152,16 @@ internal sealed class GameWatcher : IDisposable
     /// </summary>
     private bool OnLoadingScreen(Frame frame, DateTime now)
     {
-        if (!_loading.Available || now < _loadingNext || !_ranks.IsLoading(frame))
+        if (!_loading.Available || now < _loadingNext)
         {
             return false;
         }
-        var res = _loading.Read(frame, LoadingRanks.UsLeft(frame));
+        var teams = _tracker.Teams(now);
+        var res = _loading.Read(frame, LoadingRanks.UsLeft(frame), deep: teams is not null);
+        if (teams is { } t)
+        {
+            res = _loading.Narrow(res, t.Us, t.Them);
+        }
         _loadingAcc = _loadingAcc is null || _loadingSeen == 0 ? res : Merge(_loadingAcc, res);
         _loadingSeen++;
         if (_loadingAcc.Known < 10 && _loadingSeen < LoadingTries)
@@ -159,27 +174,48 @@ internal sealed class GameWatcher : IDisposable
         // 앱을 밴픽 뒤에 켠 판은 등급전 로딩 화면(10명 중 6명 이상 리그 테두리)일 때만 새 판으로 연다 — 빠른 대전 등은 밴픽 도우미 대상이 아니다
         var ranked = _ranks.Read(frame) is { } rk && rk.Left.Concat(rk.Right).Count(x => x.League != "?") >= 6;
         var changed = _tracker.FillFromLoading(acc.Us.Select(c => c.Hero).ToArray(), acc.Them.Select(c => c.Hero).ToArray(), acc.MeHero, now, ranked);
-        if (_tracker.Map is null && _layout.MapName is not null)
-        {
-            var (map, _, _) = _ocr.Read(frame, LoadingMap(frame));
-            if (map is not null)
-            {
-                _tracker.Map = map;
-                changed = true;
-            }
-        }
         _log.Write("loading", new
         {
             draftId = _tracker.DraftId,
             usLeft = acc.UsLeft,
             ranked,
             me = acc.MeHero,
-            us = acc.Us.Select(c => new { hero = c.Hero, text = c.Text, score = c.Score, me = c.Me }),
-            them = acc.Them.Select(c => new { hero = c.Hero, text = c.Text, score = c.Score }),
+            us = acc.Us.Select(c => new { hero = c.Hero, text = c.Text, score = c.Score, me = c.Me, by = c.By }),
+            them = acc.Them.Select(c => new { hero = c.Hero, text = c.Text, score = c.Score, by = c.By }),
             changed,
         });
         LearnMyWishFor(acc.MeHero, _tracker.Board(now).Seats, "loading");
+        _cards = (_tracker.DraftId, acc);
+        if (_sentRanks is { } sent && sent.DraftId == _tracker.DraftId)
+        {
+            Ranks?.Invoke(RanksMessage(sent.DraftId, sent.Rk, acc));
+        }
         return changed;
+    }
+
+    /// <summary>
+    /// 로딩 화면 머리 아래의 맵 이름으로 판의 맵을 바로잡는다(로딩 화면마다 한 번 읽고, 그 판에 받아들여질 때까지 댄다).
+    /// 글자 인식이 못 읽는 맵 이름이 있다(알터랙 고개 — 무늬 진 바탕) — 그 판은 밴픽 화면에서 읽은 맵 그대로다.
+    /// 밴픽 화면에서 읽은 맵이 다른 판의 것일 수 있다 — 첫 밴 전에 깨진 판에 이어 잡힌 판.
+    /// </summary>
+    private bool MapFromLoading(Frame frame, DateTime now)
+    {
+        if (_layout.MapName is null)
+        {
+            return false;
+        }
+        if (now >= _loadingMapUntil)
+        {
+            _loadingMap = _ocr.Read(frame, LoadingMap(frame)).Map;
+            _loadingMapUntil = now + (_loadingMap is null ? MapRetry : LoadingMapHold);
+        }
+        var from = _tracker.Map;
+        if (_loadingMap is null || !_tracker.SetMapFromLoading(_loadingMap, now))
+        {
+            return false;
+        }
+        _log.Write("loading-map", new { draftId = _tracker.DraftId, from, map = _loadingMap });
+        return true;
     }
 
     private static LoadingHeroes.Result Merge(LoadingHeroes.Result a, LoadingHeroes.Result b) =>
@@ -229,7 +265,7 @@ internal sealed class GameWatcher : IDisposable
         if (_settings.Paused)
         {
             Screen?.Invoke(Rectangle.Empty, IntPtr.Zero, false);
-            Status?.Invoke("읽기 멈춤 — 트레이 메뉴에서 다시 켭니다");
+            Status?.Invoke(new LText("읽기 멈춤 — 트레이 메뉴에서 다시 켭니다", "Reading paused — turn it back on from the tray menu"));
             return IdleInterval;
         }
         var hwnd = FindGameWindow();
@@ -240,13 +276,13 @@ internal sealed class GameWatcher : IDisposable
                 Emit(now, null, null);
             }
             Screen?.Invoke(Rectangle.Empty, IntPtr.Zero, false);
-            Status?.Invoke("히오스를 기다리는 중");
+            Status?.Invoke(new LText("히오스를 기다리는 중", "Waiting for Heroes of the Storm"));
             return NoGameInterval;
         }
         if (Native.IsIconic(hwnd) || !Native.TryGetClientRect(hwnd, out var rect) || rect.Width < 640 || rect.Height < 360)
         {
             Screen?.Invoke(Rectangle.Empty, IntPtr.Zero, false);
-            Status?.Invoke("히오스 창이 최소화돼 있거나 너무 작습니다");
+            Status?.Invoke(new LText("히오스 창이 최소화돼 있거나 너무 작습니다", "The game window is minimized or too small"));
             return IdleInterval;
         }
         _seenSize = $"{rect.Width}×{rect.Height}";
@@ -280,26 +316,34 @@ internal sealed class GameWatcher : IDisposable
                 _nextBlackLog = now.AddMinutes(1);
                 _log.Write("black", new { rect.Width, rect.Height });
             }
-            Status?.Invoke("게임 화면이 검게 잡힙니다 — 로딩 중이 아니면 게임 화면 모드를 '창 모드(전체 화면)'로 바꿔 주십시오");
+            Status?.Invoke(new LText("게임 화면이 검게 잡힙니다 — 로딩 중이 아니면 게임 화면 모드를 '창 모드(전체 화면)'로 바꿔 주십시오",
+                "The game screen is captured as black — unless the game is loading, set its display mode to 'Windowed (Fullscreen)'"));
             return IdleInterval;
         }
         var read = _reader.Read(frame);
         Screen?.Invoke(rect, hwnd, read.IsDraft);
         var changed = _tracker.Update(read, now);
-        if (read.IsDraft && _tracker.Map is null && now >= _nextMapTry && _layout.MapName is not null)
+        if (read.IsDraft && !_lastDraft && _tracker.Map is not null && _tracker.NothingLocked)
+        {
+            _mapRecheck = MapRecheckTries;
+        }
+        if (read.IsDraft && (_tracker.Map is null || _mapRecheck > 0) && now >= _nextMapTry && _layout.MapName is not null)
         {
             _nextMapTry = now + MapRetry;
             var (map, text, score) = _ocr.Read(frame, _layout.MapName.ToRect(_layout, frame));
-            _log.Write("ocr", new { draftId = _tracker.DraftId, text, score = Math.Round(score, 3), map });
-            if (map is not null)
+            var recheck = _tracker.Map is not null;
+            _mapRecheck = map is null ? Math.Max(0, _mapRecheck - 1) : 0;
+            var was = _tracker.DraftId;
+            if (map is not null && _tracker.SeeMap(map, now))
             {
-                _tracker.Map = map;
                 changed = true;
             }
+            _log.Write("ocr", new { draftId = _tracker.DraftId, text, score = Math.Round(score, 3), map, recheck = recheck ? true : (bool?)null, newDraftAfter = _tracker.DraftId != was ? was : null });
         }
-        if (!read.IsDraft)
+        if (!read.IsDraft && _ranks.IsLoading(frame))
         {
             changed |= OnLoadingScreen(frame, now);
+            changed |= MapFromLoading(frame, now);
         }
         if (changed)
         {
@@ -346,7 +390,9 @@ internal sealed class GameWatcher : IDisposable
         {
             _chat.Offer(frame, chat.ToRect(_layout, frame), read.IsDraft ? "draft" : "game", new ChatPlace(rect, hwnd, Point.Empty));
         }
-        Status?.Invoke(read.IsDraft ? $"밴픽 화면 읽는 중 · {now:HH:mm:ss}" : "밴픽 화면을 기다리는 중");
+        Status?.Invoke(read.IsDraft
+            ? new LText($"밴픽 화면 읽는 중 · {now:HH:mm:ss}", $"Reading the draft screen · {now:HH:mm:ss}")
+            : new LText("밴픽 화면을 기다리는 중", "Waiting for the draft screen"));
         _lastDraft = read.IsDraft;
         var full = read.IsDraft ? DraftInterval : IdleInterval;
         _nextFull = now + full;
@@ -407,7 +453,27 @@ internal sealed class GameWatcher : IDisposable
         {
             RankConsentNeeded?.Invoke();
         }
-        Ranks?.Invoke(System.Text.Json.JsonSerializer.Serialize(new { type = "ranks", data.draftId, data.us, data.them }, Json.Options));
+        _sentRanks = (draftId, rk);
+        Ranks?.Invoke(RanksMessage(draftId, rk, _loadingAcc ?? (_cards is { } c && c.DraftId == draftId ? c.Cards : null)));
+    }
+
+    /// <summary>
+    /// 페이지로 보내는 랭크 메시지. 칸마다 리그 · 단계에 그 카드의 영웅(로딩 화면에서 이름을 알아본 카드만)을 붙이고, 내 카드(초록 이름이 하나뿐일 때)에는 me를 단다.
+    /// 영웅은 화면 표시용이다 — 보낼 칸(outbox)의 줄에는 넣지 않는다(약속 문서 companion-ranks-v1).
+    /// </summary>
+    internal static string RanksMessage(string draftId, LoadingRanks.Result rk, LoadingHeroes.Result? cards)
+    {
+        if (cards is not null && cards.UsLeft != rk.UsLeft)
+        {
+            cards = null;
+        }
+        var mine = cards is null ? Array.Empty<int>() : Enumerable.Range(0, cards.Us.Length).Where(i => cards.Us[i].Me).ToArray();
+        var meAt = mine.Length == 1 ? mine[0] : -1;
+        static object Row(LoadingRanks.Slot s, LoadingHeroes.Card? c, bool me) =>
+            new { league = s.League, division = s.Division, rgb = s.League == "?" ? s.Rgb : null, hero = c?.Hero, me = me ? true : (bool?)null };
+        var us = rk.Us.Select((s, i) => Row(s, cards?.Us.ElementAtOrDefault(i), i == meAt)).ToArray();
+        var them = rk.Them.Select((s, i) => Row(s, cards?.Them.ElementAtOrDefault(i), false)).ToArray();
+        return JsonSerializer.Serialize(new { type = "ranks", draftId, us, them }, Json.Options);
     }
 
     /// <summary>captures/ 아래 folder(판 번호, 또는 판 번호/post)에 한 장 남긴다.</summary>

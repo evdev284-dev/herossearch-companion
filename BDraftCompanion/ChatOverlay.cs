@@ -40,7 +40,7 @@ internal sealed class ChatOverlay : Form
         StartPosition = FormStartPosition.Manual;
         AutoScaleMode = AutoScaleMode.None;
         Bounds = new Rectangle(0, 0, 1, 1);
-        Text = "밴픽 도우미 채팅 겹침";
+        Text = Lang.T("밴픽 도우미 채팅 겹침", "Draft helper chat overlay");
         _timer.Tick += (_, _) => Sync(DateTime.Now);
         _ = Handle; // 창 손잡이를 바로 만들어 캡처 빼기를 건다(보이기 전)
         _timer.Start();

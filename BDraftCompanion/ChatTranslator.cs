@@ -22,12 +22,12 @@ internal sealed class ChatTranslator : IDisposable
     private int _busy;
     private DateTime _nextHealth = DateTime.MinValue;
     private volatile bool _ready;
-    private string _status = "";
+    private LText _status = LText.Empty;
 
     public event Action<string>? Lines;
     /// <summary>읽은 장마다 — 그 장에 보이는 번역 줄들(겹침 창용, 빈 목록이면 보이는 줄 없음).</summary>
     public event Action<ChatPlace, IReadOnlyList<OverlayLine>>? Visible;
-    public event Action<string>? Status;
+    public event Action<LText>? Status;
 
     public ChatTranslator(Home home, Settings settings, JsonlLog log)
     {
@@ -69,7 +69,7 @@ internal sealed class ChatTranslator : IDisposable
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
             _log.Error(e);
-            SetStatus("채팅 번역을 켜지 못했습니다(파이썬 실행 실패)");
+            SetStatus(new LText("채팅 번역을 켜지 못했습니다(파이썬 실행 실패)", "Could not start chat translation (Python failed to run)"));
         }
     }
 
@@ -88,7 +88,7 @@ internal sealed class ChatTranslator : IDisposable
         }
         _proc?.Dispose();
         _proc = null;
-        SetStatus("");
+        SetStatus(LText.Empty);
     }
 
     /// <summary>채팅 칸 하나를 보낸다(감시 줄에서 부름 — 기다리지 않음). place.Origin = f의 왼쪽 위가 게임 그림 영역에서 놓인 자리.</summary>
@@ -140,22 +140,22 @@ internal sealed class ChatTranslator : IDisposable
         var h = await Health().ConfigureAwait(false);
         if (h is null)
         {
-            SetStatus("채팅 번역 준비 중");
+            SetStatus(new LText("채팅 번역 준비 중", "Chat translation is starting"));
             return;
         }
         var root = h.Value;
         if (root.TryGetProperty("ready", out var r) && r.GetBoolean())
         {
             _ready = true;
-            SetStatus("채팅 번역 켜짐");
+            SetStatus(new LText("채팅 번역 켜짐", "Chat translation is on"));
         }
         else if (root.TryGetProperty("error", out var e) && e.GetString() is { Length: > 0 } err)
         {
-            SetStatus("채팅 번역을 쓸 수 없습니다 — " + err);
+            SetStatus(new LText("채팅 번역을 쓸 수 없습니다 — " + err, "Chat translation is unavailable — " + err));
         }
         else
         {
-            SetStatus("채팅 번역 모델을 불러오는 중");
+            SetStatus(new LText("채팅 번역 모델을 불러오는 중", "Loading the chat translation model"));
         }
     }
 
@@ -233,7 +233,7 @@ internal sealed class ChatTranslator : IDisposable
     {
         if (!_settings.ChatTranslate || !Installed)
         {
-            return ("", "", "채팅 번역이 꺼져 있습니다(트레이 메뉴에서 켭니다)");
+            return ("", "", Lang.T("채팅 번역이 꺼져 있습니다(트레이 메뉴에서 켭니다)", "Chat translation is off (turn it on from the tray menu)"));
         }
         try
         {
@@ -241,25 +241,25 @@ internal sealed class ChatTranslator : IDisposable
             using var res = await _http.PostAsync("ko2zh", body).ConfigureAwait(false);
             if (res.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable)
             {
-                return ("", "", "번역 모델을 불러오는 중입니다 — 잠시 뒤 다시 보내 주십시오");
+                return ("", "", Lang.T("번역 모델을 불러오는 중입니다 — 잠시 뒤 다시 보내 주십시오", "The translation model is still loading — send it again in a moment"));
             }
             if (!res.IsSuccessStatusCode)
             {
-                return ("", "", $"번역하지 못했습니다({(int)res.StatusCode})");
+                return ("", "", Lang.T($"번역하지 못했습니다({(int)res.StatusCode})", $"Could not translate ({(int)res.StatusCode})"));
             }
             using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
             var root = doc.RootElement;
             var zh = root.TryGetProperty("zh", out var z) ? z.GetString() ?? "" : "";
             var back = root.TryGetProperty("back", out var b) ? b.GetString() ?? "" : "";
-            return zh.Length > 0 ? (zh, back, null) : ("", "", "번역 결과가 비었습니다");
+            return zh.Length > 0 ? (zh, back, null) : ("", "", Lang.T("번역 결과가 비었습니다", "The translation came back empty"));
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException)
         {
-            return ("", "", "번역 프로그램에 닿지 못했습니다");
+            return ("", "", Lang.T("번역 프로그램에 닿지 못했습니다", "Could not reach the translation program"));
         }
     }
 
-    private void SetStatus(string text)
+    private void SetStatus(LText text)
     {
         if (text == _status)
         {

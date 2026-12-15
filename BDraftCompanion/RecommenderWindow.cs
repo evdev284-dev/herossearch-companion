@@ -23,7 +23,8 @@ internal sealed class RecommenderWindow : Form
     private readonly WebView2 _web = new() { Dock = DockStyle.Fill };
     private string? _lastBoard;
     private string? _lastStatus;
-    private string? _lastChatStatus;
+    private LText? _status;
+    private LText? _chatStatus;
     private string? _lastPostGame;
     private string? _lastRanks;
     private string? _lastEnv;
@@ -43,6 +44,11 @@ internal sealed class RecommenderWindow : Form
 
     /// <summary>페이지의 '로딩 화면 랭크 보내기' 단추 — 트레이 메뉴와 같은 동의 창을 연다.</summary>
     public event Action? RankConsentRequested;
+
+    /// <summary>페이지의 KO/EN 버튼으로 앱의 언어가 바뀌었다 — 트레이 메뉴 · 안내 글을 새 언어로 다시 만들 때.</summary>
+    public event Action? LanguageChanged;
+
+    private static string TitleText => "HerosSearch Companion — " + Lang.T("밴픽 도우미", "Draft Helper");
 
     public void PostChinese(int id, string zh, string back, string? error, bool copied)
     {
@@ -67,7 +73,7 @@ internal sealed class RecommenderWindow : Form
         _home = home;
         _settings = settings;
         _notice = notice;
-        Text = "HerosSearch Companion — 밴픽 도우미";
+        Text = TitleText;
         Icon = icon;
         StartPosition = FormStartPosition.Manual;
         Bounds = InitialBounds();
@@ -98,9 +104,10 @@ internal sealed class RecommenderWindow : Form
         Post(json);
     }
 
-    public void PostStatus(string text)
+    public void PostStatus(LText text)
     {
-        var json = JsonSerializer.Serialize(new { type = "status", text }, Json.Options);
+        _status = text;
+        var json = StatusJson("status", text);
         if (json == _lastStatus)
         {
             return;
@@ -108,6 +115,9 @@ internal sealed class RecommenderWindow : Form
         _lastStatus = json;
         Post(json);
     }
+
+    /// <summary>페이지로 보내는 상태 글자 — 보내는 때의 언어로.</summary>
+    private static string StatusJson(string type, LText text) => JsonSerializer.Serialize(new { type, text = text.ToString() }, Json.Options);
 
     /// <summary>번역한 채팅 묶음 — 페이지가 늦게 준비돼도 보이게 최근 20묶음을 남긴다.</summary>
     public void PostChat(string json)
@@ -154,10 +164,10 @@ internal sealed class RecommenderWindow : Form
         Post(json);
     }
 
-    public void PostChatStatus(string text)
+    public void PostChatStatus(LText text)
     {
-        _lastChatStatus = JsonSerializer.Serialize(new { type = "chat-status", text }, Json.Options);
-        Post(_lastChatStatus);
+        _chatStatus = text;
+        Post(StatusJson("chat-status", text));
     }
 
     private void Post(string json)
@@ -198,7 +208,7 @@ internal sealed class RecommenderWindow : Form
             {
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleCenter,
-                Text = "추천 페이지를 열지 못했습니다(WebView2).\n" + e.Message,
+                Text = Lang.T("추천 페이지를 열지 못했습니다(WebView2).", "Could not open the recommendation page (WebView2).") + "\n" + e.Message,
             });
         }
     }
@@ -306,18 +316,24 @@ internal sealed class RecommenderWindow : Form
             if (type == "ready")
             {
                 _ready = true;
+                if (Lang.Adopt(doc.RootElement, _settings))
+                {
+                    Text = TitleText;
+                    LanguageChanged?.Invoke();
+                }
                 PostContent();
                 if (_lastBoard is not null)
                 {
                     Post(_lastBoard);
                 }
-                if (_lastStatus is not null)
+                if (_status is { } status)
                 {
+                    _lastStatus = StatusJson("status", status);
                     Post(_lastStatus);
                 }
-                if (_lastChatStatus is not null)
+                if (_chatStatus is { } chatStatus)
                 {
-                    Post(_lastChatStatus);
+                    Post(StatusJson("chat-status", chatStatus));
                 }
                 foreach (var c in _chat)
                 {

@@ -265,17 +265,17 @@ internal sealed class RankConsentForm : Form
 {
     public const string UploaderUrl = "https://hots.herossearch.com/uploader/download";
 
-    internal const string Title = "로딩 화면 랭크 읽기 (선택)";
+    internal static readonly LText Title = new("로딩 화면 랭크 읽기 (선택)", "Read loading-screen ranks (optional)");
 
-    internal const string Lead = "MMR 분석 결과를 확인할 수 있게 됩니다.";
+    internal static readonly LText Lead = new("MMR 분석 결과를 확인할 수 있게 됩니다.", "This lets you see MMR analysis results.");
 
-    internal const string Question = "게임 로딩 화면의 랭크를 읽을 수 있도록 하시겠습니까?";
+    internal static readonly LText Question = new("게임 로딩 화면의 랭크를 읽을 수 있도록 하시겠습니까?", "Allow the app to read the ranks on the game's loading screen?");
 
-    internal const string ShowDetails = "세부 설명 보기 ▾";
+    internal static readonly LText ShowDetails = new("세부 설명 보기 ▾", "Show details ▾");
 
-    internal const string HideDetails = "세부 설명 접기 ▴";
+    internal static readonly LText HideDetails = new("세부 설명 접기 ▴", "Hide details ▴");
 
-    internal const string Body =
+    internal static readonly LText Body = new(
         "등급전 로딩 화면에 보이는 10명의 리그와 단계를 읽어, 설치형 업로더가 같은 판 리플레이를 올릴 때 함께 보냅니다. 업로더가 없으면 보내지 않습니다.\r\n" +
         "\r\n" +
         "보내는 정보\r\n" +
@@ -290,9 +290,25 @@ internal sealed class RankConsentForm : Form
         "· 랭크로 맞춘 MMR 추정치(내 플레이에서 본인에게만 표시)\r\n" +
         "· 사이트 통계에는 여러 판을 합친 집계만 공개하고, 특정 선수의 랭크는 공개하지 않습니다.\r\n" +
         "\r\n" +
-        "서버는 함께 올라온 리플레이의 시각, 맵, 영웅으로 같은 판인지 확인한 뒤 저장합니다. 트레이 메뉴의 '로딩 화면 랭크 보내기…'에서 언제든 끌 수 있고, 지금까지 보낸 기록의 삭제는 건의함으로 요청할 수 있습니다.";
+        "서버는 함께 올라온 리플레이의 시각, 맵, 영웅으로 같은 판인지 확인한 뒤 저장합니다. 트레이 메뉴의 '로딩 화면 랭크 보내기…'에서 언제든 끌 수 있고, 지금까지 보낸 기록의 삭제는 건의함으로 요청할 수 있습니다.",
+        "The app reads the league and division of the 10 players shown on the Storm League loading screen, and the installed uploader sends them along when it uploads the replay of the same game. Nothing is sent without the uploader.\r\n" +
+        "\r\n" +
+        "What is sent\r\n" +
+        "· The time the loading screen was read, the map, and both teams' heroes\r\n" +
+        "· The league and division of each slot (e.g. Diamond 3)\r\n" +
+        "\r\n" +
+        "What is not sent\r\n" +
+        "· BattleTags, nicknames, screen images\r\n" +
+        "\r\n" +
+        "What it is used for — to be provided once enough data is collected\r\n" +
+        "· The average rank of both teams in your games and how balanced the matchmaking was\r\n" +
+        "· An MMR estimate fitted to ranks (shown only to you, in My Play)\r\n" +
+        "· Site statistics publish only aggregates over many games; no individual player's rank is published.\r\n" +
+        "\r\n" +
+        "The server stores the ranks only after checking, by the time, map and heroes of the uploaded replay, that they belong to the same game. You can turn this off at any time from 'Send loading-screen ranks…' in the tray menu, and you can ask through Feedback to have the records sent so far deleted.");
 
-    internal const string NoUploader = "랭크는 설치형 업로더가 리플레이와 함께 보냅니다. 업로더가 없어 지금은 보내지 않습니다.";
+    internal static readonly LText NoUploader = new("랭크는 설치형 업로더가 리플레이와 함께 보냅니다. 업로더가 없어 지금은 보내지 않습니다.",
+        "Ranks are sent by the installed uploader together with replays. There is no uploader, so nothing is sent for now.");
 
     private const int ContentWidth = 500;
 
@@ -330,32 +346,32 @@ internal sealed class RankConsentForm : Form
 
         var leadFont = new Font(Font.FontFamily, 13f, FontStyle.Bold);
         var lead = new Label { AutoSize = true, Font = leadFont, Margin = new Padding(0, 0, 0, 8) };
-        lead.Text = WrapAtSpaces(Lead, leadFont, ContentWidth);
+        lead.Text = WrapAtSpaces(Lead.ToString(), leadFont, ContentWidth);
         var askFont = new Font(Font.FontFamily, 10.5f);
         var ask = new Label { AutoSize = true, Font = askFont, Margin = new Padding(0, 0, 0, 14) };
-        ask.Text = WrapAtSpaces(Question, askFont, ContentWidth);
+        ask.Text = WrapAtSpaces(Question.ToString(), askFont, ContentWidth);
 
         var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = new Padding(0, 0, 0, 10) };
-        var on = new Button { Text = "동의", AutoSize = true, MinimumSize = new Size(110, 34), Margin = new Padding(0, 0, 8, 0) };
-        var off = new Button { Text = "비동의", AutoSize = true, MinimumSize = new Size(110, 34), Margin = new Padding(0) };
+        var on = new Button { Text = Lang.T("동의", "Agree"), AutoSize = true, MinimumSize = new Size(110, 34), Margin = new Padding(0, 0, 8, 0) };
+        var off = new Button { Text = Lang.T("비동의", "Decline"), AutoSize = true, MinimumSize = new Size(110, 34), Margin = new Padding(0) };
         buttons.Controls.Add(on);
         buttons.Controls.Add(off);
 
         var noUp = new Label { AutoSize = true, Margin = new Padding(0, 6, 8, 0) };
-        noUp.Text = WrapAtSpaces(NoUploader, Font, ContentWidth - 120);
-        var getUp = new Button { Text = "업로더 받기", AutoSize = true };
+        noUp.Text = WrapAtSpaces(NoUploader.ToString(), Font, ContentWidth - 120);
+        var getUp = new Button { Text = Lang.T("업로더 받기", "Get the uploader"), AutoSize = true };
         getUp.Click += (_, _) => OpenUploaderPage();
         var uploaderRow = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Visible = false, Margin = new Padding(0, 0, 0, 10) };
         uploaderRow.Controls.Add(noUp);
         uploaderRow.Controls.Add(getUp);
 
-        var toggle = new LinkLabel { Text = ShowDetails, AutoSize = true, Margin = new Padding(0, 0, 0, 4) };
+        var toggle = new LinkLabel { Text = ShowDetails.ToString(), AutoSize = true, Margin = new Padding(0, 0, 0, 4) };
         var details = new Label { AutoSize = true, Visible = false, Margin = new Padding(0, 6, 0, 0) };
-        details.Text = WrapAtSpaces(Body, Font, ContentWidth);
+        details.Text = WrapAtSpaces(Body.ToString(), Font, ContentWidth);
         toggle.LinkClicked += (_, _) =>
         {
             details.Visible = !details.Visible;
-            toggle.Text = details.Visible ? HideDetails : ShowDetails;
+            toggle.Text = (details.Visible ? HideDetails : ShowDetails).ToString();
         };
 
         // 업로더 안내가 뜬 뒤의 두 번째 단추는 '닫기' — 동의를 되돌리지 않는다
@@ -377,7 +393,7 @@ internal sealed class RankConsentForm : Form
             }
             uploaderRow.Visible = true;
             on.Enabled = false;
-            off.Text = "닫기";
+            off.Text = Lang.T("닫기", "Close");
         };
 
         stack.Controls.Add(lead);
