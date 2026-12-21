@@ -212,7 +212,7 @@ internal sealed class LoadingRanks
         return ((float)(sr / n), (float)(sg / n), (float)(sb / n));
     }
 
-    private static float[,] Gray(Frame f, double s, double x, double y, int w, int h)
+    internal static float[,] Gray(Frame f, double s, double x, double y, int w, int h)
     {
         var o = new float[h, w];
         for (var j = 0; j < h; j++)
@@ -280,7 +280,7 @@ internal sealed class LoadingRanks
     }
 
     /// <summary>패치 가운데(가장자리 3픽셀 뺌)를 틀 위에서 ±3픽셀 흔들어 가장 높은 상관.</summary>
-    private static double NccShift(float[,] patch, float[,] tmpl)
+    internal static double NccShift(float[,] patch, float[,] tmpl)
     {
         int h = patch.GetLength(0) - 6, w = patch.GetLength(1) - 6;
         var best = double.NegativeInfinity;
@@ -294,7 +294,7 @@ internal sealed class LoadingRanks
         return best;
     }
 
-    private static float[,]? LoadGray(string path)
+    internal static float[,]? LoadGray(string path)
     {
         if (!File.Exists(path))
         {

@@ -61,6 +61,8 @@ internal sealed class GameWatcher : IDisposable
     private const int RanksMaxTries = 3;
     private volatile SeatState[] _lastSeats = Array.Empty<SeatState>();
     private readonly LoadingHeroes _loading;
+    private readonly PostGamePoints _points;
+    private readonly PointsLatch _pointsLatch = new();
     /// <summary>로딩 화면 영웅 이름은 몇 장 모아(카드가 미끄러져 들어오는 첫 장 대비) 카드마다 처음 알아본 이름을 쓴다.</summary>
     private const int LoadingTries = 3;
     private static readonly TimeSpan LoadingEvery = TimeSpan.FromSeconds(2);
@@ -106,9 +108,10 @@ internal sealed class GameWatcher : IDisposable
         _ocr = new MapOcr(home.Maps);
         _ranks = new LoadingRanks(home.AssetDir);
         _loading = new LoadingHeroes(_ocr, home.Heroes);
+        _points = new PostGamePoints(home.AssetDir, _ocr, home.Maps);
         _tracker.MyWish = settings.MyWish;
         _thread = new Thread(Loop) { IsBackground = true, Name = "draft-watch", Priority = ThreadPriority.BelowNormal };
-        _log.Write("start", new { portraits = _reader.PortraitCount, anchors = _reader.AnchorCount, ocr = _ocr.Available, maps = home.Maps.Count, wishIcons = _reader.WishIconCount, myWish = settings.MyWish, ranks = _ranks.Ready });
+        _log.Write("start", new { portraits = _reader.PortraitCount, anchors = _reader.AnchorCount, ocr = _ocr.Available, maps = home.Maps.Count, wishIcons = _reader.WishIconCount, myWish = settings.MyWish, ranks = _ranks.Ready, points = _points.Ready });
     }
 
     /// <summary>
@@ -345,6 +348,10 @@ internal sealed class GameWatcher : IDisposable
             changed |= OnLoadingScreen(frame, now);
             changed |= MapFromLoading(frame, now);
         }
+        else if (!read.IsDraft && _points.Ready)
+        {
+            OnPostGame(frame, now);
+        }
         if (changed)
         {
             Emit(now, read, bmp);
@@ -397,6 +404,19 @@ internal sealed class GameWatcher : IDisposable
         var full = read.IsDraft ? DraftInterval : IdleInterval;
         _nextFull = now + full;
         return read.IsDraft || !_settings.ChatOverlay ? full : ChatInterval;
+    }
+
+    /// <summary>판 끝 요약 화면의 등급 점수 — 같은 값을 두 번 잇달아 읽으면 한 줄(logs/points.jsonl, 로컬만 · 보내지 않음).</summary>
+    private void OnPostGame(Frame frame, DateTime now)
+    {
+        var r = _points.Read(frame);
+        if (_pointsLatch.Offer(r, now) is not { } delta || r is null)
+        {
+            return;
+        }
+        var data = new { delta, result = r.Result, map = r.Map ?? _tracker.Map, draftId = _tracker.DraftId, numberText = r.NumberText, headerText = r.HeaderText, labelScore = r.LabelScore };
+        _log.Write("points", data);
+        _log.Points(JsonSerializer.Serialize(new { t = now.ToString("o"), data }, Json.Options));
     }
 
     private void Emit(DateTime now, FrameRead? read, Bitmap? bmp)
@@ -624,6 +644,8 @@ internal sealed class JsonlLog
 
     /// <summary>로딩 화면 랭크 — 판마다 한 줄(ranks.jsonl).</summary>
     public void Ranks(string line) => Append("ranks.jsonl", line);
+    /// <summary>판 끝 요약 화면의 등급 점수 등락 — 판마다 한 줄(points.jsonl).</summary>
+    public void Points(string line) => Append("points.jsonl", line);
 
     public void Note(JsonElement note) =>
         Append("notes.jsonl", JsonSerializer.Serialize(new { t = DateTime.Now.ToString("o"), note }, Json.Options));
