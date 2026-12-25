@@ -63,7 +63,15 @@ internal sealed class GameWatcher : IDisposable
     private volatile SeatState[] _lastSeats = Array.Empty<SeatState>();
     private readonly LoadingHeroes _loading;
     private readonly PostGamePoints _points;
-    private readonly PointsLatch _pointsLatch = new();
+    private readonly PostGameSession _postGame = new();
+    /// <summary>판 뒤 화면을 찾는 동안 · 요약 탭에서 숫자가 멈추기를 기다리는 동안의 간격(탭을 금방 넘겨도 읽도록 — 12-26).</summary>
+    private static readonly TimeSpan PostGameInterval = TimeSpan.FromMilliseconds(500), CountingInterval = TimeSpan.FromMilliseconds(200);
+    /// <summary>리플레이가 써진 시각(다른 스레드가 넣는다, 0 = 없음).</summary>
+    private long _replayTicks;
+    /// <summary>지금 판의 밴픽 번호 — 리플레이가 써지면 판 뒤 기록으로 넘어간다.</summary>
+    private string? _gameDraft, _endedDraft;
+    /// <summary>확정하지 못했을 때 남길 판 뒤 화면 한 장(요약 탭이 먼저).</summary>
+    private (Frame Frame, bool Summary, DateTime At)? _postShot;
     /// <summary>로딩 화면 영웅 이름은 몇 장 모아(카드가 미끄러져 들어오는 첫 장 대비) 카드마다 처음 알아본 이름을 쓴다.</summary>
     private const int LoadingTries = 3;
     private static readonly TimeSpan LoadingEvery = TimeSpan.FromSeconds(2);
@@ -257,6 +265,9 @@ internal sealed class GameWatcher : IDisposable
 
     public void Start() => _thread.Start();
 
+    /// <summary>히오스가 리플레이를 썼다 = 판이 끝났다 — 이제 판 뒤 화면을 찾는다.</summary>
+    public void OnReplay() => Interlocked.Exchange(ref _replayTicks, DateTime.Now.Ticks);
+
     public void Dispose()
     {
         _stop = true;
@@ -345,6 +356,7 @@ internal sealed class GameWatcher : IDisposable
             return IdleInterval;
         }
         var read = _reader.Read(frame);
+        SeeReplay(now);
         Screen?.Invoke(rect, hwnd, read.IsDraft);
         if (read.IsDraft)
         {
@@ -352,6 +364,10 @@ internal sealed class GameWatcher : IDisposable
         }
         var before = _tracker.DraftId;
         var changed = _tracker.Update(read, now);
+        if (read.IsDraft)
+        {
+            SeeDraft(_tracker.DraftId);
+        }
         if (_tracker.DraftId != before)
         {
             _name.Reset();
@@ -431,22 +447,73 @@ internal sealed class GameWatcher : IDisposable
             ? new LText($"밴픽 화면 읽는 중 · {now:HH:mm:ss}", $"Reading the draft screen · {now:HH:mm:ss}")
             : new LText("밴픽 화면을 기다리는 중", "Waiting for the draft screen"));
         _lastDraft = read.IsDraft;
-        var full = read.IsDraft ? DraftInterval : IdleInterval;
+        var full = read.IsDraft ? DraftInterval : _postGame.Counting ? CountingInterval : _postGame.Watching ? PostGameInterval : IdleInterval;
         _nextFull = now + full;
-        return read.IsDraft || !_settings.ChatOverlay ? full : ChatInterval;
+        return read.IsDraft || !_settings.ChatOverlay || full < ChatInterval ? full : ChatInterval;
     }
 
-    /// <summary>판 끝 요약 화면의 등급 점수 — 같은 값을 두 번 잇달아 읽으면 한 줄(logs/points.jsonl, 로컬만 · 보내지 않음).</summary>
-    private void OnPostGame(Frame frame, DateTime now)
+    /// <summary>리플레이가 써졌으면 판 뒤 화면 찾기를 연다.</summary>
+    internal void SeeReplay(DateTime now)
     {
-        var r = _points.Read(frame);
-        if (_pointsLatch.Offer(r, now) is not { } delta || r is null)
+        if (Interlocked.Exchange(ref _replayTicks, 0) == 0 || _postGame.JustOpened(now))
         {
             return;
         }
-        var data = new { delta, result = r.Result, map = r.Map ?? _tracker.Map, draftId = _tracker.DraftId, numberText = r.NumberText, headerText = r.HeaderText, labelScore = r.LabelScore };
-        _log.Write("points", data);
-        _log.Points(JsonSerializer.Serialize(new { t = now.ToString("o"), data }, Json.Options));
+        OnPointsMissed(_postGame.OnReplay(now, _gameDraft is not null));
+        (_endedDraft, _gameDraft) = (_gameDraft, null);
+    }
+
+    /// <summary>밴픽 화면이 보인다 — 앞 판의 판 뒤 화면은 끝났다.</summary>
+    internal void SeeDraft(string? draftId)
+    {
+        OnPointsMissed(_postGame.OnDraft());
+        _gameDraft = draftId;
+    }
+
+    /// <summary>
+    /// 판 뒤 화면 한 장 — 등급 점수가 확정되면 logs/points.jsonl에, 끝내 확정하지 못하면 logs/points-missed.jsonl에 한 줄(둘 다 로컬만 · 보내지 않음).
+    /// 통계 · 특성 탭은 머리말(맵 · 승리/패배)로 알아본다. 머리말은 판이 끝난 뒤에만 읽는다(판 중 화면에서 글자 인식을 돌리지 않는다).
+    /// </summary>
+    internal void OnPostGame(Frame frame, DateTime now)
+    {
+        var r = _points.Read(frame);
+        var head = r is null && _postGame.Watching ? _points.ReadHeading(frame) : null;
+        var (delta, miss) = _postGame.Offer(r, head, now);
+        OnPointsMissed(miss);
+        if (delta is { } d && r is not null)
+        {
+            _postShot = null;
+            var data = new { delta = d, result = r.Result, map = r.Map ?? _tracker.Map, draftId = _endedDraft ?? _tracker.DraftId, numberText = r.NumberText, headerText = r.HeaderText, labelScore = r.LabelScore };
+            _log.Write("points", data);
+            _log.Points(JsonSerializer.Serialize(new { t = now.ToString("o"), data }, Json.Options));
+        }
+        else if (_postGame.Watching && _settings.SaveFrames && (r is not null || (head?.Result is not null && _postShot is not { Summary: true })))
+        {
+            _postShot = (frame, r is not null, now);
+        }
+    }
+
+    /// <summary>등급 점수를 확정하지 못한 판 — 까닭 한 줄과 판 뒤 화면 한 장(화면 저장이 켜져 있을 때).</summary>
+    private void OnPointsMissed(PostGameSession.Miss? miss)
+    {
+        var shot = _postShot;
+        _postShot = null;
+        if (miss is null)
+        {
+            _postShot = _postGame.Watching ? shot : null;
+            return;
+        }
+        string? image = null;
+        if (shot is { } s && _settings.SaveFrames)
+        {
+            var folder = Path.Combine(_endedDraft ?? s.At.ToString("yyyyMMdd-HHmmss"), "summary");
+            using var bmp = s.Frame.ToBitmap();
+            SaveFrame(bmp, folder, s.At);
+            image = Path.Combine(folder, s.At.ToString("HHmmss_fff") + ".jpg");
+        }
+        var data = new { why = miss.Why, closed = miss.Closed, result = miss.Result, map = miss.Map, draftId = _endedDraft, seen = miss.Seen, summary = miss.Summary, last = miss.Last, numberText = miss.NumberText, image };
+        _log.Write("points-missed", data);
+        _log.PointsMissed(JsonSerializer.Serialize(new { t = DateTime.Now.ToString("o"), data }, Json.Options));
     }
 
     private void Emit(DateTime now, FrameRead? read, Bitmap? bmp)
@@ -677,6 +744,8 @@ internal sealed class JsonlLog
     public void Ranks(string line) => Append("ranks.jsonl", line);
     /// <summary>판 끝 요약 화면의 등급 점수 등락 — 판마다 한 줄(points.jsonl).</summary>
     public void Points(string line) => Append("points.jsonl", line);
+    /// <summary>등급 점수를 확정하지 못한 판 — 까닭 한 줄(points-missed.jsonl).</summary>
+    public void PointsMissed(string line) => Append("points-missed.jsonl", line);
 
     public void Note(JsonElement note) =>
         Append("notes.jsonl", JsonSerializer.Serialize(new { t = DateTime.Now.ToString("o"), note }, Json.Options));

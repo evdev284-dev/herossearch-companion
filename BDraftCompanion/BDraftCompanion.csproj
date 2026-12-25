@@ -11,7 +11,7 @@
     <Product>HerosSearch Companion</Product>
     <AssemblyTitle>HerosSearch Companion</AssemblyTitle>
     <RootNamespace>BDraftCompanion</RootNamespace>
-    <Version>1.0.5</Version>
+    <Version>1.0.6</Version>
     <!-- 재생성 = python tools/b_draft_companion/make_icon.py -->
     <ApplicationIcon>app.ico</ApplicationIcon>
     <!-- 캡처 좌표가 실제 화면 픽셀이어야 칸 위치가 맞는다 -->

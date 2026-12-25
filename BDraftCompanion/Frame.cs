@@ -38,6 +38,24 @@ internal sealed class Frame
         }
     }
 
+    public Bitmap ToBitmap()
+    {
+        var bmp = new Bitmap(Width, Height, PixelFormat.Format32bppArgb);
+        var data = bmp.LockBits(new Rectangle(0, 0, Width, Height), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+        try
+        {
+            for (var y = 0; y < Height; y++)
+            {
+                Marshal.Copy(Bgra, y * Width * 4, data.Scan0 + y * data.Stride, Width * 4);
+            }
+        }
+        finally
+        {
+            bmp.UnlockBits(data);
+        }
+        return bmp;
+    }
+
     public static Frame Load(string path)
     {
         using var bmp = new Bitmap(path);

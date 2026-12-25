@@ -408,6 +408,7 @@ internal sealed class CompanionContext : ApplicationContext
             FileSystemEventHandler onFile = (_, e) =>
             {
                 _ui.Post(_ => ResetChat("replay", e.Name), null);
+                _watcher.OnReplay();
                 _nextEnv = DateTime.MinValue;
                 _postGame.OnReplay(e.FullPath);
             };
