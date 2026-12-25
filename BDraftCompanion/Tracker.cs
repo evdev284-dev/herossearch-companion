@@ -35,8 +35,9 @@ internal sealed class SeatState
 /// - 밴 · 상대 픽은 보이면 확정이다(상대 가픽은 화면에 안 나옴). 우리 픽은 이름 띠가 밝을 때 확정, 어두우면 가픽.
 /// - 픽 순서 = 확정을 본 순서. 밴픽 화면이 사라지면 우리 칸에 남은 영웅도 확정으로 본다
 ///   (같은 판 밴픽 화면으로 돌아오면 판 중간에 가려졌던 것이니 그 칸들을 가픽으로 되돌린다).
+/// - 내 자리 = 로딩 화면의 내 영웅 자리 → 내 이름이 적힌 자리(SeatName) → 희망 역할 순으로, 먼저 정해지는 것.
 /// - 희망 역할 아이콘은 그 자리 픽이 확정되면 사라지므로 본 것을 판 끝까지 들고 간다(밴픽 도중 바뀐 자리는 37판 185자리 중 0).
-///   내 자리 = 내 희망 역할(MyWish)과 같은 희망을 건 자리가 하나뿐일 때 그 자리
+///   희망 역할로 정하는 내 자리 = 내 희망 역할(MyWish)과 같은 희망을 건 자리가 하나뿐일 때 그 자리
 ///   (리플레이로 내 영웅을 아는 19판 중 18판 맞음 · 1판은 같은 희망의 아군이 있어 정하지 않음 · 틀린 판 0).
 /// </summary>
 internal sealed class DraftTracker
@@ -80,6 +81,8 @@ internal sealed class DraftTracker
     private readonly Dictionary<string, Slot> _slots = new();
     private readonly string[][] _wish = Enumerable.Range(0, Seats).Select(_ => Array.Empty<string>()).ToArray();
     private readonly (string Key, int Count)[] _wishPending = new (string Key, int Count)[Seats];
+    private int? _nameSeat, _namePending;
+    private int _nameCount;
     private long _seq;
     private long _frame;
     private int _regressed;
@@ -93,10 +96,10 @@ internal sealed class DraftTracker
     /// <summary>로딩 화면이 밴픽을 본 지 이만큼 안에 나오면 같은 판이다(밴픽 끝 → 로딩 화면은 보통 수 초~1분).</summary>
     public static readonly TimeSpan LoadingSameDraft = TimeSpan.FromMinutes(4);
 
-    /// <summary>로딩 화면에서 읽은 내 영웅(초록 이름 카드) — 희망 역할로 내 자리를 못 정했을 때 그 영웅의 자리를 내 자리로 본다.</summary>
+    /// <summary>로딩 화면에서 읽은 내 영웅(초록 이름 카드) — 그 영웅의 자리가 하나면 내 자리다(가장 확실).</summary>
     public string? LoadingMe { get; private set; }
 
-    /// <summary>내 희망 역할(왼쪽 · 오른쪽 아이콘 순) — 비어 있으면 내 자리를 정하지 않는다.</summary>
+    /// <summary>내 희망 역할(왼쪽 · 오른쪽 아이콘 순) — 비어 있으면 희망 역할로는 내 자리를 정하지 않는다.</summary>
     public IReadOnlyList<string>? MyWish { get; set; }
 
     /// <summary>밴픽이 끝나 가는가(확정 픽 8개 이상) — 이때 화면이 사라지면 로딩 화면으로 넘어가는 것으로 본다.</summary>
@@ -202,6 +205,7 @@ internal sealed class DraftTracker
             changed |= Apply(r);
         }
         changed |= ApplyWishes(read.Wishes);
+        changed |= ApplyName(read.NameSeat);
         var first = InferFirst();
         if (first is not null && first != First)
         {
@@ -276,6 +280,18 @@ internal sealed class DraftTracker
 
     private int? MeSeat()
     {
+        if (LoadingMe is { } me)
+        {
+            var at = Enumerable.Range(0, Seats).Where(i => Get("usPick:" + i).Value == me).ToList();
+            if (at.Count == 1)
+            {
+                return at[0];
+            }
+        }
+        if (_nameSeat is { } named)
+        {
+            return named;
+        }
         if (MyWish is { Count: > 0 } mine)
         {
             var hits = Enumerable.Range(0, Seats).Where(i => _wish[i].SequenceEqual(mine)).ToList();
@@ -284,12 +300,24 @@ internal sealed class DraftTracker
                 return hits[0];
             }
         }
-        if (LoadingMe is { } me)
-        {
-            var at = Enumerable.Range(0, Seats).Where(i => Get("usPick:" + i).Value == me).ToList();
-            return at.Count == 1 ? at[0] : null;
-        }
         return null;
+    }
+
+    /// <summary>내 이름이 보인 자리가 Confirm장 연속으로 같으면 받는다. 안 보이는 장(픽 연출 · 다른 창)은 건너뛴다.</summary>
+    private bool ApplyName(int? seat)
+    {
+        if (seat is null)
+        {
+            return false;
+        }
+        _nameCount = seat == _namePending ? _nameCount + 1 : 1;
+        _namePending = seat;
+        if (_nameCount < Confirm || seat == _nameSeat)
+        {
+            return false;
+        }
+        _nameSeat = seat;
+        return true;
     }
 
     /// <summary>
@@ -411,6 +439,7 @@ internal sealed class DraftTracker
         Map = null;
         First = null;
         LoadingMe = null;
+        (_nameSeat, _namePending, _nameCount) = (null, null, 0);
     }
 
     private Slot Get(string key)

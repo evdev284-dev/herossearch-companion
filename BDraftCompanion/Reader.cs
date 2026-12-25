@@ -24,6 +24,9 @@ internal sealed record FrameRead(bool IsDraft, float DraftScore, IReadOnlyList<S
 {
     /// <summary>우리 픽 칸 옆 희망 역할 아이콘(보이는 것만).</summary>
     public IReadOnlyList<WishRead> Wishes { get; init; } = Array.Empty<WishRead>();
+
+    /// <summary>내 이름이 적힌 우리 픽 칸(화면 위치 순) — 내 이름을 아직 모르거나 가렸으면 null.</summary>
+    public int? NameSeat { get; init; }
 }
 
 /// <summary>초상 틀(128px RGBA) — Res×Res 칸 평균 RGB와 불투명 칸 표시. 파일 이름 = hero_info.hero_id.</summary>
@@ -113,7 +116,9 @@ internal sealed class DraftReader
 
     private readonly Layout _l;
     private readonly Portraits _p;
-    private readonly List<(AnchorSpec Spec, float[] Feat, int Nx, int Ny)> _anchors = new();
+    private sealed record Anchor(AnchorSpec Spec, float[] Feat, int Nx, int Ny, float Contrast);
+
+    private readonly List<Anchor> _anchors, _bars, _locks;
     private readonly Dictionary<string, (float[] Sig, int Best, float Score, float Second)> _cache = new();
     private readonly WishReader _wish;
 
@@ -122,7 +127,15 @@ internal sealed class DraftReader
         _l = layout;
         _p = portraits;
         _wish = new WishReader(layout, assetDir);
-        foreach (var a in layout.Anchors)
+        _anchors = LoadAnchors(layout.Anchors, assetDir);
+        _bars = LoadAnchors(layout.FrameAnchors?.Bars, assetDir);
+        _locks = LoadAnchors(layout.FrameAnchors?.Locks, assetDir);
+    }
+
+    private static List<Anchor> LoadAnchors(List<AnchorSpec>? specs, string assetDir)
+    {
+        var anchors = new List<Anchor>();
+        foreach (var a in specs ?? new List<AnchorSpec>())
         {
             var path = Path.Combine(assetDir, a.File);
             if (!File.Exists(path))
@@ -131,11 +144,13 @@ internal sealed class DraftReader
             }
             var img = Frame.Load(path);
             var (nx, ny) = (32, Math.Max(4, (int)Math.Round(32 * a.H / a.W)));
-            _anchors.Add((a, Patch.Rect(img, img.Width / 2.0, img.Height / 2.0, img.Width / 2.0, img.Height / 2.0, nx, ny), nx, ny));
+            var feat = Patch.Rect(img, img.Width / 2.0, img.Height / 2.0, img.Width / 2.0, img.Height / 2.0, nx, ny, out var contrast);
+            anchors.Add(new Anchor(a, feat, nx, ny, contrast));
         }
+        return anchors;
     }
 
-    public int AnchorCount => _anchors.Count;
+    public int AnchorCount => _anchors.Count + _bars.Count + _locks.Count;
 
     public int PortraitCount => _p.Heroes.Count;
 
@@ -167,22 +182,45 @@ internal sealed class DraftReader
     }
 
     /// <summary>
-    /// 고정 조각 상관의 평균(조각이 없으면 0 — 밴픽 화면으로 보지 않는다). 조각이 넷 이상이면 가장 낮은 하나를 뺀 평균도 보고 큰 쪽을 쓴다 —
+    /// 두 묶음 점수 중 큰 쪽: 아래 영웅 줄 조각(접혀 있을 때만 제자리) · 틀 조각(영웅 창을 펼쳐도 남음).
+    /// </summary>
+    public float DraftScore(Frame f) => Math.Max(HeroBarScore(f), FrameScore(f));
+
+    /// <summary>
+    /// 채팅 막대 조각 중 큰 쪽과 자물쇠 줄 좌우 중 큰 쪽 가운데 작은 값 — 둘 다 있어야 밴픽 화면이다.
+    /// 화면이 어두워졌거나 자물쇠 줄 한쪽이 가렸으면 0(칸을 믿고 읽을 수 없다 — <see cref="FrameAnchorSpec"/>).
+    /// </summary>
+    internal float FrameScore(Frame f)
+    {
+        if (_l.FrameAnchors is not { } spec || _bars.Count == 0 || _locks.Count < 2)
+        {
+            return 0;
+        }
+        var bar = _bars.Select(a => Compare(f, a)).MaxBy(x => x.Score);
+        var locks = _locks.Select(a => Compare(f, a).Score).ToList();
+        return bar.Contrast < spec.ContrastMin || locks.Min() < spec.LockMin ? 0 : Math.Min(bar.Score, locks.Max());
+    }
+
+    /// <summary>조각과 화면 그 자리의 상관, 그리고 틀에 견준 명암 비율.</summary>
+    private (float Score, float Contrast) Compare(Frame f, Anchor a)
+    {
+        var u = _l.U(f);
+        var s = a.Spec;
+        var v = Patch.Rect(f, _l.X("center", s.X, f.Width, u), s.Y * u, s.W * u / 2, s.H * u / 2, a.Nx, a.Ny, out var contrast);
+        return (Patch.Dot(a.Feat, v), contrast / a.Contrast);
+    }
+
+    /// <summary>
+    /// 아래 영웅 줄 조각 상관의 평균(조각이 없으면 0 — 밴픽 화면으로 보지 않는다). 조각이 넷 이상이면 가장 낮은 하나를 뺀 평균도 보고 큰 쪽을 쓴다 —
     /// 게임 안 채팅 창을 열면 오른쪽 아래의 검색 단추 조각이 가려져 평균이 0.76으로 떨어져 밴픽을 못 읽었다(건의 #21).
     /// </summary>
-    public float DraftScore(Frame f)
+    private float HeroBarScore(Frame f)
     {
         if (_anchors.Count == 0)
         {
             return 0;
         }
-        var u = _l.U(f);
-        var scores = new List<float>(_anchors.Count);
-        foreach (var (spec, feat, nx, ny) in _anchors)
-        {
-            var cx = _l.X("center", spec.X, f.Width, u);
-            scores.Add(Patch.Dot(feat, Patch.Rect(f, cx, spec.Y * u, spec.W * u / 2, spec.H * u / 2, nx, ny)));
-        }
+        var scores = _anchors.Select(a => Compare(f, a).Score).ToList();
         var all = scores.Sum() / scores.Count;
         return scores.Count >= 4 ? Math.Max(all, (scores.Sum() - scores.Min()) / (scores.Count - 1)) : all;
     }

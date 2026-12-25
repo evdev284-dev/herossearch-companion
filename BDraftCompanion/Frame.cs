@@ -114,7 +114,11 @@ internal static class Patch
     }
 
     /// <summary>중심 (cx, cy) · 반폭 halfW · 반높이 halfH인 직사각형을 nx×ny로 표본한다(고정 화면 조각 대조용).</summary>
-    public static float[] Rect(Frame f, double cx, double cy, double halfW, double halfH, int nx, int ny)
+    public static float[] Rect(Frame f, double cx, double cy, double halfW, double halfH, int nx, int ny) =>
+        Rect(f, cx, cy, halfW, halfH, nx, ny, out _);
+
+    /// <param name="contrast">정규화하기 전의 표준편차(0~255 척도) — 상관은 어두워져도 그대로라, 창 뒤로 어두워진 화면은 이것으로 가른다.</param>
+    public static float[] Rect(Frame f, double cx, double cy, double halfW, double halfH, int nx, int ny, out float contrast)
     {
         var v = new float[nx * ny * 3];
         var k = 0;
@@ -130,11 +134,12 @@ internal static class Patch
                 v[k++] = r;
             }
         }
-        Normalize(v);
+        contrast = Normalize(v);
         return v;
     }
 
-    public static void Normalize(float[] v)
+    /// <summary>평균을 빼고 길이 1로. 돌려주는 값 = 정규화하기 전의 표준편차.</summary>
+    public static float Normalize(float[] v)
     {
         var mean = 0f;
         foreach (var x in v)
@@ -149,16 +154,18 @@ internal static class Patch
             ss += v[i] * v[i];
         }
         var norm = MathF.Sqrt(ss);
+        var std = norm / MathF.Sqrt(v.Length);
         // 표준편차 4 미만(0~255 척도) = 무늬 없는 칸
         if (norm < 4f * MathF.Sqrt(v.Length))
         {
             Array.Clear(v);
-            return;
+            return std;
         }
         for (var i = 0; i < v.Length; i++)
         {
             v[i] /= norm;
         }
+        return std;
     }
 
     public static float Dot(float[] a, float[] b)

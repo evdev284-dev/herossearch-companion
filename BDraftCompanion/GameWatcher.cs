@@ -31,6 +31,7 @@ internal sealed class GameWatcher : IDisposable
     private readonly Layout _layout;
     private readonly DraftReader _reader;
     private readonly DraftTracker _tracker = new();
+    private readonly SeatName _name;
     private readonly MapOcr _ocr;
     private readonly ChatTranslator _chat;
     private readonly Thread _thread;
@@ -110,8 +111,10 @@ internal sealed class GameWatcher : IDisposable
         _loading = new LoadingHeroes(_ocr, home.Heroes);
         _points = new PostGamePoints(home.AssetDir, _ocr, home.Maps);
         _tracker.MyWish = settings.MyWish;
+        _name = new SeatName(_layout);
+        _name.Load(home.MyNamePath);
         _thread = new Thread(Loop) { IsBackground = true, Name = "draft-watch", Priority = ThreadPriority.BelowNormal };
-        _log.Write("start", new { portraits = _reader.PortraitCount, anchors = _reader.AnchorCount, ocr = _ocr.Available, maps = home.Maps.Count, wishIcons = _reader.WishIconCount, myWish = settings.MyWish, ranks = _ranks.Ready, points = _points.Ready });
+        _log.Write("start", new { portraits = _reader.PortraitCount, anchors = _reader.AnchorCount, ocr = _ocr.Available, maps = home.Maps.Count, wishIcons = _reader.WishIconCount, myWish = settings.MyWish, myName = _name.Known, ranks = _ranks.Ready, points = _points.Ready });
     }
 
     /// <summary>
@@ -146,6 +149,18 @@ internal sealed class GameWatcher : IDisposable
         _settings.Save();
         _tracker.MyWish = seat.Wish;
         _log.Write("my-wish", new { wish = seat.Wish, hero, source });
+    }
+
+    /// <summary>로딩 화면의 내 카드로 확인된 내 자리 → 그 자리의 이름 그림을 내 이름 틀로 기억한다(판마다 새로 — 이름을 바꿔도 따라간다).</summary>
+    private void LearnMyName(string? hero, IReadOnlyList<SeatState> seats)
+    {
+        var mine = Enumerable.Range(0, seats.Count).Where(i => hero is not null && seats[i].Hero == hero).ToList();
+        if (mine.Count != 1 || !_name.Learn(mine[0]))
+        {
+            return;
+        }
+        _name.Save(_home.MyNamePath);
+        _log.Write("my-name", new { seat = mine[0], hero });
     }
 
     /// <summary>
@@ -187,7 +202,13 @@ internal sealed class GameWatcher : IDisposable
             them = acc.Them.Select(c => new { hero = c.Hero, text = c.Text, score = c.Score, by = c.By }),
             changed,
         });
-        LearnMyWishFor(acc.MeHero, _tracker.Board(now).Seats, "loading");
+        if (teams is not null)
+        {
+            // 이 밴픽의 로딩 화면일 때만 — 한참 뒤 다른 판(빠른 대전 등)의 내 영웅이 앞 밴픽의 팀원 영웅과 같으면 그 팀원의 희망을 내 것으로 배웠다(12-21 21:54)
+            var seats = _tracker.Board(now).Seats;
+            LearnMyWishFor(acc.MeHero, seats, "loading");
+            LearnMyName(acc.MeHero, seats);
+        }
         _cards = (_tracker.DraftId, acc);
         if (_sentRanks is { } sent && sent.DraftId == _tracker.DraftId)
         {
@@ -325,7 +346,16 @@ internal sealed class GameWatcher : IDisposable
         }
         var read = _reader.Read(frame);
         Screen?.Invoke(rect, hwnd, read.IsDraft);
+        if (read.IsDraft)
+        {
+            read = read with { NameSeat = _name.Read(frame, now) };
+        }
+        var before = _tracker.DraftId;
         var changed = _tracker.Update(read, now);
+        if (_tracker.DraftId != before)
+        {
+            _name.Reset();
+        }
         if (read.IsDraft && !_lastDraft && _tracker.Map is not null && _tracker.NothingLocked)
         {
             _mapRecheck = MapRecheckTries;
@@ -428,6 +458,7 @@ internal sealed class GameWatcher : IDisposable
         {
             board,
             draftScore = read is null ? (float?)null : MathF.Round(read.DraftScore, 3),
+            nameSeat = read?.NameSeat,
             wishes = read?.Wishes.Select(w => new { seat = w.Seat, k = w.K, role = w.Role, gold = w.Gold, score = MathF.Round(w.Score, 3) }),
             slots = read?.Slots.Select(s => new
             {

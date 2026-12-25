@@ -27,6 +27,8 @@ internal sealed class Home
     public string LogDir => Path.Combine(Dir, "logs");
     public string CaptureDir => Path.Combine(Dir, "captures");
     public string WebViewDataDir => Path.Combine(Dir, "webview2");
+    /// <summary>내 이름 그림 틀(SeatName) — 내 자리 찾기용, 이 PC에만 둔다.</summary>
+    public string MyNamePath => Path.Combine(Dir, "my-name.bin");
     public string SettingsPath => Path.Combine(Dir, "settings.json");
 
     /// <summary>초상 파일 이름(hero_info.hero_id) → 페이지 영웅 키(영문 이름).</summary>

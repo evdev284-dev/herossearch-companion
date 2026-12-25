@@ -56,6 +56,9 @@ internal sealed class Layout
     public RegionSpec? ChatGame { get; set; }
     public List<AnchorSpec> Anchors { get; set; } = new();
 
+    /// <summary>영웅 창을 펼쳐도 제자리에 남는 조각(없으면 영웅 줄 조각 Anchors만으로 판정).</summary>
+    public FrameAnchorSpec? FrameAnchors { get; set; }
+
     /// <summary>고정 화면 조각들의 평균 상관이 이 값 이상이면 밴픽 화면으로 본다.</summary>
     public double DraftMin { get; set; } = 0.8;
 
@@ -134,6 +137,28 @@ internal sealed class WishIcon
 {
     public string File { get; set; } = "";
     public string Role { get; set; } = "";
+}
+
+/// <summary>
+/// 밴픽 내내 남는 고정 조각 두 묶음 — 아래 영웅 줄이 접혔는지 펼쳤는지와 무관하다.
+/// Bars = 오른쪽 아래 채팅 막대(로비 · 점수 화면에도 있다), Locks = 위쪽 밴 칸의 자물쇠 줄 좌우(밴픽 화면에만 있다).
+/// 따로 둔 까닭: 옛 앱은 Anchors를 모두 평균 내므로 거기 더하면 옛 앱의 판정이 깨진다(묶음은 모든 앱 버전이 같이 받는다).
+/// </summary>
+internal sealed class FrameAnchorSpec
+{
+    public List<AnchorSpec> Bars { get; set; } = new();
+    public List<AnchorSpec> Locks { get; set; } = new();
+
+    /// <summary>
+    /// 자물쇠 줄 좌우 중 낮은 쪽도 이만큼은 맞아야 한다 — 다른 창이 한쪽 밴 칸을 덮으면(0.25 이하) 빈 밴 칸이 '밴 없음'으로 굳는다.
+    /// 밴 차례 · 밴 연출로 빛나는 쪽은 0.49까지 내려간다.
+    /// </summary>
+    public double LockMin { get; set; } = 0.45;
+
+    /// <summary>
+    /// 채팅 막대의 명암이 틀의 이 비율 이상이어야 한다 — 선수 정보 창이 뜨면 화면 전체가 어두워져(0.49~0.75) 영웅 칸이 빈칸으로 읽힌다.
+    /// </summary>
+    public double ContrastMin { get; set; } = 0.9;
 }
 
 /// <summary>밴픽 화면에만 있는 고정 조각(기준 해상도로 잘라 둔 PNG)과 그 자리.</summary>
