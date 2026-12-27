@@ -792,32 +792,33 @@ function makeScorer(D) {
     for (const x of T) for (const e of O) he += D.he[x][role[e]];
     return { cnt: cnt, rc: rc, rcSum: rcSum, hr: hr, he: he, comp: rcSum + hr + he };
   }
-  /* 밴 값 — 팀 T(상대 O)가 avail에서 다음 ahead픽을 한 픽씩 가장 좋게 고른다고 볼 때, 영웅 h를 밴하면 T의 승률이 얼마나 내려가는가.
-     gain = (h를 꼭 넣은 최선의 T 승률) − (h 없이 고른 최선의 T 승률). 대신할 영웅이 있으면 작고(음수 = 넣는 쪽이 오히려 손해), 없으면 크다.
-     반환: { ahead, base: { p, picks }, val: { h: { gain, withP, withPicks, afterP, after } } } — 승률은 모두 T 쪽 값. */
+  /* 밴 값 — 팀 T(상대 O)가 avail에서 다음 ahead픽(많아야 둘)을 가장 좋게 고를 때, 영웅 h를 밴하면 T의 최선이 얼마나 내려가는가.
+     고를 수 있는 짝을 전부 계산한다: 한 명씩 차례로 고르면 더 좋은 짝을 놓쳐 값이 부풀거나 0 아래로 나온다.
+     gain = (최선의 T 승률) − (h 없이 고른 최선의 T 승률) ≥ 0. 최선에 들지 않는 영웅은 밴해도 최선이 그대로라 0이다.
+     반환: { ahead, base: { p, picks }, val: { h: { gain, withP, withPicks, afterP, after } } } — 승률은 모두 T 쪽 값. picks는 혼자 넣어도 좋은 영웅부터. */
   function banValues(T, O, mp, mode, avail, heroes, ahead) {
-    const m = Math.max(0, Math.min(ahead, 5 - T.length));
-    const P = function (T2) { return sigmoid(logit(T2, O, mp, mode)); };
-    const complete = function (T0, steps, excl) {
-      const T2 = T0.slice();
-      for (let k = 0; k < steps && T2.length < 5; k++) {
-        let bh = -1, bp = -1;
-        for (const h of avail) {
-          if (h === excl || T2.indexOf(h) >= 0 || O.indexOf(h) >= 0) continue;
-          const q = P(T2.concat([h]));
-          if (q > bp) { bp = q; bh = h; }
-        }
-        if (bh < 0) break;
-        T2.push(bh);
+    const m = Math.max(0, Math.min(ahead, 5 - T.length, 2));
+    const P = function (add) { return sigmoid(logit(T.concat(add), O, mp, mode)); };
+    const free = avail.filter(function (h) { return T.indexOf(h) < 0 && O.indexOf(h) < 0; });
+    const one = {}, sets = [];
+    if (m > 0) for (const h of free) one[h] = P([h]);
+    for (let i = 0; i < free.length && m > 0; i++) {
+      if (m === 1) { sets.push({ p: one[free[i]], picks: [free[i]] }); continue; }
+      for (let j = i + 1; j < free.length; j++) {
+        const a = free[i], b = free[j];
+        sets.push({ p: P([a, b]), picks: one[a] >= one[b] ? [a, b] : [b, a] });
       }
-      return { p: P(T2), picks: T2.slice(T.length) };
+    }
+    const best = function (excl) {
+      let top = null;
+      for (const x of sets) if ((!top || x.p > top.p) && x.picks.indexOf(excl) < 0) top = x;
+      return top || { p: P([]), picks: [] };
     };
-    const base = complete(T, m, -1);
-    const val = {};
+    const base = best(-1), val = {};
     if (m > 0) for (const h of heroes.concat(base.picks)) {
-      if (val[h] || T.indexOf(h) >= 0 || O.indexOf(h) >= 0) continue;
-      const without = complete(T, m, h), withIt = complete(T.concat([h]), m - 1, -1);
-      val[h] = { gain: withIt.p - without.p, withP: withIt.p, withPicks: withIt.picks, afterP: without.p, after: without.picks };
+      if (val[h] || free.indexOf(h) < 0) continue;
+      const without = best(h);
+      val[h] = { gain: base.p - without.p, withP: base.p, withPicks: base.picks, afterP: without.p, after: without.picks };
     }
     return { ahead: m, base: base, val: val };
   }
@@ -1647,8 +1648,8 @@ function makeReader(D) {
       '<span class="rec-p">' + L((usSide ? "넣으면" : "상대가 고르면") + " 우리 예상 승률", (usSide ? "If picked" : "If the enemy picks it") + ", our expected win rate") + " <b>" + pct(p0) + "</b> → <b>" + pct(ourP) + "</b> (" + signed(dOur, 1) + PP_UNIT + ")</span></div>" +
       '<button type="button" class="btn" data-cell="' + esc(en) + '" data-side="' + side + '">' + (t.row.endsWith("Ban") ? L("이 칸에 밴으로 넣기", "Ban in this slot") : L("이 칸에 넣기", "Put in this slot")) + "</button></div>";
     if (isTop && list[1] && !mineOnly) {
-      const gap = (list[0].p - list[1].p) * 100;
-      if (gap < 0.3) html += '<p class="close-call">' + L("2위 " + esc(ko(list[1].hero)) + "와 " + gap.toFixed(1) + "%p 차이로 거의 같습니다" + (usSide ? " — 손에 익은 쪽을 고르십시오." : "."),
+      const byBan = !!bo && !bo.flat, gap = (byBan ? list[0].gain - list[1].gain : list[0].p - list[1].p) * 100;
+      if (gap < 0.3) html += '<p class="close-call">' + L((byBan ? "밴 값이 " : "") + "2위 " + esc(josa(ko(list[1].hero), "과", "와")) + " " + gap.toFixed(1) + "%p 차이로 거의 같습니다" + (usSide ? " — 손에 익은 쪽을 고르십시오." : "."),
         "Nearly the same as #2 " + esc(ko(list[1].hero)) + " (" + gap.toFixed(1) + "pp apart)" + (usSide ? " — pick the one you play better." : ".")) + "</p>";
     }
     if (banMode && c.gain !== null && c.gain !== undefined) {
@@ -1763,7 +1764,7 @@ function makeReader(D) {
     html += better.length
       ? '<p class="verdict-line">' + L("바꾸면 좋은 영웅이 있습니다 — 1위 <b>" + esc(ko(top.hero)) + "</b>로 바꾸면 " + signed(gapTop, 1) + "%p.",
         "There are better options — switching to #1 <b>" + esc(ko(top.hero)) + "</b> gives " + signed(gapTop, 1) + "pp.") + "</p>"
-      : '<p class="verdict-line ok">' + L((rank === 0 ? "지금 조합에서 가장 좋은 선택입니다" : "1위 " + esc(ko(top.hero)) + "와 " + gapTop.toFixed(1) + "%p 차이로 거의 같습니다") + " — 바꿀 필요가 없습니다.",
+      : '<p class="verdict-line ok">' + L((rank === 0 ? "지금 조합에서 가장 좋은 선택입니다" : "1위 " + esc(josa(ko(top.hero), "과", "와")) + " " + gapTop.toFixed(1) + "%p 차이로 거의 같습니다") + " — 바꿀 필요가 없습니다.",
         (rank === 0 ? "This is the best choice for the current draft" : "Nearly the same as #1 " + esc(ko(top.hero)) + " (" + gapTop.toFixed(1) + "pp apart)") + " — no need to change.") + "</p>";
     const weak = whyLines(cx, true, A).filter(function (l) { return l.warn; })[0];
     if (weak) html += '<ul class="why"><li class="warn"><span class="k">' + L("약한 점 · ", "Weak point · ") + esc(weak.k) + '</span><span class="v">' + signed(weak.pp, 1) + PP_UNIT + "</span>" + (weak.s ? "<small>" + esc(weak.s) + "</small>" : "") + "</li></ul>";
