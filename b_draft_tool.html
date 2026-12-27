@@ -476,6 +476,9 @@ html[lang="en"] .tal7 div{overflow-wrap:break-word}
 .cmp-who .pt{width:24px;height:24px;border-radius:6px}
 .cmp-who .hv{display:inline-flex;align-items:center;gap:3px;padding:1px 6px 1px 2px;border:1px dashed var(--line);border-radius:999px}
 .cmp-who .hv .pt{opacity:.6}
+.alts.foe .foe-who{display:inline-flex;align-items:center;gap:6px;min-width:150px}
+.alts.foe .foe-who small{color:var(--muted)}
+span.alt{cursor:default}
 .cmp-rows{display:grid;gap:5px}
 .cmp-row{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;padding:6px 9px;border-radius:9px;background:var(--card);border:1px solid var(--line)}
 .cmp-row.bad{border-color:var(--neg)}.cmp-row.need{border-color:var(--cw)}
@@ -1240,6 +1243,8 @@ function makeReader(D) {
     return u;
   }
   function team(row) { const out = []; for (const en of st.slots[row]) if (en && idxOf[en] !== undefined) out.push(idxOf[en]); return out; }
+  /* 상대 픽 차례(우리 픽이 아직 남음) — 추천 칸은 상대가 고를 만한 영웅 대신 이미 고른 상대 영웅과 우리 다음 픽을 보인다. 표에서 '상대'를 직접 고르면 예전처럼 상대 후보 */
+  function themTurn(t) { return ranked() && !!t && t.row === "themPick" && st.side !== "them" && !waitingThem(t); }
   function sideFor(t) {
     if (!ranked()) return "us";
     if (st.side === "them" || (st.side === "us" && !waitingThem(t))) return st.side;
@@ -1454,37 +1459,62 @@ function makeReader(D) {
     $("first-them").setAttribute("aria-pressed", String(st.first === "them"));
     $("first-wrap").hidden = !ranked();
   }
+  /* 우리 픽 다섯 칸에 무엇을 어디 놓을지 — [{ i: 칸 번호(고른 순서), hov: 가픽 }]. 앱이 자리(게임 화면 위 → 아래)를 보내면 그 순서로 놓고,
+     자리를 모르는 픽(직접 넣은 것 등)은 남은 자리에, 자리가 없으면 고른 순서 그대로 가픽을 빈칸 앞에서부터 놓는다. */
+  function usLayout() {
+    const slots = st.slots.usPick, hv = liveHovers(), seats = st.seats || [];
+    const cells = slots.map(function () { return { i: -1, hov: null }; });
+    const bySeat = seats.length === cells.length && seats.some(function (s) { return s.hero; });
+    if (!bySeat) {
+      let k = 0;
+      return slots.map(function (en, i) { return { i: i, hov: !en && k < hv.length ? hv[k++] : null }; });
+    }
+    const left = slots.map(function (_, i) { return i; });
+    const take = function (cell, i) { cell.i = i; left.splice(left.indexOf(i), 1); };
+    seats.forEach(function (s, k) { const i = s.hero ? slots.indexOf(s.hero) : -1; if (i >= 0 && left.indexOf(i) >= 0) take(cells[k], i); });
+    const rest = hv.slice();
+    seats.forEach(function (s, k) { const h = cells[k].i < 0 && s.hero ? rest.indexOf(s.hero) : -1; if (h >= 0) cells[k].hov = rest.splice(h, 1)[0]; });
+    for (const i of left.filter(function (x) { return slots[x]; })) {
+      const c = cells.find(function (x) { return x.i < 0 && !x.hov; }) || cells.find(function (x) { return x.i < 0; });
+      if (c.hov) { rest.push(c.hov); c.hov = null; }
+      take(c, i);
+    }
+    for (const c of cells) if (c.i < 0) { take(c, left[0]); if (!c.hov && rest.length) c.hov = rest.shift(); }
+    cells.bySeat = true;
+    return cells;
+  }
   function renderBoard(t) {
     $("example-badge").hidden = !st.example;
     $("team-them").hidden = !ranked();
-    const hv = (st.hovers || []).filter(function (en) { return idxOf[en] !== undefined && !used().has(en); });
-    const ms = mySeat();
+    const ms = mySeat(), usCells = usLayout();
     for (const row of Object.keys(ROW_LEN)) {
       const el = $("row-" + row);
       el.hidden = !usable(row);
       if (el.hidden) continue;
-      let html = "", hk = 0;
-      for (let i = 0; i < ROW_LEN[row]; i++) {
+      let html = "";
+      for (let k = 0; k < ROW_LEN[row]; k++) {
+        const cell = row === "usPick" ? usCells[k] : null, i = cell ? cell.i : k;
         const en = st.slots[row][i];
-        /* 우리 가픽은 우리 픽 빈칸에 앞에서부터 흐리게(게임 화면처럼) — 칸을 누르면 가픽 점검(조합에서 바꾸면 좋은 영웅)을 연다 */
-        const hov = !en && row === "usPick" && hk < hv.length ? hv[hk++] : null;
+        /* 우리 가픽은 그 자리에 흐리게(게임 화면처럼) — 칸을 누르면 가픽 점검(조합에서 바꾸면 좋은 영웅)을 연다 */
+        const hov = cell ? cell.hov : null;
         const xb = en && EXTRA_BAN[en] ? EXTRA_BAN[en] : null;
-        const nb = en === NOBAN || !!xb;
-        const isA = t && t.row === row && t.i === i;
+        const nb = en === NOBAN;
+        /* 자리 순서로 놓았으면 누가 고를 차례인지는 모른다 — 직접 누른 칸만 '지금'으로 표시한다 */
+        const isA = t && t.row === row && t.i === i && !(usCells.bySeat && cell && !st.sel);
         const isU = !!en && st.unsure.indexOf(row + ":" + i) >= 0;
         /* 내 자리(희망 역할 아이콘으로 알아본 자리)의 픽 · 가픽에 '나' 표시 */
         const isMe = row === "usPick" && !!ms && !!ms.hero && (ms.locked ? en === ms.hero : hov === ms.hero);
         const name = en ? (xb ? xb : nb ? L("밴 없음", "No ban") : ko(idxOf[en])) : "";
-        const label = L(ROW_KO[row] + " " + (i + 1) + "번 칸" + (en ? ": " + name + (isU ? "(읽기가 확실하지 않음)" : "") + (isMe ? "(내 자리)" : "") + " — 누르면 비움" : isA ? ": 지금 채울 칸" : ": 비어 있음"),
-          ROW_KO[row] + " slot " + (i + 1) + (en ? ": " + name + (isU ? " (not sure of the reading)" : "") + (isMe ? " (my seat)" : "") + " — press to clear" : isA ? ": the slot to fill now" : ": empty"));
+        const label = L(ROW_KO[row] + " " + (k + 1) + "번 칸" + (en ? ": " + name + (isU ? "(읽기가 확실하지 않음)" : "") + (isMe ? "(내 자리)" : "") + " — 누르면 비움" : isA ? ": 지금 채울 칸" : ": 비어 있음"),
+          ROW_KO[row] + " slot " + (k + 1) + (en ? ": " + name + (isU ? " (not sure of the reading)" : "") + (isMe ? " (my seat)" : "") + " — press to clear" : isA ? ": the slot to fill now" : ": empty"));
         const lab = hov ? L(label + " · " + (isMe ? "내 " : "") + "가픽 " + ko(idxOf[hov]) + " — 누르면 바꾸면 좋은 영웅을 봅니다",
           label + " · " + (isMe ? "my " : "") + "hover " + ko(idxOf[hov]) + " — press to see better swaps") : label;
         const meTag = isMe ? '<span class="me" aria-hidden="true">' + L("나", "Me") + "</span>" : "";
         html += '<button type="button" class="slot' + (en ? " filled" : "") + (nb ? " noban" : "") + (hov ? " hover" : "") + (isA ? " active" : "") + (isU ? " unsure" : "") + '" data-row="' + row + '" data-i="' + i +
           (hov ? '" data-hover="' + esc(hov) + '" aria-pressed="' + String(st.hoverFocus === hov) : "") +
           '" aria-label="' + esc(lab) + '" title="' + esc(lab) + '"' + (isA ? ' aria-current="true"' : "") + ">" +
-          (xb ? esc(xb) + L("<br>밴", "<br>ban") : nb ? L("밴<br>없음", "No<br>ban") : en ? pt(idxOf[en]) + '<span class="x">' + esc(name) + "</span>" + (isU ? '<span class="q" aria-hidden="true">?</span>' : "") + meTag
-            : hov ? pt(idxOf[hov]) + meTag : (isA ? L("지금", "Now") : (row.endsWith("Ban") ? L("밴", "Ban") : i + 1))) + "</button>";
+          (xb ? '<span class="pt px-' + en + '" aria-hidden="true"></span><span class="x">' + esc(name) + "</span>" : nb ? L("밴<br>없음", "No<br>ban") : en ? pt(idxOf[en]) + '<span class="x">' + esc(name) + "</span>" + (isU ? '<span class="q" aria-hidden="true">?</span>' : "") + meTag
+            : hov ? pt(idxOf[hov]) + meTag : (isA ? L("지금", "Now") : (row.endsWith("Ban") ? L("밴", "Ban") : k + 1))) + "</button>";
       }
       el.innerHTML = html;
     }
@@ -1545,6 +1575,25 @@ function makeReader(D) {
     bad.sort(function (a, b) { return a.pp - b.pp; });
     return good.slice(0, 3).concat(bad.slice(0, 1).map(function (x) { return Object.assign({ warn: true }, x); }));
   }
+  /* 상대 영웅 e를 상대로 좋은 우리 후보 — 카운터 몫(%p)이 큰 순 n명 */
+  function answersTo(e, cands, n) {
+    const out = [];
+    for (const c of cands) { const d = c.detail.counter.find(function (x) { return x.with === e; }); if (d && d.pp >= 0.2) out.push({ hero: c.hero, pp: d.pp }); }
+    return out.sort(function (a, b) { return b.pp - a.pp; }).slice(0, n);
+  }
+  function themTurnHtml(r) {
+    const chip = function (h, d) { return '<span class="alt">' + pt(h) + esc(ko(h)) + ' <span class="num">' + signed(d, 1) + "</span></span>"; };
+    let html = '<div class="rec-top"><div class="rec-who"><span class="rec-kind">' + L("상대가 고른 영웅", "Enemy picks so far") + '</span><span class="rec-p">' + L("지금 우리 예상 승률", "Our expected win rate now") + " <b>" + pct(r.pNow) + "</b></span></div></div>";
+    html += r.B.length ? r.B.map(function (e) {
+      const ans = answersTo(e, r.us.candidates, 2);
+      return '<div class="alts foe"><span class="foe-who">' + pt(e) + "<b>" + esc(ko(e)) + "</b><small>" + esc(roleName(e)) + "</small></span>" +
+        (ans.length ? '<span class="lbl">' + L("상대로 좋은 영웅", "Good against") + "</span>" + ans.map(function (x) { return chip(x.hero, x.pp); }).join("") : '<span class="lbl">' + L("뚜렷하게 강한 영웅이 없음", "No clear counter") + "</span>") + "</div>";
+    }).join("") : '<p class="note">' + L("상대가 아직 고른 영웅이 없습니다.", "The enemy has not picked yet.") + "</p>";
+    const next = r.us.candidates.slice(0, 4);
+    if (next.length) html += '<div class="alts"><span class="lbl">' + (r.mineOnly ? L("다음 우리 픽 · 내 영웅 중", "Our next pick · my heroes") : L("다음 우리 픽", "Our next pick")) + "</span>" +
+      next.map(function (x) { return chip(x.hero, (x.p - r.us.pWithout) * 100); }).join("") + "</div>";
+    return html + '<p class="note">' + L("숫자는 우리 예상 승률에서 차지하는 몫(%p)입니다. 상대가 고를 만한 영웅은 아래 표에 있습니다.", "Numbers are shares of our expected win rate (pp). Likely enemy picks are in the table below.") + "</p>";
+  }
   function renderNow(t, r) {
     const side = sideFor(t), usSide = side === "us";
     const turn = $("now-turn");
@@ -1581,6 +1630,7 @@ function makeReader(D) {
       box.hidden = false;
       return;
     }
+    if (themTurn(t)) { box.className = "rec them"; box.innerHTML = themTurnHtml(r); box.hidden = false; return; }
     const key = t.row + ":" + t.i + ":" + side;
     const focus = st.focus && st.focus.key === key ? wide.find(function (x) { return H[x.hero].en === st.focus.en; }) : null;
     const c = focus || list[0], isTop = c === list[0];
@@ -1703,7 +1753,7 @@ function makeReader(D) {
     const pick3 = better.slice(0, 3);
     const same = better.find(function (c) { return H[c.hero].role === H[x].role && pick3.indexOf(c) < 0; });
     if (same) pick3.push(same);
-    const slot = (function () { let k = 0; for (let i = 0; i < 5; i++) if (!st.slots.usPick[i]) { if (hv[k] === focusEn) return i; k++; } return -1; })();
+    const at = usLayout().find(function (c) { return c.hov === focusEn; }), slot = at ? at.i : -1;
     let html = '<div class="hcheck-head">' + pt(x) + '<div class="who"><span class="rec-kind">' + L("가픽 점검", "Hover check") + "</span><b>" + esc(ko(x)) + "</b><small>" + esc(roleName(x)) +
       L(" · 이대로 고르면 우리 예상 승률 " + pct(cx.p) + " · " + (mineHover ? "내 영웅 " : "후보 ") + list.length + "명 중 " + (rank + 1) + "위",
         " · if picked as is, our expected win rate " + pct(cx.p) + " · #" + (rank + 1) + " among " + list.length + (mineHover ? " of my heroes" : " options")) + "</small></div>" +
@@ -2222,20 +2272,24 @@ function makeReader(D) {
     return html;
   }
   /* 카드 머리의 예상 승률 — 육각형과 같은 자리에서 승률을 같이 본다(사용자 11-30). 팀 가픽이 있으면 그것까지 들어온 승률을 덧붙인다 */
+  function compMine(r) { return r.hov.mine && r.A2.length < 5 ? [idxOf[r.hov.mine]] : []; }
   function cmpP(r) {
     const mates = r.hov.mates, withHov = mates.length && Math.abs(r.us.pWithout - r.pNow) >= 0.0005;
-    /* 육각형 · 축 판정에 든 영웅을 그대로 적는다 — 확정 픽 + 팀 가픽(내 가픽은 지금 고르는 자리라 넣지 않는다) */
-    const who = r.A2.length ? '<div class="cmp-who"><span>' + L("아래 육각형에 든 영웅", "Heroes in the hexagon below") + "</span>" + r.A.map(function (h) { return pt(h); }).join("") +
+    /* 육각형 · 축 판정에 든 영웅을 그대로 적는다 — 확정 픽 + 팀 가픽 + 내 가픽 */
+    const mine = compMine(r);
+    const who = r.A2.length || mine.length ? '<div class="cmp-who"><span>' + L("아래 육각형에 든 영웅", "Heroes in the hexagon below") + "</span>" + r.A.map(function (h) { return pt(h); }).join("") +
       mates.map(function (h) { return '<span class="hv">' + pt(h) + esc(ko(h)) + L(" 가픽", " hover") + "</span>"; }).join("") +
-      (r.hov.mine ? "<span>" + L("· 내 가픽 " + esc(josa(ko(idxOf[r.hov.mine]), "은", "는")) + " 넣지 않았습니다", "· my hover " + esc(ko(idxOf[r.hov.mine])) + " is not included") + "</span>" : "") + "</div>" : "";
+      mine.map(function (h) { return '<span class="hv">' + pt(h) + esc(ko(h)) + L(" 내 가픽", " my hover") + "</span>"; }).join("") + "</div>" : "";
     return '<div class="cmp-p"><span>' + L("지금 우리 예상 승률", "Our expected win rate now") + (mates.length ? L("(확정 픽만)", " (locked picks only)") : "") + "</span><b>" + pct(r.pNow) + '</b><span class="gbar"><i style="width:' + (r.pNow * 100).toFixed(1) + '%"></i></span>' +
       (withHov ? "<span>" + L("팀 가픽(" + esc(mates.map(ko).join(" · ")) + ")까지 들어오면 " + pct(r.us.pWithout), "With team hovers (" + esc(mates.map(ko).join(" · ")) + ") in: " + pct(r.us.pWithout)) + "</span>" : "") + "</div>" + who;
   }
-  function cmpHtml(T, cands, key, B, head) {
+  /* fillT = '채울 영웅'의 기준 팀 — 내 가픽을 육각형에 넣었을 때도, 채울 영웅은 내 자리에 대신 넣을 영웅이라 내 가픽을 뺀 팀으로 고른다 */
+  function cmpHtml(T, cands, key, B, head, fillT) {
     const m = CP.measure(T), j = CP.judge(m), mt = B && B.length ? CP.measure(B) : null;
-    const fill = cands && m.rem ? cmpFill(T, m, j, cands, key) : "";
+    const fT = fillT || T, fm = fillT ? CP.measure(fT) : m, swap = fT.length < T.length;
+    const fill = cands && fm.rem ? cmpFill(fT, fm, fillT ? CP.judge(fm) : j, cands, key) : "";
     return '<div class="cmp">' + (head || "") + '<div class="cmp-top">' + cmpHex(m, j, mt) + '<div class="cmp-rows">' + cmpRows(m, j) + "</div></div>" +
-      (fill ? '<div class="cmp-fill">' + fill + '<p class="note">' + L("숫자는 넣었을 때 우리 예상 승률의 변화(%p)입니다" + (key ? " — 누르면 위 추천 칸에 근거가 뜹니다." : "."),
+      (fill ? '<div class="cmp-fill">' + (swap ? '<p class="note">' + L("아래는 내 가픽 대신 넣을 때 기준입니다.", "Below assumes the hero replaces my hover.") + "</p>" : "") + fill + '<p class="note">' + L("숫자는 넣었을 때 우리 예상 승률의 변화(%p)입니다" + (key ? " — 누르면 위 추천 칸에 근거가 뜹니다." : "."),
         "Numbers are the change in our expected win rate (pp) when the hero is added" + (key ? " — click one to see its reasons in the recommendation above." : ".")) + "</p></div>" : "") +
       '<div class="cmp-legend"><span><i style="background:var(--cband);border:1px solid var(--cbl)"></i>' + L("적정 구간", "OK range") + "</span>" +
       '<span><i style="background:var(--c-us)"></i>' + L("우리 팀", "Our team") + "</span>" + (mt ? '<span><i style="background:var(--c-them);opacity:.45"></i>' + L("상대 팀(" + B.length + "명)", "Enemy team (" + B.length + ")") + "</span>" : "") +
@@ -2247,11 +2301,11 @@ function makeReader(D) {
     const box = $("comp-box");
     if (!CP) { box.hidden = true; return; }
     box.hidden = false;
-    const T = r.A2;
-    $("comp-sub").textContent = T.length ? L(T.length + "명" + (r.hov.mates.length ? "(팀 가픽 포함)" : "") + " · 남은 픽 " + (5 - T.length), T.length + (T.length === 1 ? " hero" : " heroes") + (r.hov.mates.length ? " (team hovers included)" : "") + " · picks left: " + (5 - T.length))
+    const mine = compMine(r), T = r.A2.concat(mine), hov = r.hov.mates.length + mine.length;
+    $("comp-sub").textContent = T.length ? L(T.length + "명" + (hov ? "(가픽 " + hov + "명 포함)" : "") + " · 남은 픽 " + (5 - T.length), T.length + (T.length === 1 ? " hero" : " heroes") + (hov ? " (hovers included: " + hov + ")" : "") + " · picks left: " + (5 - T.length))
       : L("우리 픽이 들어오면 채워집니다", "Fills in as our picks come in");
     const ours = t && t.row === "usPick" && sideFor(t) === "us";
-    $("comp-body").innerHTML = T.length || r.B.length ? cmpHtml(T, usTable(r).candidates, ours ? t.row + ":" + t.i + ":us" : "", r.B, cmpP(r))
+    $("comp-body").innerHTML = T.length || r.B.length ? cmpHtml(T, usTable(r).candidates, ours ? t.row + ":" + t.i + ":us" : "", r.B, cmpP(r), r.A2)
       : '<p class="note">' + L("라인 클리어 · 지속 피해 · 탱킹 · 혼자 서기가 모자라거나 넘치는지를 우리 픽에 맞춰 보여 드립니다.", "Shows whether wave clear, sustained damage, tanking and solo laning are short or excessive for our picks.") + "</p>";
   }
 
@@ -2308,6 +2362,12 @@ function makeReader(D) {
       const left = st.slots.themPick.filter(function (x) { return !x; }).length;
       return Object.assign(base, { side: "them", head: mapNm() + L(" · 우리 픽 끝", " · Our picks done"), kind: L("지금 우리 예상 승률", "Our expected win rate now"), big: pct(r.pNow), rows: [],
         lines: [L("상대 픽 " + left + "개 남음 — 가장 아픈 픽 ", "Enemy picks left: " + left + " — most painful: ") + list.slice(0, 2).map(function (x) { return ko(x.hero); }).join(" · ")] });
+    }
+    if (themTurn(t)) {
+      const next = r.us.candidates.slice(0, 3);
+      return Object.assign(base, { side: "them", head: L("상대 픽 차례 ", "Enemy pick ") + stepNo(t) + "/" + D.order.length, kind: L("지금 우리 예상 승률", "Our expected win rate now"), big: pct(r.pNow),
+        rows: next.length ? [{ label: L("다음 우리 픽", "Our next pick"), show: "d", items: next.map(function (x) { return { en: H[x.hero].en, ko: ko(x.hero), tag: "", p: pct(x.p), d: signed((x.p - r.us.pWithout) * 100, 1) }; }) }] : [],
+        lines: [L("상대: ", "Enemy: ") + nameList(r.B)] });
     }
     const mineOnly = usSide && r.mineOnly;
     const wide = mineOnly ? r.usAll.candidates : list;
@@ -2683,7 +2743,7 @@ function makeReader(D) {
   function fbStatus(t) { $("fb-status").textContent = t || ""; }
   function fbAttachText() {
     const s = memoState();
-    const nm = function (arr) { return (arr || []).map(function (en) { return idxOf[en] !== undefined ? ko(idxOf[en]) : en; }).join(", ") || "-"; };
+    const nm = function (arr) { return (arr || []).map(function (en) { return idxOf[en] !== undefined ? ko(idxOf[en]) : EXTRA_BAN[en] || en; }).join(", ") || "-"; };
     return "[판 상태] " + s.mapKo + " · " + s.mode + " · 우리 픽 " + nm(s.us.picks) + " / 밴 " + nm(s.us.bans) + " · 상대 픽 " + nm(s.them.picks) + " / 밴 " + nm(s.them.bans) +
       " · 지금 칸 " + (s.active || "-") + " · 추천 위쪽 " + s.rec.map(function (c) { return c.ko + " " + (c.pUs * 100).toFixed(1) + "%"; }).join(", ") + " · 자료 " + (D.built || "");
   }
